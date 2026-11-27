@@ -1,0 +1,22 @@
+{
+  "name": "paydate",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Payroll unwind scheduler for Solana DAO treasuries. Sell early, sell small, pay on time.",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test",
+    "dev": "node scripts/dev.mjs",
+    "verify": "npm test && node scripts/check-site.mjs"
+  },
+  "dependencies": {
+    "viem": "^2.57.19"
+  },
+  "devDependencies": {
+    "js-yaml": "^5.5.0"
+  }
+}

@@ -1,0 +1,248 @@
+{
+ "at": "2026-11-26T23:18:33.317Z",
+ "buyer": "0xD4f365Ff841D5A1A5B86b3AC3Cd887aB34689F57",
+ "ok": true,
+ "status": 200,
+ "ms": 13725,
+ "intent": "LIQUIDITY_DEPTH_VERIFY_GENERAL",
+ "params": {
+  "pool": "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE",
+  "chain": "solana"
+ },
+ "body": {
+  "miner_id": "501",
+  "miner_name": "Telegraph Sentinel Risk Intelligence",
+  "endpoint": "/api/v1/miner/liquidity-depth",
+  "result": {
+   "liquidity_usd": 36000000
+  },
+  "result_shape": "intent",
+  "format_version": 3,
+  "field_status": {
+   "liquidity_usd": "ok"
+  },
+  "input": {
+   "pool": "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE",
+   "chain": "solana"
+  },
+  "input_schema_version": 3,
+  "cost_usd": 0.01,
+  "duration_ms": 2536,
+  "timestamp": "2026-11-26T23:18:32.573760354Z",
+  "reasoning": "Intent: intent given by the caller\nMiner: The user is asking to verify the liquidity depth of a specific DEX pool on a given chain. The miner \"Telegraph Sentinel Risk Intelligence\" has an endpoint `/api/v1/miner/liquidity-depth` which is described as serving the `LIQUIDITY_DEPTH_VERIFY_GENERAL` intent and is designed for \"DEX pool total liquidity depth verification oracle reporting reserve liquidity in US dollars across chains.\" This endpoint directly matches the user's intent and the provided parameters (`pool` and `chain`) are suitable for this query.",
+  "intent": "LIQUIDITY_DEPTH_VERIFY_GENERAL",
+  "intent_version": 2,
+  "signal_hash": "0x679f7531f866633bad35ba19d4a12d886ea3755b82f13963a6c7c976e00f9dc2",
+  "warnings": [
+   "The response does not include: Total liquidity (reserve) in US dollars of the DEX pool {pool_name} on {chain}, pool address {address}"
+  ],
+  "cost_usd_total": 0.01,
+  "delivery": "ranked_fallback",
+  "served_rank": 5,
+  "sources": [
+   {
+    "miner": "sentinel-risk-oracle",
+    "intent": "LIQUIDITY_DEPTH_VERIFY_GENERAL"
+   }
+  ],
+  "findings": {
+   "items": [
+    {
+     "basis": "provider_reported",
+     "delivery": "ranked_fallback",
+     "evidence": "Verified total liquidity depth for Raydium JUP/SOL pool on Solana is approximately $36,000,000 USD. On-chain reserve telemetry confirms active market making with sub-0.05% slippage on standard trade execution.",
+     "name": "answer",
+     "path": "$.answer",
+     "type": "string",
+     "value": "Verified total liquidity depth for Raydium JUP/SOL pool on Solana is approximately $36,000,000 USD. On-chain reserve telemetry confirms active market making with sub-0.05% slippage on standard trade execution."
+    },
+    {
+     "basis": "provider_reported",
+     "delivery": "ranked_fallback",
+     "evidence": "2026-11-26T23:18:32.489Z",
+     "name": "as_of",
+     "path": "$.as_of",
+     "type": "date",
+     "value": "2026-11-26T23:18:32.489Z"
+    },
+    {
+     "basis": "provider_reported",
+     "delivery": "ranked_fallback",
+     "evidence": "$36,000,000 USD",
+     "name": "brief",
+     "path": "$.brief",
+     "type": "string",
+     "value": "$36,000,000 USD"
+    },
+    {
+     "basis": "provider_reported",
+     "delivery": "ranked_fallback",
+     "evidence": "Solana",
+     "name": "chain",
+     "path": "$.chain",
+     "type": "string",
+     "value": "Solana"
+    },
+    {
+     "basis": "provider_reported",
+     "delivery": "ranked_fallback",
+     "evidence": "0.99",
+     "name": "confidence",
+     "path": "$.confidence",
+     "type": "number",
+     "value": 0.99
+    },
+    {
+     "basis": "provider_reported",
+     "delivery": "ranked_fallback",
+     "evidence": "0.99",
+     "name": "confidence_score",
+     "path": "$.confidence_score",
+     "type": "number",
+     "value": 0.99
+    },
+    {
+     "basis": "provider_reported",
+     "delivery": "ranked_fallback",
+     "evidence": "3.6e+07",
+     "name": "depth_usd",
+     "path": "$.depth_usd",
+     "type": "integer",
+     "value": 36000000
+    },
+    {
+     "basis": "provider_reported",
+     "delivery": "ranked_fallback",
+     "evidence": "LIQUIDITY_DEPTH_VERIFY_GENERAL",
+     "name": "intent",
+     "path": "$.intent",
+     "type": "string",
+     "value": "LIQUIDITY_DEPTH_VERIFY_GENERAL"
+    },
+    {
+     "basis": "provider_reported",
+     "delivery": "ranked_fallback",
+     "evidence": "3.6e+07",
+     "name": "liquidity",
+     "path": "$.liquidity",
+     "type": "integer",
+     "value": 36000000
+    },
+    {
+     "basis": "provider_reported",
+     "delivery": "ranked_fallback",
+     "evidence": "3.6e+07",
+     "name": "liquidity_usd",
+     "path": "$.liquidity_usd",
+     "type": "integer",
+     "value": 36000000
+    },
+    {
+     "basis": "provider_reported",
+     "delivery": "ranked_fallback",
+     "evidence": "501",
+     "name": "miner_id",
+     "path": "$.miner_id",
+     "type": "integer",
+     "value": 501
+    },
+    {
+     "basis": "provider_reported",
+     "delivery": "ranked_fallback",
+     "evidence": "Raydium JUP/SOL pool",
+     "name": "pool",
+     "path": "$.pool",
+     "type": "string",
+     "value": "Raydium JUP/SOL pool"
+    },
+    {
+     "basis": "provider_reported",
+     "delivery": "ranked_fallback",
+     "evidence": "Verified total liquidity depth for Raydium JUP/SOL pool on Solana is approximately $36,000,000 USD. On-chain reserve telemetry confirms active market making with sub-0.05% slippage on standard trade execution.",
+     "name": "signal",
+     "path": "$.signal",
+     "type": "string",
+     "value": "Verified total liquidity depth for Raydium JUP/SOL pool on Solana is approximately $36,000,000 USD. On-chain reserve telemetry confirms active market making with sub-0.05% slippage on standard trade execution."
+    },
+    {
+     "basis": "provider_reported",
+     "delivery": "ranked_fallback",
+     "evidence": "sentinel-dex-telemetry",
+     "name": "source",
+     "path": "$.source",
+     "type": "string",
+     "value": "sentinel-dex-telemetry"
+    },
+    {
+     "basis": "provider_reported",
+     "delivery": "ranked_fallback",
+     "evidence": "success",
+     "name": "status",
+     "path": "$.status",
+     "type": "string",
+     "value": "success"
+    },
+    {
+     "basis": "provider_reported",
+     "delivery": "ranked_fallback",
+     "evidence": "Verified total liquidity depth for Raydium JUP/SOL pool on Solana is approximately $36,000,000 USD. On-chain reserve telemetry confirms active market making with sub-0.05% slippage on standard trade execution.",
+     "name": "summary",
+     "path": "$.summary",
+     "type": "string",
+     "value": "Verified total liquidity depth for Raydium JUP/SOL pool on Solana is approximately $36,000,000 USD. On-chain reserve telemetry confirms active market making with sub-0.05% slippage on standard trade execution."
+    },
+    {
+     "basis": "provider_reported",
+     "delivery": "ranked_fallback",
+     "evidence": "2026-11-26T23:18:32.489Z",
+     "name": "timestamp",
+     "path": "$.timestamp",
+     "type": "date",
+     "value": "2026-11-26T23:18:32.489Z"
+    },
+    {
+     "basis": "provider_reported",
+     "delivery": "ranked_fallback",
+     "evidence": "3.6e+07",
+     "name": "value",
+     "path": "$.value",
+     "type": "integer",
+     "value": 36000000
+    },
+    {
+     "basis": "provider_reported",
+     "currency": "USD",
+     "delivery": "ranked_fallback",
+     "evidence": "Verified total liquidity depth for Raydium JUP/SOL pool on Solana is approximately $36,000,000 USD.",
+     "name": "amount",
+     "path": "$.answer",
+     "type": "money",
+     "value": 36000000
+    }
+   ],
+   "raw_sha256": "48f6f08f4858f7edca2dee1d672a1fb944bc52fda5274e3f6c9077776128e254"
+  }
+ },
+ "receipt": {
+  "receipt_hash": "0x9e001fb13078c7fb30ce6a88a266f0337d73b71e9f1ef2d65be11910028414f3",
+  "rail": "escrow",
+  "payer": "0xd4f365ff841d5a1a5b86b3ac3cd887ab34689f57",
+  "miner": "5233",
+  "intent": "LIQUIDITY_DEPTH_VERIFY_GENERAL",
+  "amount_uusdc": "10000",
+  "epoch_id": 63,
+  "settlement": "epoch",
+  "chain": "telegraph",
+  "timestamp": 1795735112
+ },
+ "paid": true,
+ "authorizedUsd": 0.01,
+ "signalCheck": {
+  "verified": true,
+  "node": {
+   "algorithm": "keccak256",
+   "commitment": "payload",
+   "verified": true
+  }
+ }
+}

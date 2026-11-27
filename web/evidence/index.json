@@ -1,0 +1,270 @@
+{
+ "generatedAt": "2026-11-27T02:23:27.966Z",
+ "intent": "LIQUIDITY_DEPTH_VERIFY_GENERAL",
+ "escrow": {
+  "network": "Ethereum Sepolia (testnet)",
+  "node": "https://devnode.telegraphprotocol.com",
+  "buyer": "0xD4f365Ff841D5A1A5B86b3AC3Cd887aB34689F57",
+  "ledgerContract": "0x72a70e949362670Bf8bceAd24eFC5b8f950aa08b",
+  "token": "test USDC 0xcc194e1a843B658526D0D5C431f670028582Ae17",
+  "deposit": {
+   "amountUsd": 0.5,
+   "approveTx": "0x4a3c30a39d2646da4503021f8c609445e86e4be605167d9280a5f942a20e651a",
+   "depositTx": "0x3c63307fcc2425de8a484586680f6a09ca32ff4951f0e721d33e44f1d805f63a",
+   "block": 12219616
+  },
+  "note": "Payments are signed escrow authorizations. The key never leaves the machine that runs the agent."
+ },
+ "runs": [
+  {
+   "label": "Router default (the node picks)",
+   "minerId": "routed",
+   "minerName": "Telegraph Sentinel Risk Intelligence",
+   "at": "2026-11-26T23:20:29.835Z",
+   "purchases": 5,
+   "spentUsd": 0.05,
+   "agrees": 0,
+   "scored": 5,
+   "rows": [
+    {
+     "name": "Orca SOL/USDC",
+     "pool": "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE",
+     "measuredUsd": 17955229.866619825,
+     "venue": "Orca Whirlpool",
+     "answerUsd": 36000000,
+     "verdict": "disagrees",
+     "ratio": 2.0049868627372356,
+     "score": 0,
+     "signalHash": "0x4dade2d3845fb593f36155b734781777e731ab143b357736e6fb9a1ade5ea1fe",
+     "signalVerified": true,
+     "costUsd": 0.01
+    },
+    {
+     "name": "Raydium mSOL/SOL",
+     "pool": "8EzbUfvcRT1Q6RL462ekGkgqbxsPmwC5FMLQZhSPMjJ3",
+     "measuredUsd": 550052.203348248,
+     "venue": "Raydium CLMM",
+     "answerUsd": 36000000,
+     "verdict": "disagrees",
+     "ratio": 65.44833341428821,
+     "score": 0,
+     "signalHash": "0x3bff08b941fba51bdf0c7231e5bc7f6c9ac159e07378dce198e8e014143debad",
+     "signalVerified": true,
+     "costUsd": 0.01
+    },
+    {
+     "name": "Meteora JUP/SOL",
+     "pool": "C8Gr6AUuq9hEdSYJzoEpNcdjpojPZwqG5MtQbeouNNwg",
+     "measuredUsd": 1600062.6076136122,
+     "venue": "Meteora DLMM",
+     "answerUsd": 36000000,
+     "verdict": "disagrees",
+     "ratio": 22.499119614882837,
+     "score": 0,
+     "signalHash": "0xf28d9f9023ee153276ddedd232cad4f66e371e08532bcb196b5cee0b194a7a7c",
+     "signalVerified": true,
+     "costUsd": 0.01
+    },
+    {
+     "name": "Orca JUP/SOL",
+     "pool": "C1MgLojNLWBKADvu9BHdtgzz1oZX4dZ5zGdGcgvvW8Wz",
+     "measuredUsd": 491882.98056147393,
+     "venue": "Orca Whirlpool",
+     "answerUsd": 36000000,
+     "verdict": "disagrees",
+     "ratio": 73.18813909541404,
+     "score": 0,
+     "signalHash": "0x67c48e28c7228673d43398d0e4786d17d73b4716accca3245a7027fea2fa4dbe",
+     "signalVerified": true,
+     "costUsd": 0.01
+    },
+    {
+     "name": "Orca SOL/BONK",
+     "pool": "5zpyutJu9ee6jFymDGoK7F6S5Kczqtc9FomP3ueKuyA9",
+     "measuredUsd": 213214.28832694,
+     "venue": "Orca Whirlpool",
+     "answerUsd": 36000000,
+     "verdict": "disagrees",
+     "ratio": 168.84421903656883,
+     "score": 0,
+     "signalHash": "0xdd0b2580f477ad007e3a3ade08ba9374c62409dbdf177e7a6ebd421395676114",
+     "signalVerified": true,
+     "costUsd": 0.01
+    }
+   ]
+  },
+  {
+   "label": "Miner 7420317 chosen directly",
+   "minerId": "7420317",
+   "minerName": "Steady Solana Pool Liquidity",
+   "at": "2026-11-26T23:22:06.394Z",
+   "purchases": 5,
+   "spentUsd": 0.05,
+   "agrees": 5,
+   "scored": 5,
+   "rows": [
+    {
+     "name": "Orca SOL/USDC",
+     "pool": "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE",
+     "measuredUsd": 17973553.554572955,
+     "venue": "Orca Whirlpool",
+     "answerUsd": 17970970.122485,
+     "verdict": "agrees",
+     "ratio": 0.9998562648126254,
+     "score": 9997,
+     "signalHash": "0xf3ff43ce34c800da62beac0006347135c0edd5896c7639ffa934e3e6e3b9634d",
+     "signalVerified": true,
+     "costUsd": 0.01
+    },
+    {
+     "name": "Raydium mSOL/SOL",
+     "pool": "8EzbUfvcRT1Q6RL462ekGkgqbxsPmwC5FMLQZhSPMjJ3",
+     "measuredUsd": 550826.3716459952,
+     "venue": "Raydium CLMM",
+     "answerUsd": 550873.786711,
+     "verdict": "agrees",
+     "ratio": 1.000086079874613,
+     "score": 10000,
+     "signalHash": "0xa26f100b13f467d3324acb213c573e1081938a80b3bc5249c2e671ee8ca1d32e",
+     "signalVerified": true,
+     "costUsd": 0.01
+    },
+    {
+     "name": "Meteora JUP/SOL",
+     "pool": "C8Gr6AUuq9hEdSYJzoEpNcdjpojPZwqG5MtQbeouNNwg",
+     "measuredUsd": 1601129.4051614827,
+     "venue": "Meteora DLMM",
+     "answerUsd": 1601129.405161,
+     "verdict": "agrees",
+     "ratio": 0.9999999999996986,
+     "score": 10000,
+     "signalHash": "0x5d25b94750dda24a87c64b60aab0da1b2be695e3d82abe1abe9c2c6222332dd2",
+     "signalVerified": true,
+     "costUsd": 0.01
+    },
+    {
+     "name": "Orca JUP/SOL",
+     "pool": "C1MgLojNLWBKADvu9BHdtgzz1oZX4dZ5zGdGcgvvW8Wz",
+     "measuredUsd": 491949.9761480988,
+     "venue": "Orca Whirlpool",
+     "answerUsd": 491807.046839,
+     "verdict": "agrees",
+     "ratio": 0.9997094637340611,
+     "score": 9995,
+     "signalHash": "0xd7f443f09c1ce94fc3935f83038b06fe0da6cdab807b5200bfe51ae51dd8ff9d",
+     "signalVerified": true,
+     "costUsd": 0.01
+    },
+    {
+     "name": "Orca SOL/BONK",
+     "pool": "5zpyutJu9ee6jFymDGoK7F6S5Kczqtc9FomP3ueKuyA9",
+     "measuredUsd": 213800.12096583872,
+     "venue": "Orca Whirlpool",
+     "answerUsd": 213790.003624,
+     "verdict": "agrees",
+     "ratio": 0.9999526785027388,
+     "score": 10000,
+     "signalHash": "0x5ecd55770e008ce98d12af7ca0258cff3b953f2f18db8413552f178f2a9c3d2d",
+     "signalVerified": true,
+     "costUsd": 0.01
+    }
+   ]
+  },
+  {
+   "label": "Miner 880401 chosen directly",
+   "minerId": "880401",
+   "minerName": "Upswing SolSignal Multi-Chain Liquidity & Risk Oracle",
+   "at": "2026-11-26T23:21:45.364Z",
+   "purchases": 5,
+   "spentUsd": 0.05,
+   "agrees": 5,
+   "scored": 5,
+   "rows": [
+    {
+     "name": "Orca SOL/USDC",
+     "pool": "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE",
+     "measuredUsd": 17970564.24634699,
+     "venue": "Orca Whirlpool",
+     "answerUsd": 17970362.97,
+     "verdict": "agrees",
+     "ratio": 0.9999887996645941,
+     "score": 10000,
+     "signalHash": "0x476d890042a3976d25d47f747dad998006c4602080d46b9b158076b5443e7655",
+     "signalVerified": true,
+     "costUsd": 0.01
+    },
+    {
+     "name": "Raydium mSOL/SOL",
+     "pool": "8EzbUfvcRT1Q6RL462ekGkgqbxsPmwC5FMLQZhSPMjJ3",
+     "measuredUsd": 550898.4886497158,
+     "venue": "Raydium CLMM",
+     "answerUsd": 550809.89,
+     "verdict": "agrees",
+     "ratio": 0.9998391742734075,
+     "score": 9997,
+     "signalHash": "0xa3c2159e6ea2dbb30bd566aa1c6e888bb8a5f44e5b4494482aae0f9f201c02a0",
+     "signalVerified": true,
+     "costUsd": 0.01
+    },
+    {
+     "name": "Meteora JUP/SOL",
+     "pool": "C8Gr6AUuq9hEdSYJzoEpNcdjpojPZwqG5MtQbeouNNwg",
+     "measuredUsd": 1601064.922950902,
+     "venue": "Meteora DLMM",
+     "answerUsd": 1601047.52,
+     "verdict": "agrees",
+     "ratio": 0.9999891303902468,
+     "score": 10000,
+     "signalHash": "0xfe7188509abb93b5a24918be4ec9fbd2eaff5ac57c7038cea839a7739c31b2c4",
+     "signalVerified": true,
+     "costUsd": 0.01
+    },
+    {
+     "name": "Orca JUP/SOL",
+     "pool": "C1MgLojNLWBKADvu9BHdtgzz1oZX4dZ5zGdGcgvvW8Wz",
+     "measuredUsd": 491964.32140662323,
+     "venue": "Orca Whirlpool",
+     "answerUsd": 491600.3,
+     "verdict": "agrees",
+     "ratio": 0.9992600654340493,
+     "score": 9982,
+     "signalHash": "0xce204e8927236346f5171f222a37b874eee30dc4b3d7f07f5fb578781459ba08",
+     "signalVerified": true,
+     "costUsd": 0.01
+    },
+    {
+     "name": "Orca SOL/BONK",
+     "pool": "5zpyutJu9ee6jFymDGoK7F6S5Kczqtc9FomP3ueKuyA9",
+     "measuredUsd": 213800.51690166057,
+     "venue": "Orca Whirlpool",
+     "answerUsd": 213670.29,
+     "verdict": "agrees",
+     "ratio": 0.9993908952908638,
+     "score": 9985,
+     "signalHash": "0x9838ae15720e5e703222dd6d9eac3d6cb6aec4542e29e29b70770f2efc536636",
+     "signalVerified": true,
+     "costUsd": 0.01
+    }
+   ]
+  }
+ ],
+ "totals": {
+  "purchases": 15,
+  "spentUsd": 0.15
+ },
+ "pairs": {
+  "at": "2026-11-27T02:07:08.575Z",
+  "intent": "LIQUIDITY_DEPTH_VERIFY_GENERAL",
+  "rows": 17,
+  "measured": 5,
+  "synthetic": 12,
+  "venues": [
+   "Manifest",
+   "Meteora DLMM",
+   "Orca Whirlpool",
+   "Raydium CLMM"
+  ],
+  "minPoolUsd": 52269.66105605211,
+  "maxPoolUsd": 18093889.053918704
+ }
+}

@@ -1,0 +1,113 @@
+version: "1"
+kind: miner
+id: 7310742
+slug: paydate-solana-pool-depth
+protocol: generic
+name: Paydate Solana Pool Depth
+description: >
+  Total liquidity in US dollars of a Solana DEX pool, read directly from the pool's two token vaults on chain and priced
+  with Jupiter. Covers Orca Whirlpool, Raydium CLMM, Meteora DLMM and Manifest pools. Takes a pool address, or a pair such
+  as SOL/USDC, which it resolves to the deepest readable pool on the Jupiter route. Replies with a clear error for any pool
+  type it cannot read instead of returning a guess. No API key and nothing cached for more than ten seconds.
+base_url: __BASE_URL__
+
+auth:
+  type: none
+
+docs:
+  documentation: __BASE_URL__/miner
+
+limitations:
+  - code: MAX_PARAM_VALUE
+    message: pool is a Solana pool address (32 to 44 characters) or a pair such as SOL/USDC. chain must be solana.
+    param: pool
+    property: length
+    value_num: 64
+    operator: lte
+
+rate_limit_per_sec: 5
+cache_ttl_sec: 10
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+
+input_schema:
+  type: object
+  required: [pool]
+  properties:
+    pool:
+      type: string
+      description: A Solana DEX pool address, or a pair such as SOL/USDC or JitoSOL/SOL.
+    chain:
+      type: string
+      description: Chain of the pool. Only solana is supported.
+
+output_schema:
+  type: object
+  properties:
+    liquidity_usd:
+      type: number
+      description: Total value of both token vaults of the pool in US dollars.
+    venue:
+      type: string
+      description: Orca Whirlpool, Raydium CLMM, Meteora DLMM or Manifest.
+    pool:
+      type: string
+      description: The pool address the answer is for.
+    token_a:
+      type: object
+      description: Mint, amount and USD value of the first side.
+    token_b:
+      type: object
+      description: Mint, amount and USD value of the second side.
+    balance_skew:
+      type: number
+      description: Smaller side divided by larger side, 0 to 1.
+    slot:
+      type: integer
+      description: Solana slot of the vault read.
+    as_of:
+      type: string
+      description: ISO 8601 time of the read.
+    confidence:
+      type: number
+      description: 0.97 for a direct vault read priced by Jupiter.
+    summary:
+      type: string
+      description: One sentence with the venue and the liquidity.
+
+endpoints:
+  - path: /liquidity
+    external_path: /api/miner/liquidity
+    method: GET
+    description: >
+      Total liquidity in US dollars of one Solana DEX pool, given its address or a token pair. Reads the pool vaults from
+      chain. Use for LIQUIDITY_DEPTH_VERIFY_GENERAL questions about Solana pools.
+    intents: [LIQUIDITY_DEPTH_VERIFY_GENERAL]
+    params:
+      query:
+        required:
+          - name: pool
+            type: string
+            intents: ["*"]
+            description: "Solana pool address (base58, 32 to 44 characters) or a pair such as SOL/USDC."
+          - name: chain
+            type: string
+            intents: ["*"]
+            description: "Chain of the pool. Always solana (lower case)."
+
+semantics:
+  signal_mapping:
+    confidence_field: confidence
+    label_field: venue
+    reason_field: summary
+  supported_intents:
+    - LIQUIDITY_DEPTH_VERIFY_GENERAL
+
+intent_mapping:
+  LIQUIDITY_DEPTH_VERIFY_GENERAL:
+    endpoint: /liquidity
+    input:
+      pool: { from: pool, how: "The pool address exactly as given, or the pair written like SOL/USDC." }
+      chain: { from: chain, how: "solana" }
+    output:
+      liquidity_usd: { path: liquidity_usd, unit: USD }

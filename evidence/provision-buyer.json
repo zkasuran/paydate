@@ -1,0 +1,14 @@
+{
+  "at": "2026-11-27T04:21:39.685Z",
+  "buyer": "0x28c30a041B02f4FC9A899ce3A6195F5DD36058EB",
+  "funder": "0xD4f365Ff841D5A1A5B86b3AC3Cd887aB34689F57",
+  "tx": {
+    "gas": "0x5fc6a5ac3674aff982b23a72146610a9d56948e9293154780456ea219c3c85ee",
+    "mint": "0x762210a354eb4d35cc4cc8825c002d86a3c5050de80b4977bb0d2dc983e6d7a5",
+    "approve": "0xa1e35e4ed18fe92b528e092f126c4675b7e25f2837c029905172d827039ff67c",
+    "deposit": "0x19bd5aa8b40f2e86e0a103870833558bcd2e4bb71c2fcb6a81a19217342eeb62"
+  },
+  "depositBlock": "12221060",
+  "ethAfter": "0.003986556166379828",
+  "usdcAfter": 0
+}

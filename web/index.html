@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paydate · Pay your team without dumping the treasury</title>
+<meta name="description" content="Paydate works out when to start selling tokens for next payday, how much each day and what it costs. It drafts the sales for your Squads multisig to approve.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script src="/js/theme.js"></script>
+<link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<a class="sr" href="#main">Skip to content</a>
+<header id="shell-top" class="top"></header>
+<main id="main">
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <div class="eyebrow">For DAOs and crews that pay contributors in USDC</div>
+        <h1>Pay your team without dumping the treasury.</h1>
+        <p class="lede">Paydate tells you the day to start selling for next payday, how much to sell each day and what it will cost. Each day's sale is drafted for your Squads multisig to approve.</p>
+        <form id="hero-form" novalidate>
+          <input class="field" id="hero-addr" type="text" autocomplete="off" spellcheck="false" maxlength="44" placeholder="Paste your Squads vault or wallet address" aria-label="Solana address">
+          <div class="row"><button class="btn primary big" type="submit">Plan my payroll</button><a class="btn big" href="/today">Open today's sales</a></div>
+          <p class="hint" id="hero-msg" role="status">Read-only. It drafts, your members sign. No vault yet? <a id="hero-sample" href="/plan">Try a sample treasury</a>.</p>
+        </form>
+      </div>
+      <div id="live" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section class="section alt">
+    <div class="wrap">
+      <div class="eyebrow">How it works</div>
+      <h2>Every pay cycle, in four steps</h2>
+      <div class="cards four">
+        <div class="card"><div class="step-n">1</div><h3>Say what you owe</h3><p class="muted">The payroll in USDC and the payday. USDC you already hold counts first.</p></div>
+        <div class="card"><div class="step-n">2</div><h3>Get a start date</h3><p class="muted">Paydate measures how each token sells at several sizes and finds where more days stop saving money.</p></div>
+        <div class="card"><div class="step-n">3</div><h3>Import each day's sale</h3><p class="muted">One click drafts the swap. Paste it into Squads, your members approve it as usual.</p></div>
+        <div class="card"><div class="step-n">4</div><h3>Pay on the day</h3><p class="muted">Tick off each sale. The plan tracks what you raised against what it expected.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap two">
+      <div>
+        <div class="eyebrow">Why it matters</div>
+        <h2>Thin tokens punish a lump sale</h2>
+        <p class="lede">Selling a deep token like JitoSOL on payday costs almost nothing. Selling your own governance token the day before is another matter: the same dollar amount can cost several percent. Spread over a week it costs a fraction of that. When the saving is small, Paydate says so and tells you to skip it.</p>
+      </div>
+      <div class="card">
+        <table class="tbl"><thead><tr><th>Sell $50,000 of</th><th class="num">in one sale</th><th class="num">over 5 days</th></tr></thead><tbody id="cmp"><tr><td colspan="3" class="muted">Measuring with live quotes…</td></tr></tbody></table>
+        <p class="small muted mt">Live Jupiter quotes just now. A different treasury gives different numbers.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section alt">
+    <div class="wrap">
+      <div class="eyebrow">Built on Telegraph</div>
+      <h2>It buys its depth data and checks every answer</h2>
+      <div class="cards">
+        <div class="card"><h3>The app</h3><p class="muted">Before a plan caps a day's sale, Paydate buys the pool's liquidity from Telegraph miners with a signed escrow payment and cross-checks it against the chain.</p><a href="/evidence" class="small">What we bought</a></div>
+        <div class="card"><h3>A provider</h3><p class="muted">A Solana depth miner that reads pool vaults from chain, including Manifest pools other miners refuse. Callable now, ready to register.</p><a href="/miner" class="small">Call the miner</a></div>
+        <div class="card"><h3>An evaluator</h3><p class="muted">The router's default miner answered the same $36 million for five different pools. Paydate's scorer catches that. Its data is offered to the network.</p><a href="/evaluator" class="small">Score an answer</a></div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer id="shell-foot" class="foot-site"></footer>
+<script type="module" src="/js/home.js"></script>
+</body>
+</html>

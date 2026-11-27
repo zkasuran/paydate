@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How the plan works · Paydate</title>
+<meta name="description" content="The cost model, how the start date is chosen and what the plan leaves out.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script src="/js/theme.js"></script>
+<link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<a class="sr" href="#main">Skip to content</a>
+<header id="shell-top" class="top"></header>
+<main id="main" class="section"><div class="wrap prose">
+  <div class="eyebrow">Developers</div>
+  <h1 class="h-app">How the plan works</h1>
+  <p class="lede">The plan answers one question: when should we start selling, and how much each day, so the payroll is in USDC on payday for the least money.</p>
+
+  <h2>The cost of selling</h2>
+  <p>For each token Paydate asks Jupiter for quotes into USDC at seven sizes. The cost of a sale is how much worse its rate is than the rate of a tiny sale. Selling s dollars costs s times that rate. Depth refills between days, so every day has the same curve.</p>
+
+  <h2>The cheapest plan</h2>
+  <p>With a cost that grows with size, the cheapest way to raise a sum is to make the next dollar cost the same on every token and every day. Paydate finds that common marginal cost by bisection. A deep token takes most of the sales, a thin token takes a little each day, and nothing is sold at a price worse than your limit.</p>
+  <p>A volatile token carries a price risk for each day you hold it, so it is sold earlier when you choose that order. Stable tokens and liquid staking tokens are spread evenly.</p>
+
+  <h2>Choosing the start date</h2>
+  <p>Paydate computes the best plan for every window from one to fourteen days and picks the shortest one whose cost is within 15% of the best, so you do not start selling a week early to save a few dollars. If a one-day sale costs almost the same, it tells you to skip the schedule.</p>
+
+  <h2>What caps a day's sale</h2>
+  <ul>
+    <li>Your cost limit per sale, 0.5% by default.</li>
+    <li>The share of each token you allow to be sold, 50% by default.</li>
+    <li>Pool depth: a sale puts its dollars through the pools on the route, and each pool may be asked for at most 10% of its liquidity. Depth is measured from chain and, when a buyer is configured, bought from Telegraph miners. The lower of the two figures is used.</li>
+  </ul>
+
+  <h2>What it assumes</h2>
+  <ul>
+    <li>Depth refills between days. In a real crisis it may not.</li>
+    <li>Quotes are Jupiter's routes at the moment you read the treasury. They move every few seconds, so a draft is rebuilt on the day.</li>
+    <li>USDC is worth one dollar.</li>
+  </ul>
+
+  <h2>What it leaves out</h2>
+  <ul>
+    <li>Vault shares, lending positions, LP positions and native stake accounts are not planned.</li>
+    <li>Pools of types nobody can read (some proprietary AMMs) have no depth figure. The plan says so and relies on the quote curve alone.</li>
+    <li>Taxes, fees and any lockup of a token.</li>
+  </ul>
+  <p class="note mt">A plan describes market depth at one moment. It is not advice to buy or sell.</p>
+</div></main>
+<footer id="shell-foot" class="foot-site"></footer>
+<script type="module" src="/js/page.js"></script>
+</body>
+</html>

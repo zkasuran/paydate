@@ -1,0 +1,194 @@
+{
+ "at": "2026-11-26T23:21:45.364Z",
+ "buyer": "0xD4f365Ff841D5A1A5B86b3AC3Cd887aB34689F57",
+ "intent": "LIQUIDITY_DEPTH_VERIFY_GENERAL",
+ "minerId": "880401",
+ "spentUsd": 0.05,
+ "rows": [
+  {
+   "name": "Orca SOL/USDC",
+   "pool": "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE",
+   "measured": {
+    "liquidity_usd": 17970564.24634699,
+    "venue": "Orca Whirlpool",
+    "slot": 474330375,
+    "balance_skew": 0.22911389590676276
+   },
+   "purchase": {
+    "ok": true,
+    "status": 200,
+    "ms": 2764,
+    "costUsd": 0.01,
+    "minerId": "880401",
+    "minerName": "Upswing SolSignal Multi-Chain Liquidity & Risk Oracle",
+    "signalHash": "0x476d890042a3976d25d47f747dad998006c4602080d46b9b158076b5443e7655",
+    "answerUsd": 17970362.97,
+    "fieldStatus": {
+     "liquidity_usd": "ok"
+    },
+    "error": null
+   },
+   "signal": {
+    "verified": true,
+    "node": {
+     "algorithm": "keccak256",
+     "commitment": "payload",
+     "verified": true
+    }
+   },
+   "judgement": {
+    "score": 10000,
+    "verdict": "agrees",
+    "ratio": 0.9999887996645941
+   }
+  },
+  {
+   "name": "Raydium mSOL/SOL",
+   "pool": "8EzbUfvcRT1Q6RL462ekGkgqbxsPmwC5FMLQZhSPMjJ3",
+   "measured": {
+    "liquidity_usd": 550898.4886497158,
+    "venue": "Raydium CLMM",
+    "slot": 474330398,
+    "balance_skew": 0.3514175317421332
+   },
+   "purchase": {
+    "ok": true,
+    "status": 200,
+    "ms": 2381,
+    "costUsd": 0.01,
+    "minerId": "880401",
+    "minerName": "Upswing SolSignal Multi-Chain Liquidity & Risk Oracle",
+    "signalHash": "0xa3c2159e6ea2dbb30bd566aa1c6e888bb8a5f44e5b4494482aae0f9f201c02a0",
+    "answerUsd": 550809.89,
+    "fieldStatus": {
+     "liquidity_usd": "ok"
+    },
+    "error": null
+   },
+   "signal": {
+    "verified": true,
+    "node": {
+     "algorithm": "keccak256",
+     "commitment": "payload",
+     "verified": true
+    }
+   },
+   "judgement": {
+    "score": 9997,
+    "verdict": "agrees",
+    "ratio": 0.9998391742734075
+   }
+  },
+  {
+   "name": "Meteora JUP/SOL",
+   "pool": "C8Gr6AUuq9hEdSYJzoEpNcdjpojPZwqG5MtQbeouNNwg",
+   "measured": {
+    "liquidity_usd": 1601064.922950902,
+    "venue": "Meteora DLMM",
+    "slot": 474330418,
+    "balance_skew": 0.9548696643569142
+   },
+   "purchase": {
+    "ok": true,
+    "status": 200,
+    "ms": 2385,
+    "costUsd": 0.01,
+    "minerId": "880401",
+    "minerName": "Upswing SolSignal Multi-Chain Liquidity & Risk Oracle",
+    "signalHash": "0xfe7188509abb93b5a24918be4ec9fbd2eaff5ac57c7038cea839a7739c31b2c4",
+    "answerUsd": 1601047.52,
+    "fieldStatus": {
+     "liquidity_usd": "ok"
+    },
+    "error": null
+   },
+   "signal": {
+    "verified": true,
+    "node": {
+     "algorithm": "keccak256",
+     "commitment": "payload",
+     "verified": true
+    }
+   },
+   "judgement": {
+    "score": 10000,
+    "verdict": "agrees",
+    "ratio": 0.9999891303902468
+   }
+  },
+  {
+   "name": "Orca JUP/SOL",
+   "pool": "C1MgLojNLWBKADvu9BHdtgzz1oZX4dZ5zGdGcgvvW8Wz",
+   "measured": {
+    "liquidity_usd": 491964.32140662323,
+    "venue": "Orca Whirlpool",
+    "slot": 474330438,
+    "balance_skew": 0.6353105553562381
+   },
+   "purchase": {
+    "ok": true,
+    "status": 200,
+    "ms": 2018,
+    "costUsd": 0.01,
+    "minerId": "880401",
+    "minerName": "Upswing SolSignal Multi-Chain Liquidity & Risk Oracle",
+    "signalHash": "0xce204e8927236346f5171f222a37b874eee30dc4b3d7f07f5fb578781459ba08",
+    "answerUsd": 491600.3,
+    "fieldStatus": {
+     "liquidity_usd": "ok"
+    },
+    "error": null
+   },
+   "signal": {
+    "verified": true,
+    "node": {
+     "algorithm": "keccak256",
+     "commitment": "payload",
+     "verified": true
+    }
+   },
+   "judgement": {
+    "score": 9982,
+    "verdict": "agrees",
+    "ratio": 0.9992600654340493
+   }
+  },
+  {
+   "name": "Orca SOL/BONK",
+   "pool": "5zpyutJu9ee6jFymDGoK7F6S5Kczqtc9FomP3ueKuyA9",
+   "measured": {
+    "liquidity_usd": 213800.51690166057,
+    "venue": "Orca Whirlpool",
+    "slot": 474330454,
+    "balance_skew": 0.41604595146737333
+   },
+   "purchase": {
+    "ok": true,
+    "status": 200,
+    "ms": 2381,
+    "costUsd": 0.01,
+    "minerId": "880401",
+    "minerName": "Upswing SolSignal Multi-Chain Liquidity & Risk Oracle",
+    "signalHash": "0x9838ae15720e5e703222dd6d9eac3d6cb6aec4542e29e29b70770f2efc536636",
+    "answerUsd": 213670.29,
+    "fieldStatus": {
+     "liquidity_usd": "ok"
+    },
+    "error": null
+   },
+   "signal": {
+    "verified": true,
+    "node": {
+     "algorithm": "keccak256",
+     "commitment": "payload",
+     "verified": true
+    }
+   },
+   "judgement": {
+    "score": 9985,
+    "verdict": "agrees",
+    "ratio": 0.9993908952908638
+   }
+  }
+ ]
+}

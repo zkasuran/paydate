@@ -1,0 +1,9 @@
+{
+  "network": "Ethereum Sepolia (testnet)",
+  "node": "https://devnode.telegraphprotocol.com",
+  "buyer": "0xD4f365Ff841D5A1A5B86b3AC3Cd887aB34689F57",
+  "ledgerContract": "0x72a70e949362670Bf8bceAd24eFC5b8f950aa08b",
+  "token": "test USDC 0xcc194e1a843B658526D0D5C431f670028582Ae17",
+  "deposit": { "amountUsd": 0.5, "approveTx": "0x4a3c30a39d2646da4503021f8c609445e86e4be605167d9280a5f942a20e651a", "depositTx": "0x3c63307fcc2425de8a484586680f6a09ca32ff4951f0e721d33e44f1d805f63a", "block": 12219616 },
+  "note": "Payments are signed escrow authorizations. The key never leaves the machine that runs the agent."
+}

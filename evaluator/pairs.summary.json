@@ -1,0 +1,15 @@
+{
+ "at": "2026-11-27T02:07:08.575Z",
+ "intent": "LIQUIDITY_DEPTH_VERIFY_GENERAL",
+ "rows": 17,
+ "measured": 5,
+ "synthetic": 12,
+ "venues": [
+  "Manifest",
+  "Meteora DLMM",
+  "Orca Whirlpool",
+  "Raydium CLMM"
+ ],
+ "minPoolUsd": 52269.66105605211,
+ "maxPoolUsd": 18093889.053918704
+}

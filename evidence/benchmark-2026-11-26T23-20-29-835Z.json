@@ -1,0 +1,193 @@
+{
+ "at": "2026-11-26T23:20:29.835Z",
+ "buyer": "0xD4f365Ff841D5A1A5B86b3AC3Cd887aB34689F57",
+ "intent": "LIQUIDITY_DEPTH_VERIFY_GENERAL",
+ "spentUsd": 0.05,
+ "rows": [
+  {
+   "name": "Orca SOL/USDC",
+   "pool": "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE",
+   "measured": {
+    "liquidity_usd": 17955229.866619825,
+    "venue": "Orca Whirlpool",
+    "slot": 474329768,
+    "balance_skew": 0.22544975274451762
+   },
+   "purchase": {
+    "ok": true,
+    "status": 200,
+    "ms": 16662,
+    "costUsd": 0.01,
+    "minerId": "501",
+    "minerName": "Telegraph Sentinel Risk Intelligence",
+    "signalHash": "0x4dade2d3845fb593f36155b734781777e731ab143b357736e6fb9a1ade5ea1fe",
+    "answerUsd": 36000000,
+    "fieldStatus": {
+     "liquidity_usd": "ok"
+    },
+    "error": null
+   },
+   "signal": {
+    "verified": true,
+    "node": {
+     "algorithm": "keccak256",
+     "commitment": "payload",
+     "verified": true
+    }
+   },
+   "judgement": {
+    "score": 0,
+    "verdict": "disagrees",
+    "ratio": 2.0049868627372356
+   }
+  },
+  {
+   "name": "Raydium mSOL/SOL",
+   "pool": "8EzbUfvcRT1Q6RL462ekGkgqbxsPmwC5FMLQZhSPMjJ3",
+   "measured": {
+    "liquidity_usd": 550052.203348248,
+    "venue": "Raydium CLMM",
+    "slot": 474329860,
+    "balance_skew": 0.35138052526351904
+   },
+   "purchase": {
+    "ok": true,
+    "status": 200,
+    "ms": 12307,
+    "costUsd": 0.01,
+    "minerId": "501",
+    "minerName": "Telegraph Sentinel Risk Intelligence",
+    "signalHash": "0x3bff08b941fba51bdf0c7231e5bc7f6c9ac159e07378dce198e8e014143debad",
+    "answerUsd": 36000000,
+    "fieldStatus": {
+     "liquidity_usd": "ok"
+    },
+    "error": null
+   },
+   "signal": {
+    "verified": true,
+    "node": {
+     "algorithm": "keccak256",
+     "commitment": "payload",
+     "verified": true
+    }
+   },
+   "judgement": {
+    "score": 0,
+    "verdict": "disagrees",
+    "ratio": 65.44833341428821
+   }
+  },
+  {
+   "name": "Meteora JUP/SOL",
+   "pool": "C8Gr6AUuq9hEdSYJzoEpNcdjpojPZwqG5MtQbeouNNwg",
+   "measured": {
+    "liquidity_usd": 1600062.6076136122,
+    "venue": "Meteora DLMM",
+    "slot": 474329927,
+    "balance_skew": 0.9542675045818201
+   },
+   "purchase": {
+    "ok": true,
+    "status": 200,
+    "ms": 10719,
+    "costUsd": 0.01,
+    "minerId": "501",
+    "minerName": "Telegraph Sentinel Risk Intelligence",
+    "signalHash": "0xf28d9f9023ee153276ddedd232cad4f66e371e08532bcb196b5cee0b194a7a7c",
+    "answerUsd": 36000000,
+    "fieldStatus": {
+     "liquidity_usd": "ok"
+    },
+    "error": null
+   },
+   "signal": {
+    "verified": true,
+    "node": {
+     "algorithm": "keccak256",
+     "commitment": "payload",
+     "verified": true
+    }
+   },
+   "judgement": {
+    "score": 0,
+    "verdict": "disagrees",
+    "ratio": 22.499119614882837
+   }
+  },
+  {
+   "name": "Orca JUP/SOL",
+   "pool": "C1MgLojNLWBKADvu9BHdtgzz1oZX4dZ5zGdGcgvvW8Wz",
+   "measured": {
+    "liquidity_usd": 491882.98056147393,
+    "venue": "Orca Whirlpool",
+    "slot": 474329988,
+    "balance_skew": 0.6343695485508078
+   },
+   "purchase": {
+    "ok": true,
+    "status": 200,
+    "ms": 12216,
+    "costUsd": 0.01,
+    "minerId": "501",
+    "minerName": "Telegraph Sentinel Risk Intelligence",
+    "signalHash": "0x67c48e28c7228673d43398d0e4786d17d73b4716accca3245a7027fea2fa4dbe",
+    "answerUsd": 36000000,
+    "fieldStatus": {
+     "liquidity_usd": "ok"
+    },
+    "error": null
+   },
+   "signal": {
+    "verified": true,
+    "node": {
+     "algorithm": "keccak256",
+     "commitment": "payload",
+     "verified": true
+    }
+   },
+   "judgement": {
+    "score": 0,
+    "verdict": "disagrees",
+    "ratio": 73.18813909541404
+   }
+  },
+  {
+   "name": "Orca SOL/BONK",
+   "pool": "5zpyutJu9ee6jFymDGoK7F6S5Kczqtc9FomP3ueKuyA9",
+   "measured": {
+    "liquidity_usd": 213214.28832694,
+    "venue": "Orca Whirlpool",
+    "slot": 474330055,
+    "balance_skew": 0.41712422570843705
+   },
+   "purchase": {
+    "ok": true,
+    "status": 200,
+    "ms": 13467,
+    "costUsd": 0.01,
+    "minerId": "501",
+    "minerName": "Telegraph Sentinel Risk Intelligence",
+    "signalHash": "0xdd0b2580f477ad007e3a3ade08ba9374c62409dbdf177e7a6ebd421395676114",
+    "answerUsd": 36000000,
+    "fieldStatus": {
+     "liquidity_usd": "ok"
+    },
+    "error": null
+   },
+   "signal": {
+    "verified": true,
+    "node": {
+     "algorithm": "keccak256",
+     "commitment": "payload",
+     "verified": true
+    }
+   },
+   "judgement": {
+    "score": 0,
+    "verdict": "disagrees",
+    "ratio": 168.84421903656883
+   }
+  }
+ ]
+}

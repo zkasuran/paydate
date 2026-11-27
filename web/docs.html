@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API · Paydate</title>
+<meta name="description" content="Treasury, draft and miner endpoints. Read-only, no keys.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script src="/js/theme.js"></script>
+<link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<a class="sr" href="#main">Skip to content</a>
+<header id="shell-top" class="top"></header>
+<main id="main" class="section"><div class="wrap prose">
+  <div class="eyebrow">Developers</div>
+  <h1 class="h-app">API</h1>
+  <p class="lede">Read-only endpoints. No keys. Paydate drafts transactions and never signs or sends one.</p>
+
+  <h2>Read a treasury</h2>
+  <div class="codebox"><pre>GET /api/treasury?vault=&lt;address&gt;&amp;need=150000</pre></div>
+  <p>Balances, a measured cost curve for each token, the pools each sale goes through and how deep they are. <code>need</code> is the payroll in dollars and decides how far up the curve is measured. The browser re-plans from this answer for any stress, cost limit or window, so the planner needs no further request.</p>
+  <p>Each route lists its depth sources: <code>measured</code> from chain, <code>purchases</code> from Telegraph miners when the server has a buyer configured, a <code>trustedUsd</code> figure (the lower of the two) and a <code>coverage</code> label: cross-checked, chain only, network only or none.</p>
+
+  <h2>Draft a sale</h2>
+  <div class="codebox"><pre>GET /api/draft?vault=&lt;address&gt;&amp;mint=&lt;token&gt;&amp;amount=&lt;smallest units&gt;</pre></div>
+  <p>Returns a fresh Jupiter quote and an unsigned swap whose fee payer is the vault, as a base58 message for Squads, Transactions, Import Transaction. A draft whose fee payer is not the vault is refused. The quote is live, so import it within minutes.</p>
+
+  <h2>The Solana depth miner</h2>
+  <div class="codebox"><pre>GET /api/miner/liquidity?pool=&lt;address or SOL/USDC&gt;&amp;chain=solana</pre></div>
+  <table class="tbl"><thead><tr><th>Status</th><th>Meaning</th></tr></thead><tbody>
+    <tr><td>200</td><td><code>liquidity_usd</code> with both sides, the venue, the slot and the time</td></tr>
+    <tr><td>400</td><td>not a pool address or a pair</td></tr>
+    <tr><td>404</td><td>no such account, or an unknown token in the pair</td></tr>
+    <tr><td>422</td><td>a pool type it cannot read, a token with no price, or a chain other than solana</td></tr>
+    <tr><td>503</td><td>the price service is busy</td></tr>
+  </tbody></table>
+  <p>See <a href="/miner">Provider</a> for the descriptor and registration steps.</p>
+
+  <h2>Limits</h2>
+  <ul>
+    <li>10 treasury reads and 20 drafts per minute per client. Paid depth answers are cached for six hours.</li>
+    <li>A treasury read takes up to half a minute for a large treasury.</li>
+    <li>Errors are plain JSON with a message you can show to a person.</li>
+  </ul>
+</div></main>
+<footer id="shell-foot" class="foot-site"></footer>
+<script type="module" src="/js/page.js"></script>
+</body>
+</html>

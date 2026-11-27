@@ -1,0 +1,33 @@
+{
+ "at": "2026-11-27T02:14:34.896Z",
+ "network": "Ethereum Sepolia (testnet)",
+ "diamond": "0x72a70e949362670Bf8bceAd24eFC5b8f950aa08b",
+ "wallet": "0x8b224783FE5b3c52B7DB0cb9B1754f8812b75287",
+ "yamlUrl": "https://paydate.vercel.app/miner/paydate-solana-pool-depth.yaml",
+ "yamlHash": "0x5514fff09935266f91c9630bf6f0028911a70294cff07f2c1962438349850c48",
+ "intents": [
+  "LIQUIDITY_DEPTH_VERIFY_GENERAL"
+ ],
+ "steps": [
+  {
+   "name": "mint test USDC",
+   "hash": "0x5754198fc33b7239ca7de75563b3280eca4e826074c2d3513902931cbb136d3b",
+   "status": "success",
+   "block": 12220463
+  },
+  {
+   "name": "approve bond",
+   "hash": "0x130329a86ce041c3523df4b5a0b71f1c8a69f893aa00f5d78121be6963e2f481",
+   "status": "success",
+   "block": 12220464
+  },
+  {
+   "name": "updateMiner",
+   "hash": "0xc9ed3377ac0fefbe8ff3cbfe714de4286fb5c7c0ad5e61d8de9654891065ad8f",
+   "status": "success",
+   "block": 12220465
+  }
+ ],
+ "registrationId": "6207",
+ "replaced": "6206"
+}

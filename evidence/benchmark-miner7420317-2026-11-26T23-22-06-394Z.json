@@ -1,0 +1,194 @@
+{
+ "at": "2026-11-26T23:22:06.394Z",
+ "buyer": "0xD4f365Ff841D5A1A5B86b3AC3Cd887aB34689F57",
+ "intent": "LIQUIDITY_DEPTH_VERIFY_GENERAL",
+ "minerId": "7420317",
+ "spentUsd": 0.05,
+ "rows": [
+  {
+   "name": "Orca SOL/USDC",
+   "pool": "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE",
+   "measured": {
+    "liquidity_usd": 17973553.554572955,
+    "venue": "Orca Whirlpool",
+    "slot": 474330476,
+    "balance_skew": 0.23037292185764938
+   },
+   "purchase": {
+    "ok": true,
+    "status": 200,
+    "ms": 2956,
+    "costUsd": 0.01,
+    "minerId": "7420317",
+    "minerName": "Steady Solana Pool Liquidity",
+    "signalHash": "0xf3ff43ce34c800da62beac0006347135c0edd5896c7639ffa934e3e6e3b9634d",
+    "answerUsd": 17970970.122485,
+    "fieldStatus": {
+     "liquidity_usd": "ok"
+    },
+    "error": null
+   },
+   "signal": {
+    "verified": true,
+    "node": {
+     "algorithm": "keccak256",
+     "commitment": "payload",
+     "verified": true
+    }
+   },
+   "judgement": {
+    "score": 9997,
+    "verdict": "agrees",
+    "ratio": 0.9998562648126254
+   }
+  },
+  {
+   "name": "Raydium mSOL/SOL",
+   "pool": "8EzbUfvcRT1Q6RL462ekGkgqbxsPmwC5FMLQZhSPMjJ3",
+   "measured": {
+    "liquidity_usd": 550826.3716459952,
+    "venue": "Raydium CLMM",
+    "slot": 474330500,
+    "balance_skew": 0.3514797124847986
+   },
+   "purchase": {
+    "ok": true,
+    "status": 200,
+    "ms": 2127,
+    "costUsd": 0.01,
+    "minerId": "7420317",
+    "minerName": "Steady Solana Pool Liquidity",
+    "signalHash": "0xa26f100b13f467d3324acb213c573e1081938a80b3bc5249c2e671ee8ca1d32e",
+    "answerUsd": 550873.786711,
+    "fieldStatus": {
+     "liquidity_usd": "ok"
+    },
+    "error": null
+   },
+   "signal": {
+    "verified": true,
+    "node": {
+     "algorithm": "keccak256",
+     "commitment": "payload",
+     "verified": true
+    }
+   },
+   "judgement": {
+    "score": 10000,
+    "verdict": "agrees",
+    "ratio": 1.000086079874613
+   }
+  },
+  {
+   "name": "Meteora JUP/SOL",
+   "pool": "C8Gr6AUuq9hEdSYJzoEpNcdjpojPZwqG5MtQbeouNNwg",
+   "measured": {
+    "liquidity_usd": 1601129.4051614827,
+    "venue": "Meteora DLMM",
+    "slot": 474330517,
+    "balance_skew": 0.9549206984313672
+   },
+   "purchase": {
+    "ok": true,
+    "status": 200,
+    "ms": 2199,
+    "costUsd": 0.01,
+    "minerId": "7420317",
+    "minerName": "Steady Solana Pool Liquidity",
+    "signalHash": "0x5d25b94750dda24a87c64b60aab0da1b2be695e3d82abe1abe9c2c6222332dd2",
+    "answerUsd": 1601129.405161,
+    "fieldStatus": {
+     "liquidity_usd": "ok"
+    },
+    "error": null
+   },
+   "signal": {
+    "verified": true,
+    "node": {
+     "algorithm": "keccak256",
+     "commitment": "payload",
+     "verified": true
+    }
+   },
+   "judgement": {
+    "score": 10000,
+    "verdict": "agrees",
+    "ratio": 0.9999999999996986
+   }
+  },
+  {
+   "name": "Orca JUP/SOL",
+   "pool": "C1MgLojNLWBKADvu9BHdtgzz1oZX4dZ5zGdGcgvvW8Wz",
+   "measured": {
+    "liquidity_usd": 491949.9761480988,
+    "venue": "Orca Whirlpool",
+    "slot": 474330533,
+    "balance_skew": 0.6369017990810181
+   },
+   "purchase": {
+    "ok": true,
+    "status": 200,
+    "ms": 2143,
+    "costUsd": 0.01,
+    "minerId": "7420317",
+    "minerName": "Steady Solana Pool Liquidity",
+    "signalHash": "0xd7f443f09c1ce94fc3935f83038b06fe0da6cdab807b5200bfe51ae51dd8ff9d",
+    "answerUsd": 491807.046839,
+    "fieldStatus": {
+     "liquidity_usd": "ok"
+    },
+    "error": null
+   },
+   "signal": {
+    "verified": true,
+    "node": {
+     "algorithm": "keccak256",
+     "commitment": "payload",
+     "verified": true
+    }
+   },
+   "judgement": {
+    "score": 9995,
+    "verdict": "agrees",
+    "ratio": 0.9997094637340611
+   }
+  },
+  {
+   "name": "Orca SOL/BONK",
+   "pool": "5zpyutJu9ee6jFymDGoK7F6S5Kczqtc9FomP3ueKuyA9",
+   "measured": {
+    "liquidity_usd": 213800.12096583872,
+    "venue": "Orca Whirlpool",
+    "slot": 474330549,
+    "balance_skew": 0.41604332910085307
+   },
+   "purchase": {
+    "ok": true,
+    "status": 200,
+    "ms": 2154,
+    "costUsd": 0.01,
+    "minerId": "7420317",
+    "minerName": "Steady Solana Pool Liquidity",
+    "signalHash": "0x5ecd55770e008ce98d12af7ca0258cff3b953f2f18db8413552f178f2a9c3d2d",
+    "answerUsd": 213790.003624,
+    "fieldStatus": {
+     "liquidity_usd": "ok"
+    },
+    "error": null
+   },
+   "signal": {
+    "verified": true,
+    "node": {
+     "algorithm": "keccak256",
+     "commitment": "payload",
+     "verified": true
+    }
+   },
+   "judgement": {
+    "score": 10000,
+    "verdict": "agrees",
+    "ratio": 0.9999526785027388
+   }
+  }
+ ]
+}
