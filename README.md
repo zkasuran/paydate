@@ -14,7 +14,7 @@ Each day's sale is drafted for a Squads multisig to approve. It never signs and 
 [![Telegraph Season II](https://img.shields.io/badge/Telegraph-Season%20II%20%C2%B7%203%20tracks-1f2430?style=for-the-badge)](#one-build-three-tracks)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue?style=for-the-badge)](LICENSE)
 
-[Try it](https://paydate.vercel.app) &nbsp;·&nbsp; [How it works](#how-it-works) &nbsp;·&nbsp; [Three tracks](#one-build-three-tracks) &nbsp;·&nbsp; [What the purchases showed](#what-the-purchases-showed) &nbsp;·&nbsp; [Run it](#run-it) &nbsp;·&nbsp; [API](#api)
+[Watch the 2-minute demo](https://x.com/zkasuran/status/2126202212326207981) &nbsp;·&nbsp; [Try it](https://paydate.vercel.app) &nbsp;·&nbsp; [How it works](#how-it-works) &nbsp;·&nbsp; [Three tracks](#one-build-three-tracks) &nbsp;·&nbsp; [What the purchases showed](#what-the-purchases-showed) &nbsp;·&nbsp; [Run it](#run-it) &nbsp;·&nbsp; [API](#api)
 
 </div>
 
