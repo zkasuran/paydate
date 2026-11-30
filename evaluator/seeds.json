@@ -1,0 +1,19 @@
+{
+ "note": "Public inputs the evaluation builder measures. Tokens are resolved to verified mints at build time. Nothing here is an evaluation row.",
+ "tokens": ["JUP", "BONK", "JTO", "PYTH", "WIF", "RAY", "ORCA", "MNDE", "DRIFT", "KMNO", "W", "JitoSOL", "mSOL", "bSOL", "JupSOL", "USDC", "USDT", "PYUSD", "RENDER", "HNT", "MEW", "POPCAT", "TNSR", "CLOUD", "MOBILE", "SAMO", "ZEX", "BOME", "PENGU", "TRUMP"],
+ "priceSymbols": ["SOL", "BTC", "ETH", "XRP", "BNB", "JUP", "JitoSOL", "mSOL", "BONK", "JTO", "PYTH", "WIF", "RAY", "ORCA", "DRIFT", "RENDER", "HNT", "W", "TNSR", "KMNO"],
+ "protocols": ["kamino", "jupiter", "raydium", "orca", "marinade", "jito", "drift", "meteora", "sanctum", "solend", "marginfi", "pumpswap"],
+ "busyAccounts": ["JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4", "whirLbMiicVdio4qvUfM5KAg6Ct8VwpYzGff3uctyCc", "675kPX9MHTjS2zt1qfr1NYHuzeLXfQM9H24wFSUt1Mp8", "SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf", "LBUZKhRxPF3XUpBCjp4YzTKgLccjZhTSDM9YuVaPwxo"],
+ "pools": [
+  {"name": "Orca SOL/USDC", "pool": "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE"},
+  {"name": "Raydium AMM v4 SOL/USDC", "pool": "58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2"},
+  {"name": "Raydium CPMM JUP/SOL", "pool": "BakaWqcYAhwR2oGWBw3iHzmSiJqQ3j1uvvBm4DPxg1dU"},
+  {"name": "PumpSwap USDC/SOL", "pool": "Gf7sXMoP8iRw4iiXmJ1nq4vxcRycbGXy5RL8a8LnTd3v"},
+  {"name": "Meteora DAMM v2 SOL/USDC", "pool": "8Pm2kZpnxD3hoMmt4bjStX2Pw2Z9abpbHzZxMPqxPmie"},
+  {"name": "Orca legacy SOL/USDC", "pool": "EGZ7tiLeH62TPV1gL8WwbXGzEPa9zmcpVnnkPKKnrE2U"},
+  {"name": "BisonFi SOL/USDC", "pool": "8FnX3xo2yYw3EUE6w3nQA4GfXGS9wpK6oj3veJpbFzLo"},
+  {"name": "Meteora DLMM JUP/SOL", "pool": "C8Gr6AUuq9hEdSYJzoEpNcdjpojPZwqG5MtQbeouNNwg"},
+  {"name": "Raydium CLMM SOL/USDC", "pool": "3ucNos4NbumPLZNWztqGHNFFgkHeRMBQAVemeeomsUxv"},
+  {"name": "Meteora DLMM BONK/USDC", "pool": "31p1hptjhFo6ZD8oBqkfutNXQKGGPyi7YcEAfsyKW777"}
+ ]
+}

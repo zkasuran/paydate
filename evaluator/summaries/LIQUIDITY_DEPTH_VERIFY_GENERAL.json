@@ -1,0 +1,16 @@
+{
+ "at": "2026-11-30T18:26:23.877Z",
+ "intent": "LIQUIDITY_DEPTH_VERIFY_GENERAL",
+ "capability": "liquidity",
+ "rows": 10,
+ "label_kind": "preference_pair",
+ "provenance": "chain_measurement with an https source_url (attested)",
+ "rejected_kinds": {
+  "constant": 4,
+  "one_side": 3,
+  "double_counted": 3
+ },
+ "dropped_by_local_checks": 0,
+ "inputs_that_failed": 0,
+ "failure_codes": {}
+}

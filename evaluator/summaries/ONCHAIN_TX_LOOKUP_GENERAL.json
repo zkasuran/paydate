@@ -1,0 +1,18 @@
+{
+ "at": "2026-11-30T18:29:27.317Z",
+ "intent": "ONCHAIN_TX_LOOKUP_GENERAL",
+ "capability": "tx",
+ "rows": 20,
+ "label_kind": "preference_pair",
+ "provenance": "chain_measurement with an https source_url (attested)",
+ "rejected_kinds": {
+  "evm_refusal": 3,
+  "time_as_block": 5,
+  "not_found_for_existing": 6,
+  "failed_reported_confirmed": 2,
+  "wrong_status_failed": 4
+ },
+ "dropped_by_local_checks": 0,
+ "inputs_that_failed": 0,
+ "failure_codes": {}
+}

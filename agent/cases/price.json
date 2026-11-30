@@ -1,0 +1,32 @@
+[
+ {
+  "name": "SOL",
+  "params": {
+   "symbol": "SOL"
+  }
+ },
+ {
+  "name": "BTC",
+  "params": {
+   "symbol": "BTC"
+  }
+ },
+ {
+  "name": "ETH",
+  "params": {
+   "symbol": "ETH"
+  }
+ },
+ {
+  "name": "JUP",
+  "params": {
+   "symbol": "JUP"
+  }
+ },
+ {
+  "name": "JitoSOL",
+  "params": {
+   "symbol": "JitoSOL"
+  }
+ }
+]

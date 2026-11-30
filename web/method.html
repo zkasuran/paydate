@@ -33,6 +33,14 @@
     <li>Your cost limit per sale, 0.5% by default.</li>
     <li>The share of each token you allow to be sold, 50% by default.</li>
     <li>Pool depth: a sale puts its dollars through the pools on the route, and each pool may be asked for at most 10% of its liquidity. Depth is measured from chain and, when a buyer is configured, bought from Telegraph miners. The lower of the two figures is used.</li>
+    <li>Daily volume, if you turn it on: each day's sale stays under 5%, 10% or 25% of the token's 24-hour volume. Paydate uses Jupiter's organic volume when it has one, because raw Solana volume includes bot round trips that would not absorb a real sale.</li>
+  </ul>
+
+  <h2>What it checks beside the plan</h2>
+  <ul>
+    <li>Each token's price is checked against DexScreener's pool prices. A gap above 2% is flagged, because the whole plan is priced in dollars.</li>
+    <li>The treasury's share of each token's supply, read from the mint account, and whether a mint authority can still grow that supply.</li>
+    <li>After your multisig executes a day's sale, paste its signature on the Today page. Paydate reads the transaction from chain, checks that it succeeded, that the vault's token went down and its USDC went up, and records the USDC received.</li>
   </ul>
 
   <h2>What it assumes</h2>

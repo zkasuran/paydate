@@ -1,0 +1,18 @@
+{
+ "at": "2026-11-30T18:31:55.299Z",
+ "intent": "TVL_LOOKUP_GENERAL",
+ "capability": "token-liquidity",
+ "rows": 14,
+ "label_kind": "preference_pair",
+ "provenance": "chain_measurement with an https source_url (attested)",
+ "rejected_kinds": {
+  "single_pool": 5,
+  "thousand_x": 5,
+  "constant": 2,
+  "tenth": 1,
+  "refusal": 1
+ },
+ "dropped_by_local_checks": 6,
+ "inputs_that_failed": 0,
+ "failure_codes": {}
+}

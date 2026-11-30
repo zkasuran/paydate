@@ -1,0 +1,40 @@
+[
+ {
+  "name": "USDC in the Orca SOL/USDC pool",
+  "params": {
+   "address": "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE",
+   "chain": "solana",
+   "token": "USDC"
+  }
+ },
+ {
+  "name": "USDC in the PumpSwap SOL/USDC pool",
+  "params": {
+   "address": "Gf7sXMoP8iRw4iiXmJ1nq4vxcRycbGXy5RL8a8LnTd3v",
+   "chain": "solana",
+   "token": "USDC"
+  }
+ },
+ {
+  "name": "USDC in the BisonFi SOL/USDC pool",
+  "params": {
+   "address": "8FnX3xo2yYw3EUE6w3nQA4GfXGS9wpK6oj3veJpbFzLo",
+   "chain": "solana",
+   "token": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+  }
+ },
+ {
+  "name": "Native SOL of the Raydium AMM authority",
+  "params": {
+   "address": "5Q544fKrFoe6tsEbD7S8EmxGTJYAKtTVhAW5Q5pge4j1",
+   "chain": "solana"
+  }
+ },
+ {
+  "name": "A token account read directly",
+  "params": {
+   "address": "2WLWEuKDgkDUccTpbwYp1GToYktiSB1cXvreHUwiSUVP",
+   "chain": "solana"
+  }
+ }
+]

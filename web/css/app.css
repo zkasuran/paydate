@@ -255,3 +255,6 @@ td.num, th.num { text-align: right; }
 .cards.four { grid-template-columns: repeat(4, 1fr); }
 @media (max-width: 960px) { .cards.four { grid-template-columns: 1fr; } }
 .mt { margin-top: 16px; }
+.field.mini.sig { width: 200px; }
+.codebox.scroll { max-height: 360px; overflow: auto; }
+.codebox.scroll.tall { max-height: 560px; }

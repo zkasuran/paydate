@@ -69,8 +69,8 @@ const MENU = [
   ] },
   { label: 'Network', items: [
     { href: '/evidence', title: 'What we bought', text: 'Paid depth answers from Telegraph, scored against the chain' },
-    { href: '/miner', title: 'Provider', text: 'A Solana depth miner you can call and register' },
-    { href: '/evaluator', title: 'Evaluator', text: 'Scoring rule and evaluation data for Solana pool depth' },
+    { href: '/miner', title: 'Providers', text: 'Seven Solana treasury miners you can call and register' },
+    { href: '/evaluator', title: 'Evaluator', text: 'A scoring rule and evaluation data for each intent' },
   ] },
   { label: 'Developers', items: [
     { href: '/docs', title: 'API', text: 'Treasury, draft and miner endpoints' },

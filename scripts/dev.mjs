@@ -1,7 +1,7 @@
 // Local server: serves web/ and mounts api/**/*.js with the same (req, res) shape Vercel gives. Sends the production headers.
 import http from 'node:http';
-import { readFile } from 'node:fs/promises';
-import { extname, join, normalize } from 'node:path';
+import { readFile, readdir, access } from 'node:fs/promises';
+import { dirname, extname, join, normalize, basename } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = join(fileURLToPath(new URL('..', import.meta.url)));
@@ -11,14 +11,27 @@ const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
 const conf = JSON.parse(await readFile(join(root, 'vercel.json'), 'utf8'));
 const globalHeaders = conf.headers.find((x) => x.source === '/(.*)').headers;
 
+/** The function file for an /api path, as Vercel picks it: an exact file first, then a [param].js in the same folder. */
+async function apiFile(name, query) {
+  // Vercel never routes to files that start with an underscore (api/_guard.js is a helper, not a function).
+  if (name.split('/').some((part) => part.startsWith('_'))) throw Object.assign(new Error('not a function'), { code: 'ENOENT' });
+  const exact = join(root, 'api', `${name}.js`);
+  try { await access(exact); return exact; } catch { /* try a dynamic segment */ }
+  const dir = dirname(exact);
+  const dyn = (await readdir(dir).catch(() => [])).find((f) => /^\[[a-z0-9_]+\]\.js$/i.test(f));
+  if (!dyn) throw Object.assign(new Error('no such function'), { code: 'ENOENT' });
+  query[dyn.slice(1, -4)] = basename(name);
+  return join(dir, dyn);
+}
+
 http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
   for (const { key, value } of globalHeaders) res.setHeader(key, value);
   try {
     if (url.pathname.startsWith('/api/')) {
       const name = url.pathname.slice(5).replace(/[^a-z0-9_/-]/gi, '');
-      const mod = await import(pathToFileURL(join(root, 'api', `${name}.js`)).href);
       req.query = Object.fromEntries(url.searchParams);
+      const mod = await import(pathToFileURL(await apiFile(name, req.query)).href);
       res.status = (c) => { res.statusCode = c; return res; };
       res.json = (o) => { res.setHeader('content-type', 'application/json'); res.end(JSON.stringify(o)); };
       return await mod.default(req, res);

@@ -1,0 +1,32 @@
+[
+ {
+  "name": "JUP token liquidity",
+  "params": {
+   "protocol": "JUP token"
+  }
+ },
+ {
+  "name": "BONK token liquidity",
+  "params": {
+   "protocol": "BONK token"
+  }
+ },
+ {
+  "name": "Kamino protocol TVL",
+  "params": {
+   "protocol": "kamino"
+  }
+ },
+ {
+  "name": "Jupiter protocol TVL",
+  "params": {
+   "protocol": "jupiter"
+  }
+ },
+ {
+  "name": "Meteora JUP/SOL pool",
+  "params": {
+   "protocol": "C8Gr6AUuq9hEdSYJzoEpNcdjpojPZwqG5MtQbeouNNwg"
+  }
+ }
+]

@@ -1,0 +1,18 @@
+{
+ "at": "2026-11-30T18:36:26.472Z",
+ "intent": "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL",
+ "capability": "supply",
+ "rows": 20,
+ "label_kind": "preference_pair",
+ "provenance": "chain_measurement with an https source_url (attested)",
+ "rejected_kinds": {
+  "round_cap": 6,
+  "fdv_as_supply": 5,
+  "wrong_decimals": 4,
+  "circulating_as_total": 2,
+  "raw_units": 3
+ },
+ "dropped_by_local_checks": 0,
+ "inputs_that_failed": 0,
+ "failure_codes": {}
+}

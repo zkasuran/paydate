@@ -27,16 +27,26 @@
   <div class="codebox"><pre>GET /api/draft?vault=&lt;address&gt;&amp;mint=&lt;token&gt;&amp;amount=&lt;smallest units&gt;</pre></div>
   <p>Returns a fresh Jupiter quote and an unsigned swap whose fee payer is the vault, as a base58 message for Squads, Transactions, Import Transaction. A draft whose fee payer is not the vault is refused. The quote is live, so import it within minutes.</p>
 
-  <h2>The Solana depth miner</h2>
-  <div class="codebox"><pre>GET /api/miner/liquidity?pool=&lt;address or SOL/USDC&gt;&amp;chain=solana</pre></div>
-  <table class="tbl"><thead><tr><th>Status</th><th>Meaning</th></tr></thead><tbody>
-    <tr><td>200</td><td><code>liquidity_usd</code> with both sides, the venue, the slot and the time</td></tr>
-    <tr><td>400</td><td>not a pool address or a pair</td></tr>
-    <tr><td>404</td><td>no such account, or an unknown token in the pair</td></tr>
-    <tr><td>422</td><td>a pool type it cannot read, a token with no price, or a chain other than solana</td></tr>
-    <tr><td>503</td><td>the price service is busy</td></tr>
+  <h2>The Solana miners</h2>
+  <p>Seven endpoints, one Telegraph intent each. GET or POST with the same parameters. Every answer carries <code>confidence</code>, <code>summary</code>, <code>source</code> and the slot or time it was read.</p>
+  <table class="tbl"><thead><tr><th>Endpoint</th><th>Intent</th><th>Scored field</th></tr></thead><tbody>
+    <tr><td><code>/api/miner/liquidity?pool=&amp;chain=solana</code></td><td>LIQUIDITY_DEPTH_VERIFY_GENERAL</td><td><code>liquidity_usd</code> with both sides, venue and slot</td></tr>
+    <tr><td><code>/api/miner/balance?address=&amp;chain=solana&amp;token=</code></td><td>WALLET_BALANCE_CHECK_GENERAL</td><td><code>balance</code> in whole units, summed over every token account</td></tr>
+    <tr><td><code>/api/miner/tx?tx_hash=&amp;chain=solana</code></td><td>ONCHAIN_TX_LOOKUP_GENERAL</td><td><code>status</code> and <code>block_number</code> (the slot), plus token and SOL changes</td></tr>
+    <tr><td><code>/api/miner/supply?token=</code></td><td>TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL</td><td><code>total_supply</code> in whole tokens, with the mint authority</td></tr>
+    <tr><td><code>/api/miner/market?asset=</code></td><td>FINANCIAL_DATA_GENERAL</td><td><code>market_cap_usd</code> and <code>volume_24h_usd</code>, with organic volume</td></tr>
+    <tr><td><code>/api/miner/token-liquidity?protocol=</code></td><td>TVL_LOOKUP_GENERAL</td><td><code>tvl_usd</code>: a token's DEX liquidity, a pool's reserves or a protocol's TVL</td></tr>
+    <tr><td><code>/api/miner/price?symbol=</code></td><td>CRYPTO_PRICE_USD</td><td><code>price_usd</code>, Jupiter checked against DexScreener</td></tr>
   </tbody></table>
-  <p>See <a href="/miner">Provider</a> for the descriptor and registration steps.</p>
+  <table class="tbl"><thead><tr><th>Status</th><th>Meaning</th></tr></thead><tbody>
+    <tr><td>200</td><td>the answer. For a transaction no node has seen, <code>status: not_found</code></td></tr>
+    <tr><td>400</td><td>the input is not a Solana address, signature, pool, pair or token</td></tr>
+    <tr><td>404</td><td>no such account or mint, an unknown symbol, or no route for a pair</td></tr>
+    <tr><td>409</td><td>the two price sources differ by more than 5%, so there is no single price</td></tr>
+    <tr><td>422</td><td>another chain, a pool type it cannot read, a token with no price, a coin that is only bridged to Solana, or an address with too many token accounts to sum</td></tr>
+    <tr><td>503</td><td>Solana RPC or a price service is busy</td></tr>
+  </tbody></table>
+  <p>See <a href="/miner">Providers</a> for the descriptors and registration steps, and <a href="/evaluator">Evaluator</a> for the scoring rule of each intent.</p>
 
   <h2>Limits</h2>
   <ul>
