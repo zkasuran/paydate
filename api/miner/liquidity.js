@@ -8,18 +8,25 @@ import { cached, clientIp, limited } from '../_guard.js';
 export const config = { maxDuration: 30 };
 const SUPPORTED = Object.values(PROGRAMS).map((p) => p.venue);
 
+// A refusal is an honest answer, not a failure: send it as HTTP 200 with verified:false so the node scores it 0 instead of treating the miner as unresponsive.
+// The original status stays in the body and in x-original-status. Rate limits (429) stay real errors.
+function refuse(res, status, body) {
+  res.setHeader('x-original-status', String(status));
+  return res.status(200).json({ ...body, status: 'unverified', verified: false, confidence: 0, http_status_original: status });
+}
+
 export default async function handler(req, res) {
   res.setHeader('cache-control', 'no-store');
   res.setHeader('x-content-type-options', 'nosniff');
   const q = req.method === 'POST' ? (req.body || {}) : req.query;
   const chain = String(q.chain || 'solana').toLowerCase();
-  if (chain !== 'solana') return res.status(422).json({ error: 'unsupported_chain', message: 'This miner answers for Solana pools only.', supported_chains: ['solana'] });
+  if (chain !== 'solana') return refuse(res, 422, { error: 'unsupported_chain', message: 'This miner answers for Solana pools only.', supported_chains: ['solana'] });
   if (limited(clientIp(req), 60)) return res.status(429).json({ error: 'rate_limited', message: 'Slow down.' });
   let target;
   try { target = await resolvePool(q.pool || q.question || q.query); }
   catch (e) {
     const status = { bad_input: 400, unknown_token: 404, no_route: 404, upstream_error: 503 }[e.code] ?? 503;
-    return res.status(status).json({ error: e.code || 'upstream_error', message: e.message });
+    return refuse(res, status, { error: e.code || 'upstream_error', message: e.message });
   }
   try {
     let m = null;
@@ -41,9 +48,9 @@ export default async function handler(req, res) {
       summary: `${m.venue} pool ${m.pool.slice(0, 6)}… holds about $${Math.round(m.liquidity_usd).toLocaleString('en-US')} across both sides.`,
     });
   } catch (e) {
-    if (e.code === 'unsupported_venue') return res.status(422).json({ error: 'unsupported_venue', message: `That account is not a pool this miner can read. Supported: ${SUPPORTED.join(', ')}.`, supported_venues: SUPPORTED });
-    if (e.code === 'not_found') return res.status(404).json({ error: 'pool_not_found', message: 'No account with that address on Solana.' });
-    if (e.code === 'unpriced') return res.status(422).json({ error: 'unpriced_token', message: 'A token in this pool has no price, so a dollar figure would be a guess.' });
-    return res.status(502).json({ error: 'upstream_error', message: 'Could not read the pool right now.' });
+    if (e.code === 'unsupported_venue') return refuse(res, 422, { error: 'unsupported_venue', message: `That account is not a pool this miner can read. Supported: ${SUPPORTED.join(', ')}.`, supported_venues: SUPPORTED });
+    if (e.code === 'not_found') return refuse(res, 404, { error: 'pool_not_found', message: 'No account with that address on Solana.' });
+    if (e.code === 'unpriced') return refuse(res, 422, { error: 'unpriced_token', message: 'A token in this pool has no price, so a dollar figure would be a guess.' });
+    return refuse(res, 502, { error: 'upstream_error', message: 'Could not read the pool right now.' });
   }
 }

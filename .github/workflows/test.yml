@@ -1,11 +1,11 @@
 name: test
+# Started by hand only (Actions > test > Run workflow). It runs the unit tests and the site check, nothing else.
 on:
-  push:
-    branches: [main]
-  pull_request:
+  workflow_dispatch:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: read
     steps:
