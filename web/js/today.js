@@ -17,7 +17,7 @@ const root = $('#root');
 let seeding = false;
 let shared = null;
 let sharedError = null;
-/** Plans worth showing here: payday no more than a week ago, or still something to sell. Older ones are on Report. */
+/** Plans worth showing here: payday no more than a week ago or still something to sell. Older ones are on Report. */
 const current = (p, t) => daysBetween(t, p.payday) >= -7 || p.sales.some((x) => !x.done);
 boundary(root, async () => {
   const payload = sharedPayload(location.hash);

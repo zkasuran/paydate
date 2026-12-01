@@ -1,6 +1,6 @@
 // How many paydays the treasury can fund, selling each cycle with the same planner the Plan page uses.
 // Each payday spends USDC on hand first, then plans the sales for the rest over a short window before it. Depth refills
-// between days and between cycles (the same measured curves), and holdings shrink by what was sold plus its cost.
+// between days and between cycles (the same measured curves) and holdings shrink by what was sold plus its cost.
 // Prices of everything but stablecoins can drift down by a yearly rate. Pure, shared by the Treasury page and the tests.
 import { plan, URGENCY } from './planner.js';
 

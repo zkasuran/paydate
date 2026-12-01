@@ -20,7 +20,7 @@ export const CAPABILITIES = [
   {
     name: 'tx', intent: 'ONCHAIN_TX_LOOKUP_GENERAL', path: '/tx', title: 'Transaction lookup',
     blurb: 'Status, slot, fee payer, SOL moved and token balance changes of one Solana signature.',
-    use: 'Confirms that a sale your multisig executed landed, and how much USDC it brought in.',
+    use: 'Confirms that a sale your multisig executed landed and how much USDC it brought in.',
     field: 'status', unit: null, kind: 'tx',
     params: [{ name: 'tx_hash', required: true, hint: 'Transaction signature' }, { name: 'chain', required: true, hint: 'solana' }],
     demos: [['A confirmed transaction', { tx_hash: '3UUEHFqQTo34ptzUXXTkizEF5um9LWX4CEYCraFBtXqLqFxSzRAwH7VVkMn1XAoxhp9P8vHmRhdC1Jc8rsRb9o6J' }], ['A failed transaction', { tx_hash: '2fpHZKj7gH7bNfq9snL1McXwWZynV9r9PaeTrb97JYUFjgf8pe6kVJdRt7YcgHoBnCQM8VqEoeMbtPmy8FKVEvRP' }], ['A signature that never landed', { tx_hash: '5VfYmGC8bvGj6tFzqQ2WYn8v2s5fCq6dXu3Lw5L7xQyHk7gq9yZbB8nC4mJ2nV3pR7tS1uW6xY9zA2bC3dE4fG5h' }]],
@@ -28,7 +28,7 @@ export const CAPABILITIES = [
   {
     name: 'supply', intent: 'TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL', path: '/supply', title: 'Token supply',
     blurb: 'Total supply recorded on the mint, decimals applied, with its mint and freeze authorities.',
-    use: 'Shows what share of a token the treasury holds, and whether supply can still grow.',
+    use: 'Shows what share of a token the treasury holds and whether supply can still grow.',
     field: 'total_supply', unit: 'whole tokens', kind: 'amount',
     params: [{ name: 'token', required: true, hint: 'Symbol or mint' }],
     demos: [['JUP', { token: 'JUP' }], ['BONK by mint', { token: 'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263' }], ['JitoSOL', { token: 'JitoSOL' }]],

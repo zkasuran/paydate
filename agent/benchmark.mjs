@@ -1,9 +1,9 @@
-// Buy an answer for each case from Telegraph, read the same fact independently with Paydate's own miner code, and score
+// Buy an answer for each case from Telegraph, read the same fact independently with Paydate's own miner code and score
 // the answer with the intent's profile (web/js/score.js).
 //   node --env-file=.env.buyer agent/benchmark.mjs [pools.json] [--max 12]                 depth, the original run
 //   node --env-file=.env.buyer agent/benchmark.mjs --intent balance --max 5                any capability or intent
 //   node --env-file=.env.buyer agent/benchmark.mjs --intent tx --miner 7420317             one miner directly
-// Cases: agent/cases/<capability>.json ([{name, params}]), or agent/pools.json for depth.
+// Cases: agent/cases/<capability>.json ([{name, params}]) or agent/pools.json for depth.
 // Writes evidence/benchmark-<...>.json. Spends at most --max cents of test USDC (default 12 purchases, $0.12).
 import { mkdirSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
 import { makeBuyer, verifySignal, INTENT } from '../lib/telegraph.js';

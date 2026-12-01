@@ -1,5 +1,5 @@
 // Local versions of the evaluation pool's row checks (docs: Contribute Evaluation Data), so a file is fixed before upload.
-// The node normalises prompts (NFC, whitespace collapsed), refuses near-duplicates at 85% similarity, and limits lengths.
+// The node normalises prompts (NFC, whitespace collapsed), refuses near-duplicates at 85% similarity and limits lengths.
 
 export const LIMITS = { promptMin: 16, promptMax: 16000, answerMin: 8, answerMax: 32000, rowBytes: 64 * 1024, nearDuplicate: 0.85 };
 const LABELS = new Set(['preference_pair', 'ground_truth', 'graded_exemplar']);

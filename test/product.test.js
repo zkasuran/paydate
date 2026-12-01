@@ -47,7 +47,7 @@ test('members are validated and de-duplicated by wallet', () => {
   assert.ok(cleanTeam(SAMPLE_TEAM).members.every((m) => isAddress(m.wallet)));
 });
 
-test('paydays: monthly on a day, or every few weeks from an anchor', () => {
+test('paydays: monthly on a day or every few weeks from an anchor', () => {
   assert.deepEqual(paydays({ kind: 'monthly', day: 1 }, '2026-11-30', 3), ['2026-12-01', '2027-01-01', '2027-02-01']);
   assert.deepEqual(paydays({ kind: 'monthly', day: 30 }, '2026-12-15', 2), ['2026-12-28', '2027-01-28']); // day capped at 28
   assert.deepEqual(paydays({ kind: 'monthly', day: 1 }, '2026-12-01', 1), ['2026-12-01']);
@@ -58,7 +58,7 @@ test('paydays: monthly on a day, or every few weeks from an anchor', () => {
   assert.match(describeSchedule({ kind: 'monthly', day: 2 }), /2nd of each month/);
 });
 
-test('a pasted roster is read with or without a header, and bad lines are reported', () => {
+test('a pasted roster is read with or without a header and bad lines are reported', () => {
   const a = key();
   const b = key();
   const withHeader = parseRoster(`Wallet,Name,USDC\n${a},Ada,7000\n${b},Bo,"1,500"\nnope,Cy,10`);
@@ -185,7 +185,7 @@ test('a payout is confirmed only when every person on the draft got their USDC f
   assert.match(confirmPayout(tx, { vault: key(), recipients: [{ wallet: a, usdc: 1000 }, { wallet: b, usdc: 500 }] }).reason, /did not come from this vault/);
 });
 
-test('execution: slippage against the draft quote, and what is left to sell', () => {
+test('execution: slippage against the draft quote and what is left to sell', () => {
   assert.ok(Math.abs(saleSlippage(plan.sales[0]) - (1 - 74890 / 74950)) < 1e-12);
   assert.equal(saleSlippage(plan.sales[1]), null);
   const s = planStats(plan);
@@ -231,7 +231,7 @@ test('agent decisions: go inside the limits, shrink to them, hold when it should
   assert.match(text, /Nothing was signed/);
 });
 
-test('the store validates what it reads, and a backup restores plans, the team, payouts and the vault', async () => {
+test('the store validates what it reads and a backup restores plans, the team, payouts and the vault', async () => {
   const mem = new Map();
   globalThis.localStorage = { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, String(v)) };
   const store = await import('../web/js/store.js');

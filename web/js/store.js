@@ -25,7 +25,7 @@ export function cleanPlan(p) {
   return { id: str(p.id, 40), vault: String(p.vault), payday: String(p.payday), start: String(p.start), needUsd: num(p.needUsd, 0, 1e10, 0), costPct: num(p.costPct, 0.05, 5, 0.5), created: num(p.created, 0, 4e12, 0), expectedCostUsd: num(p.expectedCostUsd, 0, 1e9, 0), lumpCostUsd: num(p.lumpCostUsd, 0, 1e9, 0), sample: p.sample === true, sales };
 }
 
-/** A payout record: who was drafted to be paid on a payday, and the signatures that confirmed it. */
+/** A payout record: who was drafted to be paid on a payday and the signatures that confirmed it. */
 export function cleanPayout(p) {
   if (!p || typeof p !== 'object' || !ADDRESS.test(String(p.vault)) || !DATE.test(String(p.payday))) return null;
   const recipients = (Array.isArray(p.recipients) ? p.recipients : []).slice(0, 200).filter((r) => r && ADDRESS.test(String(r.wallet))).map((r) => ({ name: str(r.name, 60), wallet: String(r.wallet), usdc: num(r.usdc, 0, 1e8, 0), draft: num(r.draft, 1, 100, 1), paid: r.paid === true }));
@@ -69,7 +69,7 @@ export function backup(now = Date.now()) {
   return `${JSON.stringify({ app: 'paydate', v: 1, exportedAt: new Date(now).toISOString(), data: load() }, null, 1)}\n`;
 }
 
-/** Replace the stored data with a backup. Returns counts of what was restored, or throws with a plain message. */
+/** Replace the stored data with a backup. Returns counts of what was restored or throws with a plain message. */
 export function restore(text) {
   let doc;
   try { doc = JSON.parse(String(text)); } catch { throw new Error('That file is not a Paydate backup.'); }

@@ -9,7 +9,7 @@ export function draftBox(d, x, date) {
   const planned = plannedNet(x);
   const diff = planned > 0 ? (d.expectedUsdc - planned) / planned : null;
   const drift = diff == null ? null : h('div', { class: `small ${diff < -0.01 ? 'warn-text' : 'muted'}` },
-    `The plan expected about ${moneyFull(planned)}. The quote now pays ${moneyFull(d.expectedUsdc)} (${diff >= 0 ? '+' : ''}${(diff * 100).toFixed(2)}%), price moves and cost together.${diff < -0.01 ? ' That is more than 1% below plan: consider selling less today, or re-plan the rest.' : ''}`);
+    `The plan expected about ${moneyFull(planned)}. The quote now pays ${moneyFull(d.expectedUsdc)} (${diff >= 0 ? '+' : ''}${(diff * 100).toFixed(2)}%), price moves and cost together.${diff < -0.01 ? ' That is more than 1% below plan: consider selling less today or re-plan the rest.' : ''}`);
   return h('div', { class: 'draft' },
     h('div', {}, h('b', {}, `Expect about ${moneyFull(d.expectedUsdc)} USDC`), ` (at least ${moneyFull(d.minUsdc)}). Route: ${d.route.join(', ')}.`),
     drift,

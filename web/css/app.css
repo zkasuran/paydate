@@ -287,7 +287,7 @@ textarea.field.csv { min-height: 120px; padding: 10px 12px; font: 13px/1.5 ui-mo
 @media (max-width: 1100px) { .cards.five { grid-template-columns: repeat(3, 1fr); } }
 @media (max-width: 700px) { .cards.five { grid-template-columns: 1fr; } }
 /* Narrow screens: nothing may push the page wider than the screen. Grid items may shrink, wide tables scroll
-   inside themselves with columns kept readable, and long values (addresses, links) wrap. Desktop is unchanged. */
+   inside themselves with columns kept readable and long values (addresses, links) wrap. Desktop is unchanged. */
 .steps li > * { min-width: 0; overflow-wrap: anywhere; }
 @media (max-width: 960px) {
   .summary4 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }

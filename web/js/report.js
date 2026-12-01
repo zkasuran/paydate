@@ -27,7 +27,7 @@ function paint() {
         h('button', { class: 'btn', type: 'button', onclick: () => download(`paydate-sales-${today()}.csv`, salesCsv(plans, today()), 'text/csv') }, 'Download sales CSV'),
         h('button', { class: 'btn', type: 'button', onclick: () => download(`paydate-payouts-${today()}.csv`, payoutsCsv(st.payouts.map((p) => ({ ...p, confirmed: store.payoutConfirmed(p), sigs: p.drafts.map((d) => d.sig).filter(Boolean) }))), 'text/csv') }, 'Download payouts CSV'),
         h('button', { class: 'btn', type: 'button', onclick: () => window.print() }, 'Print'))),
-    h('p', { class: 'lede' }, 'Every figure here comes from this browser: the plans you saved, the sales you confirmed from their transaction signatures, and the payouts you drafted and confirmed. Slippage compares what a confirmed sale received with the quote of its draft.'),
+    h('p', { class: 'lede' }, 'Every figure here comes from this browser: the plans you saved, the sales you confirmed from their transaction signatures and the payouts you drafted and confirmed. Slippage compares what a confirmed sale received with the quote of its draft.'),
     h('div', { class: 'summary4 mt' },
       kpi('USDC raised', money(raised), `${confirmedSales} sale${confirmedSales === 1 ? '' : 's'} confirmed on chain`),
       kpi('Saved against one-day sales', money(saved), 'expected, across the plans below'),

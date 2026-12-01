@@ -10,9 +10,10 @@ description: >
   CLMM, Meteora DLMM and DAMM v2, PumpSwap, Manifest, BisonFi and other pools that hold their own funds). Wallet
   balances summed over every token account. Transaction status, slot and token balance changes, including version 1
   transactions. Token supply from the mint account with its mint authority. Market cap and 24-hour volume with the
-  organic share. A token's own DEX liquidity with the deepest pools re-read from chain, or a protocol's TVL. USD prices
-  from Jupiter checked against DexScreener, refused when they differ by more than 5%. Solana only: anything else gets a
-  clear 4xx instead of a number. No API key and nothing cached for more than a minute.
+  organic share. A token's own DEX liquidity with the deepest pools re-read from chain or a protocol's TVL. USD prices
+  from Jupiter checked against DexScreener, refused when they differ by more than 5%. Solana only: anything else gets
+  an answer that says so (verified false, confidence 0 and the reason) instead of a number. No API key and nothing
+  cached for more than a minute.
 base_url: __BASE_URL__
 
 auth:
@@ -40,7 +41,7 @@ limitations:
     value_num: 90
     operator: lte
   - code: CHAINS_SUPPORTED
-    message: Solana mainnet only. EVM addresses, 0x hashes, ENS names and other chains get HTTP 422 unsupported_chain.
+    message: Solana mainnet only. EVM addresses, 0x hashes, ENS names and other chains get an unsupported_chain answer with verified false.
 
 rate_limit_per_sec: 5
 cache_ttl_sec: 10
@@ -52,7 +53,7 @@ input_schema:
   properties:
     pool:
       type: string
-      description: A Solana DEX pool address, or a pair such as SOL/USDC (liquidity endpoint).
+      description: A Solana DEX pool address or a pair such as SOL/USDC (liquidity endpoint).
     address:
       type: string
       description: A Solana wallet or token account address, base58 (balance endpoint).
@@ -67,10 +68,10 @@ input_schema:
       description: A Solana token symbol or mint address (market endpoint).
     protocol:
       type: string
-      description: A Solana token, a pool address, or a DeFi protocol name such as kamino (token-liquidity endpoint).
+      description: A Solana token, a pool address or a DeFi protocol name such as kamino (token-liquidity endpoint).
     symbol:
       type: string
-      description: A token symbol such as SOL, or a Solana mint address (price endpoint).
+      description: A token symbol such as SOL or a Solana mint address (price endpoint).
     chain:
       type: string
       description: Always solana.
@@ -85,7 +86,7 @@ output_schema:
     total_supply: { type: number, description: Total supply of the mint in whole tokens. }
     market_cap_usd: { type: number, description: Market capitalisation in US dollars. }
     volume_24h_usd: { type: number, description: Trading volume over the last 24 hours in US dollars. }
-    tvl_usd: { type: number, description: Total value locked, or a token's DEX liquidity, in US dollars. }
+    tvl_usd: { type: number, description: Total value locked or a token's DEX liquidity, in US dollars. }
     price_usd: { type: number, description: Current price in US dollars. }
     confidence: { type: number, description: 0 to 1. }
     summary: { type: string, description: One sentence with the answer and how it was read. }
@@ -115,7 +116,7 @@ endpoints:
     external_path: /api/miner/balance
     method: GET
     description: >
-      WALLET_BALANCE_CHECK. How much SOL, or how much of one SPL token, a Solana address holds right now, in whole units.
+      WALLET_BALANCE_CHECK. How much SOL or how much of one SPL token, a Solana address holds right now, in whole units.
       Counts every token account the address owns for that mint, Token and Token-2022. A token account address is
       answered from itself. Returns balance, token_symbol, token_mint, slot and as_of.
     intents: [WALLET_BALANCE_CHECK_GENERAL]
@@ -141,7 +142,7 @@ endpoints:
     method: GET
     description: >
       ONCHAIN_TX_LOOKUP. Looks up one Solana transaction by its signature. Returns status (confirmed, reverted, pending or
-      not_found), block_number (the slot), block_time, from (fee payer), to (main program called, or the recipient of a
+      not_found), block_number (the slot), block_time, from (fee payer), to (main program called or the recipient of a
       plain transfer), value_sol, fee_sol and the token balance changes per owner. not_found only when the cluster has
       no record of the signature.
     intents: [ONCHAIN_TX_LOOKUP_GENERAL]
@@ -171,7 +172,7 @@ endpoints:
           - name: token
             type: string
             intents: ["*"]
-            description: "Solana token symbol such as JUP, or its mint address."
+            description: "Solana token symbol such as JUP or its mint address."
 
   - path: /market
     external_path: /api/miner/market
@@ -186,14 +187,14 @@ endpoints:
           - name: asset
             type: string
             intents: ["*"]
-            description: "Solana token symbol such as JUP, or its mint address."
+            description: "Solana token symbol such as JUP or its mint address."
 
   - path: /token-liquidity
     external_path: /api/miner/token-liquidity
     method: GET
     description: >
       TVL_LOOKUP. For a Solana token, its own trading liquidity in US dollars summed over its DEX pools, with the deepest
-      pools re-read from chain. For a pool address, the pool's reserves. For a protocol name such as kamino, or for
+      pools re-read from chain. For a pool address, the pool's reserves. For a protocol name such as kamino or for
       solana, DefiLlama's total value locked.
     intents: [TVL_LOOKUP_GENERAL]
     params:
@@ -202,14 +203,14 @@ endpoints:
           - name: protocol
             type: string
             intents: ["*"]
-            description: "A Solana token (symbol or mint), a Solana pool address, a DeFi protocol name, or solana."
+            description: "A Solana token (symbol or mint), a Solana pool address, a DeFi protocol name or solana."
 
   - path: /price
     external_path: /api/miner/price
     method: GET
     description: >
       CRYPTO_PRICE. Current USD price of a token on Solana markets, from Jupiter checked against DexScreener pools.
-      Refuses with HTTP 409 when the two differ by more than 5%. BTC and XRP are priced through their verified bridged
+      Answers verified false when the two differ by more than 5%. BTC and XRP are priced through their verified bridged
       tokens and the answer names the token used.
     intents: [CRYPTO_PRICE_USD]
     params:
@@ -218,7 +219,7 @@ endpoints:
           - name: symbol
             type: string
             intents: ["*"]
-            description: "Asset symbol such as SOL, JUP or BTC, or a Solana mint address."
+            description: "Asset symbol such as SOL, JUP or BTC or a Solana mint address."
 
 semantics:
   signal_mapping:
@@ -237,7 +238,7 @@ intent_mapping:
   LIQUIDITY_DEPTH_VERIFY_GENERAL:
     endpoint: /liquidity
     input:
-      pool: { from: pool, how: "The pool address exactly as given, or the pair written like SOL/USDC." }
+      pool: { from: pool, how: "The pool address exactly as given or the pair written like SOL/USDC." }
       chain: { from: chain, how: "solana" }
     output:
       liquidity_usd: { path: liquidity_usd, unit: USD }

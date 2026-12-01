@@ -57,7 +57,7 @@ function result() {
     kpi('Payroll runway', base.funded === Infinity ? 'n/a' : `${base.funded}${base.stop ? '' : '+'} payday${base.funded === 1 && base.stop ? '' : 's'}`, `at ${money(payroll)} a payday, prices flat`),
     kpi('Sells within a week', ready == null ? 'n/a' : `${Math.round(ready * 100)}%`, `of token value, at ${st.settings.costPct}% a sale`)));
   out.append(holdingsCard(t), risksCard(t, payroll), runwayCard(t, payroll));
-  out.append(h('div', { class: 'note mt' }, `Days to sell assume one sale a day, each at or under ${st.settings.costPct}% against a tiny sale, under 10% of each pool, and no sale larger than the biggest quote measured. The runway sells with the same planner as the Plan page, a week before each payday, with depth refilling between days. Real markets move: read it again before a big decision.`));
+  out.append(h('div', { class: 'note mt' }, `Days to sell assume one sale a day, each at or under ${st.settings.costPct}% against a tiny sale, under 10% of each pool and no sale larger than the biggest quote measured. The runway sells with the same planner as the Plan page, a week before each payday, with depth refilling between days. Real markets move: read it again before a big decision.`));
 }
 
 function holdingsCard(t) {

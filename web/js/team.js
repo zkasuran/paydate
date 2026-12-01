@@ -27,7 +27,7 @@ function paint() {
   const total = teamTotal(team.members);
   fill(root,
     h('div', { class: 'dash-head' }, h('div', {}, h('div', { class: 'eyebrow' }, 'Team'), h('h1', { class: 'h-app' }, 'Your team and payday'))),
-    own ? null : h('div', { class: 'note', role: 'note' }, 'Sample team: made-up names and wallets, paid from the sample treasury so nothing can move. Add your first contributor below, or import a CSV, and it replaces the sample.'),
+    own ? null : h('div', { class: 'note', role: 'note' }, 'Sample team: made-up names and wallets, paid from the sample treasury so nothing can move. Add your first contributor below or import a CSV and it replaces the sample.'),
     flash, h('div', { class: 'summary4 mt' },
       kpi('People paid', `${activeMembers(team.members).length}`, `${team.members.length} on the team`),
       kpi('Each payday', usdc(total), 'USDC'),
@@ -50,10 +50,10 @@ function vaultCard(vault) {
     if (!isAddress(v)) { flash = msg('err', 'That does not look like a Solana address.'); return paint(); }
     if (v === DEMO_VAULT) { flash = msg('err', 'That is the sample treasury. Save your own vault.'); return paint(); }
     store.update((s) => { s.settings.vault = v; });
-    flash = msg('note', 'Saved. The Treasury and Plan pages now open on this vault, and payouts come from it.');
+    flash = msg('note', 'Saved. The Treasury and Plan pages now open on this vault and payouts come from it.');
     paint();
   });
-  return h('div', { class: 'card' }, h('h3', {}, 'Treasury vault'), h('p', { class: 'small muted' }, 'The Squads vault that holds the treasury. Payouts are paid from its USDC, and the Treasury and Plan pages open on it. It is kept in this browser only.'), form);
+  return h('div', { class: 'card' }, h('h3', {}, 'Treasury vault'), h('p', { class: 'small muted' }, 'The Squads vault that holds the treasury. Payouts are paid from its USDC and the Treasury and Plan pages open on it. It is kept in this browser only.'), form);
 }
 
 function scheduleCard(team, own, next) {
@@ -124,7 +124,7 @@ function importCard(team, own) {
   const file = h('input', { type: 'file', accept: '.csv,text/csv,text/plain', 'aria-label': 'CSV file' });
   file.addEventListener('change', async () => { const f = file.files?.[0]; if (f && f.size < 200_000) ta.value = await f.text(); });
   return h('div', { class: 'card' }, h('h3', {}, 'Import or export'),
-    h('p', { class: 'small muted' }, 'Paste rows of name, wallet and USDC per payday, or load a CSV. A header row is optional; extra columns active and note are read when present.'),
+    h('p', { class: 'small muted' }, 'Paste rows of name, wallet and USDC per payday or load a CSV. A header row is optional; extra columns active and note are read when present.'),
     ta, h('div', { class: 'row mt' }, file),
     h('div', { class: 'row mt' }, h('button', { class: 'btn primary', type: 'button', onclick: () => run(false) }, 'Add these people'), h('button', { class: 'btn', type: 'button', onclick: () => run(true) }, 'Replace the team'),
       h('button', { class: 'btn', type: 'button', onclick: () => download(own ? 'paydate-team.csv' : 'paydate-sample-team.csv', rosterCsv(team.members), 'text/csv') }, 'Download CSV')),

@@ -55,7 +55,7 @@ export function checkDescriptor(y, intentSchemas = schemas) {
     else if (byName[served[1]].path !== e.path || !e.intents?.includes(byName[served[1]].intent)) problems.push(`endpoint ${e.path} does not match the catalog entry for ${served[1]}`);
     for (const group of Object.values(e.params || {})) for (const kind of ['required', 'optional']) for (const p of group[kind] || []) {
       if (!p.name || !p.type || !p.intents) problems.push(`param ${p.name} needs name, type and intents`);
-      // The live node's schema says accepted_fields must be an object. The docs show a list, and the node rejected it (registration 6206).
+      // The live node's schema says accepted_fields must be an object. The docs show a list and the node rejected it (registration 6206).
       if ('accepted_fields' in p) problems.push(`param ${p.name}: accepted_fields is rejected by the live node, remove it`);
     }
   }

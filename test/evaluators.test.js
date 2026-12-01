@@ -84,7 +84,7 @@ test('confirming a sale: the vault must sell the token and receive USDC in a tra
   assert.equal(confirmSale(solSale, { vault, mint: WSOL }).soldTokens, 1.000005);
 });
 
-test('row checks match the pool rules, and near-duplicate prompts are caught', () => {
+test('row checks match the pool rules and near-duplicate prompts are caught', () => {
   const good = { prompt: 'What is the total supply of JUP on Solana, in whole tokens?', chosen: 'JUP has 6,861,485,608.79 tokens in total supply.', rejected: 'The total supply of JUP is 6861485608794996 tokens.', label_kind: 'preference_pair' };
   assert.deepEqual(rowProblems(good, 'TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL'), []);
   assert.ok(rowProblems({ ...good, rejected: good.chosen }, 'X').includes('identical_answers'));

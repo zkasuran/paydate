@@ -36,7 +36,7 @@ const statusReason = (tx) => {
 
 /**
  * Check that a transaction is one payout draft: it succeeded, each person in `recipients` ([{wallet, usdc}]) received
- * their USDC, and the vault's USDC went down by the total. Returns {ok, paid, missing, slot} or {ok:false, reason}.
+ * their USDC and the vault's USDC went down by the total. Returns {ok, paid, missing, slot} or {ok:false, reason}.
  */
 export function confirmPayout(tx, { vault, recipients }) {
   const bad = statusReason(tx);

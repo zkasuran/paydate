@@ -40,12 +40,12 @@ flowchart LR
     A -.->|drafts on payday| Y
 ```
 
-1. **Team.** Contributors, their wallets and USDC per payday, and the pay schedule: monthly on a day, or every 1, 2 or 4 weeks. Add people one at a time or paste a CSV. A bad address or a wallet listed twice is reported by line.
-2. **Treasury.** What the vault holds and how many days each token takes to sell inside your cost limit, graded A (a day, even when depth is 3× thinner) to E (more than three months, or never). The risks before next payday: one token dominating, thin organic volume, two price sources that disagree, sales that go through venues nobody can read the depth of. And the **payroll runway**: how many paydays the treasury funds if it sells with Paydate each time, with prices flat or falling 30% or 60% a year, a reserve kept back and thinner depth.
-3. **Plan.** Each token is quoted through Jupiter at several sizes, so Paydate has a measured cost curve for it. Pool depth is measured from chain (nine pool layouts, plus pools that own their vaults such as BisonFi) and bought from Telegraph miners, and every bought answer is scored against the measurement. The planner finds the cheapest schedule: how many days, which token each day, how much. A sale never exceeds 10% of the pools it goes through. For deep tokens the saving is small and Paydate says "skip it". Market cap, organic volume, the treasury's share of supply and a second price from DexScreener sit beside the plan, and an optional cap keeps each day under 5%, 10% or 25% of organic volume.
-4. **Today: sell.** One click builds each due sale as an unsigned swap for Squads. Paste the signature of the executed transaction and Paydate reads it, checks that it succeeded, that the vault's token went down and its USDC went up, and records the USDC received. When sales run late, re-plan the rest from the vault as it is now.
+1. **Team.** Contributors, their wallets and USDC per payday and the pay schedule: monthly on a day or every 1, 2 or 4 weeks. Add people one at a time or paste a CSV. A bad address or a wallet listed twice is reported by line.
+2. **Treasury.** What the vault holds and how many days each token takes to sell inside your cost limit, graded A (a day, even when depth is 3× thinner) to E (more than three months or never). The risks before next payday: one token dominating, thin organic volume, two price sources that disagree, sales that go through venues nobody can read the depth of. And the **payroll runway**: how many paydays the treasury funds if it sells with Paydate each time, with prices flat or falling 30% or 60% a year, a reserve kept back and thinner depth.
+3. **Plan.** Each token is quoted through Jupiter at several sizes, so Paydate has a measured cost curve for it. Pool depth is measured from chain (nine pool layouts, plus pools that own their vaults such as BisonFi) and bought from Telegraph miners and every bought answer is scored against the measurement. The planner finds the cheapest schedule: how many days, which token each day, how much. A sale never exceeds 10% of the pools it goes through. For deep tokens the saving is small and Paydate says "skip it". Market cap, organic volume, the treasury's share of supply and a second price from DexScreener sit beside the plan and an optional cap keeps each day under 5%, 10% or 25% of organic volume.
+4. **Today: sell.** One click builds each due sale as an unsigned swap for Squads. Paste the signature of the executed transaction and Paydate reads it, checks that it succeeded, that the vault's token went down and its USDC went up and records the USDC received. When sales run late, re-plan the rest from the vault as it is now.
 5. **Today: pay.** From three days before payday, the team's payout is drafted as USDC transfers from the vault, checked and simulated against mainnet ([how](#payouts)). Confirm each draft from its signature and Paydate marks who was paid.
-6. **Report.** USDC raised, the expected cost against selling in one day, slippage of each confirmed sale against its draft's quote, and who was paid. Sales and payouts download as CSV, and the page prints.
+6. **Report.** USDC raised, the expected cost against selling in one day, slippage of each confirmed sale against its draft's quote and who was paid. Sales and payouts download as CSV and the page prints.
 7. **Share it with co-signers.** A link carries the whole plan after the `#`, so no server sees it. A governance memo in Markdown, the sale days as a calendar file, the schedule as CSV.
 8. **The daily agent.** Each morning it re-quotes the sales due, decides go, shrink or hold, drafts them and, on payday, drafts the payout ([below](#the-daily-agent)).
 
@@ -59,18 +59,18 @@ flowchart LR
 <td align="center"><sub><b>Today.</b> What is due this morning, with a draft for Squads on every sale.</sub></td>
 </tr>
 <tr>
-<td width="50%"><img src="docs/img/treasury.png" alt="The Treasury page: value, stablecoins, payroll runway, holdings graded by days to sell, and the risks before next payday"></td>
+<td width="50%"><img src="docs/img/treasury.png" alt="The Treasury page: value, stablecoins, payroll runway, holdings graded by days to sell and the risks before next payday"></td>
 <td width="50%"><img src="docs/img/payout.png" alt="The payout: seven contributors, the checks on their wallets and the first of two USDC transfer drafts for Squads"></td>
 </tr>
 <tr>
-<td align="center"><sub><b>Treasury.</b> Days to sell each token, a grade, and what to watch before payday.</sub></td>
+<td align="center"><sub><b>Treasury.</b> Days to sell each token, a grade and what to watch before payday.</sub></td>
 <td align="center"><sub><b>Payout.</b> The team's USDC in drafts of up to six people, each ready to import into Squads.</sub></td>
 </tr>
 </table>
 
 > The pages open on a **sample treasury** with made-up balances and a **sample team** with random wallets nobody holds, so they are never empty. Prices, sale quotes and pool depth are live. The pages say so. Add your first contributor or save your vault and the samples go away.
 
-Team, plans and payouts are kept in your browser. There is no account and nothing is stored on a server. A backup file moves everything to another browser, and the daily agent reads the same file.
+Team, plans and payouts are kept in your browser. There is no account and nothing is stored on a server. A backup file moves everything to another browser and the daily agent reads the same file.
 
 ## How it works
 
@@ -100,16 +100,16 @@ flowchart LR
 
 **The payment rail** (`lib/telegraph.js`): Paydate pays Telegraph miners from an escrow on Ethereum Sepolia. Each call carries a signed authorization for at most 0.05 test USDC. The client refuses to sign above that and stops at its budget.
 
-**The runway** (`web/js/runway.js`) runs the same planner once per payday: USDC on hand pays first, the rest is sold over the week before (or the days between paydays when they are closer), holdings shrink by what was sold plus its cost, and non-stable prices drift down at the chosen yearly rate. It stops when the holdings run out or when the market cannot absorb a payday inside the cost limit, and says which.
+**The runway** (`web/js/runway.js`) runs the same planner once per payday: USDC on hand pays first, the rest is sold over the week before (or the days between paydays when they are closer), holdings shrink by what was sold plus its cost and non-stable prices drift down at the chosen yearly rate. It stops when the holdings run out or when the market cannot absorb a payday inside the cost limit and says which.
 
-<p align="center"><img src="docs/img/runway.png" alt="The payroll runway on the sample treasury with tokens falling 30% a year: two paydays funded, SOL sold out first, and the treasury value after each payday" width="640"></p>
+<p align="center"><img src="docs/img/runway.png" alt="The payroll runway on the sample treasury with tokens falling 30% a year: two paydays funded, SOL sold out first and the treasury value after each payday" width="640"></p>
 
 ## Payouts
 
 `POST /api/payout` (`lib/payout.js`) turns the team into unsigned USDC transfers from the vault.
 
-- **What a draft holds.** A transfer (`transferChecked`, 6 decimals) from the vault's USDC account to each person's USDC account, an instruction that creates that account only for people who do not have one yet, and a memo such as `Paydate payroll 2026-12-04 1/2`. The vault is the fee payer. A draft holds at most six people and 900 bytes, because Squads wraps each imported transaction in one of its own and the whole thing has to fit Solana's 1,232-byte limit.
-- **What it checks first.** The vault's USDC covers the payout, and its SOL covers the rent of any new accounts (in Squads the member who executes pays the network fee). Every wallet is read on chain: a token account, a mint or a program given as a wallet is refused, because USDC sent there is lost. An account of another program gets a warning. Wallets never used on chain are named in one line, since a mistyped address still decodes. An existing USDC account must belong to that wallet and must not be frozen.
+- **What a draft holds.** A transfer (`transferChecked`, 6 decimals) from the vault's USDC account to each person's USDC account, an instruction that creates that account only for people who do not have one yet and a memo such as `Paydate payroll 2026-12-04 1/2`. The vault is the fee payer. A draft holds at most six people and 900 bytes, because Squads wraps each imported transaction in one of its own and the whole thing has to fit Solana's 1,232-byte limit.
+- **What it checks first.** The vault's USDC covers the payout and its SOL covers the rent of any new accounts (in Squads the member who executes pays the network fee). Every wallet is read on chain: a token account, a mint or a program given as a wallet is refused, because USDC sent there is lost. An account of another program gets a warning. Wallets never used on chain are named in one line, since a mistyped address still decodes. An existing USDC account must belong to that wallet and must not be frozen.
 - **Simulation.** Each draft is run against mainnet with `simulateTransaction` (no signatures, fresh blockhash). Nothing is sent. A failure comes back in words, for example "the vault's USDC account does not hold enough for this draft".
 - **Confirmation.** Paste the executed transaction's signature. Paydate checks that it succeeded and that every person on the draft received their USDC from the vault, then marks them paid.
 - **No new dependency.** Addresses, the associated-account derivation and the message encoding are written out in `lib/solana-tx.js`. They were checked against `@solana/web3.js` and `@solana/spl-token` outside this repository, then by simulation on mainnet.
@@ -118,7 +118,7 @@ Checked on mainnet on 2026-11-30 from a stand-in vault: nine people became two d
 
 ## The daily agent
 
-`agent/daily.mjs` is the morning check a treasurer would do by hand. It runs from your own cron, reads a backup file or a share link, and never signs.
+`agent/daily.mjs` is the morning check a treasurer would do by hand. It runs from your own cron, reads a backup file or a share link and never signs.
 
 ```bash
 npm run agent -- --backup paydate-backup.json --drafts --payout          # every saved plan and the team
@@ -131,8 +131,8 @@ For each sale due today it reads the price, the cost of the sale right now from 
 | Decision | When |
 |---|---|
 | **GO** | The quoted cost is inside your limit, the pools can take the planned size and the vault holds it |
-| **SHRINK** | The cost is over the limit by up to half again, a pool on the route is shallower than planned, or the vault holds less: the sale is cut to fit |
-| **HOLD** | The two price sources disagree by more than 5%, there is no quote, the cost is more than half again over the limit, the vault holds none of the token, what fits is under $50, or a read failed |
+| **SHRINK** | The cost is over the limit by up to half again, a pool on the route is shallower than planned or the vault holds less: the sale is cut to fit |
+| **HOLD** | The two price sources disagree by more than 5%, there is no quote, the cost is more than half again over the limit, the vault holds none of the token, what fits is under $50 or a read failed |
 
 With `--drafts` each GO and SHRINK gets its unsigned swap. With `--payout`, on payday or the day before, it drafts and simulates the team's payout. A run from 2026-11-30 on the stand-in vault:
 
@@ -144,7 +144,7 @@ Payday 2026-11-30 (FHpc…7wCT):
 Nothing was signed. Drafts are in the run report for the multisig to import.
 ```
 
-The full report, drafts included, goes to `private/agent/` (git-ignored). `--evidence` also writes a copy without drafts to `evidence/`. Set `PAYDATE_WEBHOOK_URL` to post the summary to Discord, or to Slack with `PAYDATE_WEBHOOK_KIND=slack`. There is no hosted schedule on purpose: Paydate keeps no plans on a server, and a scheduled job here would have to.
+The full report, drafts included, goes to `private/agent/` (git-ignored). `--evidence` also writes a copy without drafts to `evidence/`. Set `PAYDATE_WEBHOOK_URL` to post the summary to Discord or to Slack with `PAYDATE_WEBHOOK_KIND=slack`. There is no hosted schedule on purpose: Paydate keeps no plans on a server and a scheduled job here would have to.
 
 ## One build, three tracks
 
@@ -185,31 +185,32 @@ The chain reading itself matched DexScreener within 0.2% on all five pools. So P
 
 This is five pools on one day. It is not a benchmark.
 
-Since then the depth reader also covers Raydium AMM v4 and CPMM, PumpSwap, Meteora DAMM v2 and Orca's legacy pools, each layout checked against a live pool, and any pool that owns its vaults. That last rule reads BisonFi, which carried 52% of a 5,000 SOL to USDC Jupiter quote on 2026-11-30. On the sample treasury it gives the JUP and SOL routes a measured depth cap where there was none. Scorch and Sanctum keep their funds outside the pool, so they still have no depth figure, and the plan says so instead of guessing.
+Since then the depth reader also covers Raydium AMM v4 and CPMM, PumpSwap, Meteora DAMM v2 and Orca's legacy pools, each layout checked against a live pool and any pool that owns its vaults. That last rule reads BisonFi, which carried 52% of a 5,000 SOL to USDC Jupiter quote on 2026-11-30. On the sample treasury it gives the JUP and SOL routes a measured depth cap where there was none. Scorch and Sanctum keep their funds outside the pool, so they still have no depth figure and the plan says so instead of guessing.
 
 ## Seven Solana miners
 
-Each one answers one canonical Telegraph intent with the intent's own request parameters, so the node maps requests in code instead of with its request builder. Every answer carries the slot or time it was read, a `source`, a `confidence` and a one-sentence `summary`. Anything outside Solana gets a 4xx with the reason, never a number.
+Each one answers one canonical Telegraph intent with the intent's own request parameters, so the node maps requests in code instead of with its request builder. Every answer carries the slot or time it was read, a `source`, a `confidence` and a one-sentence `summary`. Anything outside Solana or anything it cannot verify, gets an answer that says so (`verified: false`, `confidence: 0` and the reason), never a number.
 
 | Endpoint | Intent | Read from | What Paydate uses it for |
 |---|---|---|---|
 | `/api/miner/liquidity` | `LIQUIDITY_DEPTH_VERIFY_GENERAL` | The pool's two vaults, priced by Jupiter | Caps each day's sale at 10% of the pools it goes through |
 | `/api/miner/balance` | `WALLET_BALANCE_CHECK_GENERAL` | `getTokenAccountsByOwner`: every account of the mint, Token and Token-2022 | Checks the vault holds what a day's sale needs |
 | `/api/miner/tx` | `ONCHAIN_TX_LOOKUP_GENERAL` | `getTransaction` (version 1 transactions included) and `getSignatureStatuses` | Confirms an executed sale and the USDC it brought in |
-| `/api/miner/supply` | `TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL` | The mint account, with its mint and freeze authorities | The treasury's share of supply, and whether supply can grow |
+| `/api/miner/supply` | `TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL` | The mint account, with its mint and freeze authorities | The treasury's share of supply and whether supply can grow |
 | `/api/miner/market` | `FINANCIAL_DATA_GENERAL` | Jupiter's token index, checked against DexScreener | Sizes a day's sale against organic volume |
 | `/api/miner/token-liquidity` | `TVL_LOOKUP_GENERAL` | DexScreener's pools for the token, deepest ones re-read from chain. Protocols through DefiLlama | How much of a token the market can absorb beyond one route |
 | `/api/miner/price` | `CRYPTO_PRICE_USD` | Jupiter, checked against DexScreener pools. Refused above a 5% gap | The price every plan and draft is built on |
 
 Choices worth knowing:
 
-- A symbol resolves to Jupiter's **verified** token with that exact symbol, so a scam copy with a deeper pool never wins. Supply and market questions about coins native to other chains (BTC, ETH) are refused: their Solana tokens are bridged copies. Prices for BTC and XRP go through the verified bridged token, and the answer names it.
+- A symbol resolves to Jupiter's **verified** token with that exact symbol, so a scam copy with a deeper pool never wins. Supply and market questions about coins native to other chains (BTC, ETH) are refused: their Solana tokens are bridged copies. Prices for BTC and XRP go through the verified bridged token and the answer names it.
 - Solana RPC calls fail over from `SOLANA_RPC_URL` (or the public endpoint) to `SOLANA_RPC_FALLBACK` (a second public node by default) when a node is down or out of allowance, because a miner that answers 5xx in two epochs in a row is disqualified for that intent.
-- An address that owns thousands of token accounts of one mint (a program authority) gets a 422 instead of a 12 MB read.
+- An address that owns thousands of token accounts of one mint (a program authority) is refused (original status 422) instead of read as 12 MB.
+- A refusal is an answer, not an error. Telegraph counts any reply that is not 2xx as no answer and two epochs in a row with no answer disqualify a miner for that intent (enforced since 2026-11-27). So every refusal is sent as HTTP 200 with the original fields plus `status: unverified` (`unavailable` when a data source is down), `verified: false`, `confidence: 0` and the status it would have used in `http_status_original` and the `x-original-status` header. Our own rate limit (60 a minute per client) stays a real 429. A call that takes more than 20 seconds is cut and answered the same way, before Vercel's 30 second limit turns it into a 504.
 
 ### Registering the new intents
 
-The six new intents go on the **live** miner rather than a new one. The node runs miner validation on every new registration, and its questions for these intents come from evaluation pools that are mostly about EVM chains. A Solana-only miner registered fresh is likely to fail it, as Tacitum's Solana depth miner did on 2026-11-28 (3 of 5 questions unanswered). An `updateMiner` from the same wallet that keeps the slug goes live at once, and validation only records its result.
+The six new intents go on the **live** miner rather than a new one. The node runs miner validation on every new registration and its questions for these intents come from evaluation pools that are mostly about EVM chains. A Solana-only miner registered fresh is likely to fail it, as Tacitum's Solana depth miner did on 2026-11-28 (3 of 5 questions unanswered). An `updateMiner` from the same wallet that keeps the slug goes live at once and validation only records its result.
 
 ```bash
 npm run miner:render                                          # renders web/miner/paydate-solana-treasury.yaml for paydate.vercel.app
@@ -219,13 +220,13 @@ node scripts/chain-register.mjs --yaml paydate-solana-treasury.yaml --update 620
 node scripts/chain-register.mjs --yaml paydate-solana-treasury.yaml --update 6207 --send   # from the miner wallet
 ```
 
-The registered file `web/miner/paydate-solana-pool-depth.yaml` is never edited: the node re-reads it and compares its SHA-256 with the hash on chain, and a test fails if it changes. The new descriptor lives at a new address. The bond for six more intents is about 0.42 test USDC on top of what the wallet's bond already covers (read from the Diamond on 2026-11-30).
+The registered file `web/miner/paydate-solana-pool-depth.yaml` is never edited: the node re-reads it and compares its SHA-256 with the hash on chain and a test fails if it changes. The new descriptor lives at a new address. The bond for six more intents is about 0.42 test USDC on top of what the wallet's bond already covers (read from the Diamond on 2026-11-30).
 
 ## Evaluators
 
-**One rule per intent** (`web/js/score.js`). The network's relative-tolerance rule, `score = 10000 × (1 − error ÷ (2 × tolerance))`, in integer arithmetic scaled to the size of the truth, so a $0.000002 token is scored as precisely as a $20M pool. Balances and supplies get 0.1% because the chain records them exactly. Market caps get 5% because indexes disagree on circulating supply. Depth and token liquidity get 20%, and the app acts on the lower figure. Prices get the node's own 1%. A transaction lookup must match the status, and the slot earns full marks. The Evaluator page scores any answer for any of the seven intents against a live chain reading.
+**One rule per intent** (`web/js/score.js`). The network's relative-tolerance rule, `score = 10000 × (1 − error ÷ (2 × tolerance))`, in integer arithmetic scaled to the size of the truth, so a $0.000002 token is scored as precisely as a $20M pool. Balances and supplies get 0.1% because the chain records them exactly. Market caps get 5% because indexes disagree on circulating supply. Depth and token liquidity get 20% and the app acts on the lower figure. Prices get the node's own 1%. A transaction lookup must match the status and the slot earns full marks. The Evaluator page scores any answer for any of the seven intents against a live chain reading.
 
-**Evaluation material** (`evaluator/build.mjs`). For each judgment intent it measures real Solana cases with the same miner code (wallets that just paid for swaps on busy programs, pools and their vault accounts, largest holders where the RPC serves them, recent and failed transactions, never-sent signatures, 30 token mints, 10 pools across venues, 12 protocols) and writes preference pairs: the question, the answer read from chain with its slot and an explorer link, and a realistic wrong answer. The wrong answers are mistakes miners make: raw units instead of whole tokens, an FDV passed off as a market cap, a failed transaction reported as confirmed, a block time used as a slot, a constant $36M, an EVM-only refusal of a valid Solana input. It applies the pool's row checks locally (lengths, identical answers, numbers in the answer, near-duplicate prompts) before anything is uploaded. `CRYPTO_PRICE_USD` gets no rows: it is a deterministic intent, scored against truth sources.
+**Evaluation material** (`evaluator/build.mjs`). For each judgment intent it measures real Solana cases with the same miner code (wallets that just paid for swaps on busy programs, pools and their vault accounts, largest holders where the RPC serves them, recent and failed transactions, never-sent signatures, 30 token mints, 10 pools across venues, 12 protocols) and writes preference pairs: the question, the answer read from chain with its slot and an explorer link and a realistic wrong answer. The wrong answers are mistakes miners make: raw units instead of whole tokens, an FDV passed off as a market cap, a failed transaction reported as confirmed, a block time used as a slot, a constant $36M, an EVM-only refusal of a valid Solana input. It applies the pool's row checks locally (lengths, identical answers, numbers in the answer, near-duplicate prompts) before anything is uploaded. `CRYPTO_PRICE_USD` gets no rows: it is a deterministic intent, scored against truth sources.
 
 ```bash
 npm run evals:build                                                                                # private/evalpool/<INTENT>.jsonl, git-ignored
@@ -263,7 +264,7 @@ node miner/check-yaml.mjs <base_url>                            # local registra
 
 `scripts/provision-buyer.mjs` creates a fresh buyer wallet and loads it. It sends gas from a funder wallet (the key file named by `FUNDER_ENV_FILE`, default `.env.funder`), mints test USDC, deposits it into the escrow, writes the new key to `.env.buyer` (mode 600, git-ignored) and prints addresses and transaction hashes only.
 
-Deploying to Vercel? Set `EVM_PRIVATE_KEY` as a sensitive variable and the app buys depth. Leave it unset and the app reads depth from chain only. `PAYDATE_BUY=liquidity,price` also buys a second price for each asset, and `PAYDATE_PANEL_<INTENT>` sets which miners are asked (default: the router's pick).
+Deploying to Vercel? Set `EVM_PRIVATE_KEY` as a sensitive variable and the app buys depth. Leave it unset and the app reads depth from chain only. `PAYDATE_BUY=liquidity,price` also buys a second price for each asset and `PAYDATE_PANEL_<INTENT>` sets which miners are asked (default: the router's pick).
 
 ## API
 
@@ -274,17 +275,17 @@ Every endpoint returns JSON. All are `GET` except the payout.
 | `/api/treasury?vault=<address>&need=<usd>` | Balances, cost curves, the pools each sale goes through and their depth. `network=0` skips paid answers. About 10 requests a minute per client |
 | `/api/draft?vault=<address>&mint=<mint>&amount=<raw>` | The unsigned swap as a base58 message for Squads. About 20 a minute per client |
 | `POST /api/payout` with `{vault, recipients: [{wallet, amount, name}], memo}` | The payout drafts: for each, the base58 message for Squads, the base64 transaction, who it pays, the accounts it creates and the simulation result. Also the checks and warnings. HTTP 400 for bad input, 422 when a check fails (a wallet that is a token account or a mint, not enough USDC or SOL), 502 when Solana cannot be read. At most 60 people. About 10 a minute per client |
-| `/api/miner/liquidity?pool=<address or pair>&chain=solana` | The miner answer: liquidity in USD, both sides, venue, slot, confidence. HTTP 422 when it cannot read the pool |
+| `/api/miner/liquidity?pool=<address or pair>&chain=solana` | The miner answer: liquidity in USD, both sides, venue, slot, confidence. A refusal (`http_status_original` 422) when it cannot read the pool |
 | `/api/miner/balance?address=&chain=solana&token=` | SOL or one SPL token held by an address, in whole units |
 | `/api/miner/tx?tx_hash=&chain=solana` | Status, slot, fee payer, SOL moved, token and SOL balance changes |
 | `/api/miner/supply?token=` | Total supply from the mint, mint and freeze authorities |
 | `/api/miner/market?asset=` | Market cap, 24-hour and organic volume, FDV, liquidity, holders |
 | `/api/miner/token-liquidity?protocol=` | A token's DEX liquidity, a pool's reserves or a protocol's TVL |
-| `/api/miner/price?symbol=` | USD price from Jupiter checked against DexScreener. HTTP 409 when they differ by more than 5% |
+| `/api/miner/price?symbol=` | USD price from Jupiter checked against DexScreener. A refusal (`http_status_original` 409) when they differ by more than 5% |
 | `/api/example` | The landing-page example: one-day against five-day cost for three tokens |
 | `/api/health` | Service status and whether paid purchases are on |
 
-Supported venues for the depth miner: Orca Whirlpool and legacy pools, Raydium AMM v4, CPMM and CLMM, Meteora DLMM and DAMM v2, PumpSwap, Manifest, and pools that own their vaults (BisonFi). Every pool is cross-checked against its vault mints.
+Supported venues for the depth miner: Orca Whirlpool and legacy pools, Raydium AMM v4, CPMM and CLMM, Meteora DLMM and DAMM v2, PumpSwap, Manifest and pools that own their vaults (BisonFi). Every pool is cross-checked against its vault mints.
 
 ## Project layout
 
@@ -293,12 +294,12 @@ api/        Vercel functions: treasury, draft, payout, example, health, miner/li
 lib/        pool decoders, Solana, Jupiter, DexScreener and DefiLlama clients, depth, intel (buy and score any intent),
             treasury loader, Telegraph escrow client, payout.js (checks and drafts), solana-tx.js (addresses and
             messages), agent.js (the agent's decisions)
-  miners/   one module per intent, and the HTTP front that maps failures to status codes
+  miners/   one module per intent and the HTTP front that maps failures to status codes
 web/        the app: landing, team, treasury, plan, today, report, evidence, miner, evaluator, docs, method
             (no framework, strict CSP)
   js/       planner.js, runway.js, risk.js, payroll.js (team and schedules), store.js (browser storage and backups),
             share.js, exporters.js (CSV, calendar, memo), score.js (a profile per intent), catalog.js, confirm.js, page scripts
-  miner/    descriptor templates with __BASE_URL__, and the rendered files registrations point at
+  miner/    descriptor templates with __BASE_URL__ and the rendered files registrations point at
 agent/      daily.mjs (the morning check), benchmark.mjs (buy any intent for a list of cases and score every answer)
 evaluator/  build.mjs (evaluation pairs from live readings), quality.js (the pool's row checks), upload.mjs (signed upload)
 miner/      render-yaml.mjs, check-yaml.mjs, descriptors.mjs and the intent schema snapshot they check against
@@ -309,12 +310,12 @@ test/       planner, core, miners, evaluators, payout and product tests
 
 ## Safety and honesty
 
-- **It never signs.** Paydate builds an unsigned message for every sale and every payout. Your members sign in Squads. The daily agent decides and drafts, and never signs either.
+- **It never signs.** Paydate builds an unsigned message for every sale and every payout. Your members sign in Squads. The daily agent decides and drafts and never signs either.
 - **Payouts.** Every wallet is read on chain before drafting and every draft is simulated. A wallet that is really a token account, a mint or a program is refused. Payouts are in USDC only.
 - **Your data.** The team, plans and payouts live in your browser's storage. Share links carry the plan after the `#`, which browsers do not send to servers. The API sees a vault address and, for a payout, the wallets and amounts in that request. Paydate's server code stores none of it, though the host's request logs can record a treasury read's URL, which holds the vault address.
 - **Keys.** The buyer key lives in the environment only. It is never logged, returned or written to disk by the app. The deployed key belongs to a dedicated wallet that holds test funds: 1 test USDC in the escrow is the hard spend cap. Each answer costs 0.01 and each server instance stops at 0.5.
 - **Testnet.** Telegraph payments are test USDC on Ethereum Sepolia. There are no paying customers.
-- **Sample data.** The sample treasury's balances are made up. Prices, quotes and depth are live. The sample team's wallets are random keys nobody holds, and the sample vault does not exist, so a sample payout cannot move money. Sample drafts are not simulated, and they say so.
+- **Sample data.** The sample treasury's balances are made up. Prices, quotes and depth are live. The sample team's wallets are random keys nobody holds and the sample vault does not exist, so a sample payout cannot move money. Sample drafts are not simulated and they say so.
 - **Limits.** Vault shares, lending and LP positions are not planned. Selling goes through Jupiter. Savings depend on the token: for deep ones such as JitoSOL the plan says to skip the schedule. Plans use market depth at one moment and are not financial advice.
 - **A payment rail that changed.** The first rail in the Telegraph docs (x402 `exact` on Ethereum Sepolia) no longer works on the live node. This build uses the escrow rail the node offers.
 - **What is and is not live.** The six new miners answer on any deployment of this code, but the network routes to them only after the `updateMiner` above. Their evaluation material is built locally and not uploaded. Nothing has been bought from the network for them yet.

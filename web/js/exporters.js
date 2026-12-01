@@ -1,4 +1,4 @@
-// Files and text a treasurer hands to other people: the schedule as CSV, sale days as a calendar, and a short memo for
+// Files and text a treasurer hands to other people: the schedule as CSV, sale days as a calendar and a short memo for
 // the DAO's governance channel. Pure, so the output is the same in every browser and in the tests.
 import { toCsv } from './csv.js';
 import { label, addDays } from './dates.js';
@@ -42,7 +42,7 @@ function fold(lineText) {
 const ymd = (d) => d.replace(/-/g, '');
 const stamp = (ms) => new Date(ms).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
 
-/** A calendar with one event per day that has sales, one for payday, and the payout. Times are all-day in UTC. */
+/** A calendar with one event per day that has sales, one for payday and the payout. Times are all-day in UTC. */
 export function planIcs(plan, { url = '', now = Date.now() } = {}) {
   const byDay = new Map();
   for (const s of plan.sales) { const d = byDay.get(s.date) || []; d.push(s); byDay.set(s.date, d); }

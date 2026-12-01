@@ -79,7 +79,7 @@ const MENU = [
     { href: '/team', title: 'Team', text: 'Contributors, pay schedule and the payday payout' },
     { href: '/plan', title: 'Plan a payroll', text: 'Raise next payday in USDC without dumping the treasury' },
     { href: '/today', title: 'Today', text: 'This morning\'s sales and payouts, drafted for your multisig' },
-    { href: '/report', title: 'Report', text: 'What was raised, at what cost, and who was paid' },
+    { href: '/report', title: 'Report', text: 'What was raised, at what cost and who was paid' },
   ] },
   { label: 'Network', items: [
     { href: '/evidence', title: 'What we bought', text: 'Paid depth answers from Telegraph, scored against the chain' },

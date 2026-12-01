@@ -59,7 +59,7 @@ export const PROFILES = {
 const verdictOf = (score) => (score >= 7500 ? 'agrees' : score >= 2500 ? 'loose' : 'disagrees');
 const STATUSES = new Set(['confirmed', 'reverted', 'pending', 'not_found']);
 
-/** Read a number from an answer that may be a number, a numeric string, or "1,234.5". */
+/** Read a number from an answer that may be a number, a numeric string or "1,234.5". */
 export function asNumber(v) {
   if (typeof v === 'number') return Number.isFinite(v) ? v : null;
   if (typeof v !== 'string') return null;
@@ -72,7 +72,7 @@ export function asNumber(v) {
 /**
  * Score one answer against a reference for an intent. For numeric intents answer and reference are numbers (or the
  * scored field of a response object). For ONCHAIN_TX_LOOKUP_GENERAL they are {status, block_number} objects: the status
- * must match, and a matching status with a different or missing slot earns half.
+ * must match and a matching status with a different or missing slot earns half.
  * Returns {score 0..10000, verdict, ratio?, reason}.
  */
 export function judgeIntent(intent, answer, reference) {

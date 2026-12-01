@@ -39,7 +39,7 @@ function field(label_, input) { return h('label', {}, label_, input); }
 function paint() {
   clear(root);
   const vault = h('input', { class: 'field', id: 'vault', type: 'text', value: s.vault, placeholder: 'Squads vault or wallet address', autocomplete: 'off', spellcheck: 'false', maxlength: '44' });
-  // step 'any': a payroll such as $187,500 is not a multiple of 1000, and a step would make the browser refuse it.
+  // step 'any': a payroll such as $187,500 is not a multiple of 1000 and a step would make the browser refuse it.
   const need = h('input', { class: 'field', id: 'need', type: 'number', min: '1000', step: 'any', value: String(s.need) });
   const payday = h('input', { class: 'field', id: 'payday', type: 'date', value: s.payday });
   const cost = h('select', { class: 'field', id: 'cost' }, [0.25, 0.5, 1, 2].map((v) => h('option', { value: String(v), selected: v === s.costPct }, `${v}% per sale`)));
@@ -186,7 +186,7 @@ function marketCard() {
       h('td', { class: 'num' }, v && s.volCap > 0 ? money(v * s.volCap) : v ? 'off' : 'n/a'));
   });
   if (!rows.length) return h('div');
-  return h('div', { class: 'card mt' }, h('h3', {}, 'Market check'), h('p', { class: 'muted small' }, 'Read alongside the plan, from the same answers Paydate serves as Telegraph miners: market cap and 24-hour volume from Jupiter\'s index, the treasury\'s share of each token\'s supply from its mint account, and the price checked against DexScreener\'s pools. Turn on a volume cap above to keep each day under a share of organic volume.'),
+  return h('div', { class: 'card mt' }, h('h3', {}, 'Market check'), h('p', { class: 'muted small' }, 'Read alongside the plan, from the same answers Paydate serves as Telegraph miners: market cap and 24-hour volume from Jupiter\'s index, the treasury\'s share of each token\'s supply from its mint account and the price checked against DexScreener\'s pools. Turn on a volume cap above to keep each day under a share of organic volume.'),
     h('table', { class: 'rtable' }, h('thead', {}, h('tr', {}, h('th', {}, 'Token'), h('th', { class: 'num' }, 'Market cap'), h('th', { class: 'num' }, '24h volume'), h('th', { class: 'num' }, 'You hold'), h('th', {}, 'Price check'), h('th', { class: 'num' }, 'Volume cap per day'))), h('tbody', {}, rows)));
 }
 

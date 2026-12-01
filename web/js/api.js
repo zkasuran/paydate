@@ -10,7 +10,7 @@ async function call(path, ms = 75_000, payload = undefined) {
     if (text.length > 4_000_000) throw new Error('The answer was too large to read.');
     let body;
     try { body = JSON.parse(text); } catch { throw new Error('The service sent something unreadable. Try again.'); }
-    if (!res.ok) throw new Error(typeof body?.error === 'string' && !/^[a-z_]+$/.test(body.error) ? body.error : (body?.message || 'The request failed. Try again in a minute.'));
+    if (!res.ok || body?.verified === false) throw new Error(typeof body?.error === 'string' && !/^[a-z_]+$/.test(body.error) ? body.error : (body?.message || 'The request failed. Try again in a minute.'));
     return body;
   } catch (e) {
     if (e.name === 'AbortError') throw new Error('This is taking too long. Try again in a minute.');

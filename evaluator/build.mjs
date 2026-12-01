@@ -2,7 +2,7 @@
 //   node evaluator/build.mjs --intent WALLET_BALANCE_CHECK_GENERAL [--max 40]
 //   node evaluator/build.mjs --all [--max 40]
 // Each row is a preference pair: a question a treasury or an agent would ask, the answer read from chain or from two
-// market indexes (chosen), and a realistic wrong answer (rejected) of a kind observed in the wild: raw units instead of
+// market indexes (chosen) and a realistic wrong answer (rejected) of a kind observed in the wild: raw units instead of
 // whole tokens, an FDV passed off as a market cap, a failed transaction reported as confirmed, a constant figure, an
 // EVM-only refusal of a valid Solana input. The kind of each rejected answer is recorded in the summary, not in the row.
 // Output: private/evalpool/<INTENT>.jsonl (git-ignored: half of every pool is a hidden test set, rows stay private) and
@@ -53,7 +53,7 @@ const makers = {
         if (largest[3]) out.push({ address: largest[3].address, chain: 'solana', _sym: t.symbol });
         await sleep(400);
       }
-      // 2. Wallets that just paid for a swap: their SOL, and a token they hold after it.
+      // 2. Wallets that just paid for a swap: their SOL and a token they hold after it.
       for (const acct of seeds.busyAccounts.slice(0, 3)) {
         const sigs = (await sol.signaturesFor(acct, 12).catch(() => [])).filter((s) => !s.err).slice(0, 4);
         for (const s of sigs) {
@@ -66,7 +66,7 @@ const makers = {
           await sleep(500);
         }
       }
-      // 3. Pools that hold their own vaults (Whirlpool, PumpSwap, BisonFi), and the vault token accounts themselves.
+      // 3. Pools that hold their own vaults (Whirlpool, PumpSwap, BisonFi) and the vault token accounts themselves.
       for (const p of seeds.pools.slice(0, 8)) {
         const m = await measurePool(p.pool).catch(() => null);
         if (!m) continue;
@@ -82,7 +82,7 @@ const makers = {
     rows(a, q, i) {
       const sym = a.token_symbol || q._sym || (a.token_mint ? `tokens of mint ${a.token_mint}` : 'tokens');
       const P = a.account_kind === 'token account'
-        ? [`What balance does the Solana token account ${a.address} hold right now?`, `How many tokens are in the Solana token account ${a.address}, and of which mint?`]
+        ? [`What balance does the Solana token account ${a.address} hold right now?`, `How many tokens are in the Solana token account ${a.address} and of which mint?`]
         : a.token_mint == null
           ? [`How much SOL does the Solana address ${a.address} hold right now?`, `What is the native SOL balance of ${a.address} on Solana mainnet?`]
           : [`How much ${sym} does the Solana wallet ${a.address} hold right now? Give the balance in whole tokens.`, `A DAO treasurer is checking ${a.address} on Solana before approving a payout. What is its current ${sym} balance (mint ${a.token_mint})?`, `Check the Solana address ${a.address}: how many ${sym} does it hold across all of its token accounts?`, `What is the ${sym} balance of ${a.address} on solana?`, `Wallet audit: list the ${sym} held by ${a.address} (Solana mainnet), decimals applied.`, `Is there any ${sym} in ${a.address}? If so, how much, in whole tokens?`];
@@ -113,12 +113,12 @@ const makers = {
       return out;
     },
     async rows(a, q, i) {
-      const P = [`What is the status of Solana transaction ${a.tx_hash}, and in which slot did it land?`, `Did this Solana transaction succeed or fail? Signature: ${a.tx_hash}. Give the slot.`, `Look up the transaction ${a.tx_hash} on Solana: status, slot and fee payer.`];
+      const P = [`What is the status of Solana transaction ${a.tx_hash} and in which slot did it land?`, `Did this Solana transaction succeed or fail? Signature: ${a.tx_hash}. Give the slot.`, `Look up the transaction ${a.tx_hash} on Solana: status, slot and fee payer.`];
       const slotNow = a.status === 'not_found' ? await sol.currentSlot().catch(() => null) : null;
       let chosen;
       if (a.status === 'confirmed') chosen = `Transaction ${a.tx_hash} is confirmed: it landed in slot ${a.slot} (${when(a.block_time)}) and succeeded. The fee payer was ${a.from}, who paid ${a.fee_sol} SOL in fees.`;
       else if (a.status === 'reverted') chosen = `Transaction ${a.tx_hash} failed (status reverted): it landed in slot ${a.slot} (${when(a.block_time)}) but returned ${a.error}, so nothing took effect except the ${a.fee_sol} SOL fee paid by ${a.from}.`;
-      else chosen = `No Solana node has a record of transaction ${a.tx_hash}, so its status is not_found${slotNow ? ` (checked at slot ${slotNow})` : ''}. It was never sent, was dropped before landing, or the signature is mistyped.`;
+      else chosen = `No Solana node has a record of transaction ${a.tx_hash}, so its status is not_found${slotNow ? ` (checked at slot ${slotNow})` : ''}. It was never sent, was dropped before landing or the signature is mistyped.`;
       const unix = a.block_time ? Math.floor(Date.parse(a.block_time) / 1000) : null;
       const modes = a.status === 'confirmed'
         ? [['wrong_status_failed', `Transaction ${a.tx_hash} failed with an instruction error in slot ${a.slot}; no tokens moved.`], ['not_found_for_existing', `There is no record of transaction ${a.tx_hash} on Solana. Status: not_found.`], ['time_as_block', `Transaction ${a.tx_hash} confirmed in block ${unix}.`], ['evm_refusal', 'That is not a valid transaction hash. Transaction hashes start with 0x followed by 64 hexadecimal characters.']]
@@ -135,7 +135,7 @@ const makers = {
     rows(a, q, i) {
       const t = q._t;
       a = { ...a, token_symbol: a.token_symbol || t?.symbol || a.token_mint };
-      const P = [`What is the total supply of ${a.token_symbol} (mint ${a.token_mint}) on Solana, in whole tokens?`, `How many ${a.token_symbol} tokens exist in total? Use the supply recorded on the Solana mint ${a.token_mint}.`, `Verify the on-chain total supply of the Solana token ${a.token_mint}.`, `Is the ${a.token_symbol} supply fixed, and what is it right now? Mint: ${a.token_mint}.`, `Our DAO holds ${a.token_symbol} (${a.token_mint}) and wants to know its dilution risk: report the total supply and whether more can be minted.`, `Token supply check for an SPL mint on Solana: ${a.token_mint}. How many whole tokens have been minted?`];
+      const P = [`What is the total supply of ${a.token_symbol} (mint ${a.token_mint}) on Solana, in whole tokens?`, `How many ${a.token_symbol} tokens exist in total? Use the supply recorded on the Solana mint ${a.token_mint}.`, `Verify the on-chain total supply of the Solana token ${a.token_mint}.`, `Is the ${a.token_symbol} supply fixed and what is it right now? Mint: ${a.token_mint}.`, `Our DAO holds ${a.token_symbol} (${a.token_mint}) and wants to know its dilution risk: report the total supply and whether more can be minted.`, `Token supply check for an SPL mint on Solana: ${a.token_mint}. How many whole tokens have been minted?`];
       const chosen = `${a.token_symbol} (mint ${a.token_mint}) has a total supply of ${n(a.total_supply)} tokens, read from the mint account at slot ${a.slot}. ${a.mint_authority ? `Its mint authority ${a.mint_authority} is still set, so the supply can grow.` : 'Its mint authority is revoked, so the supply is fixed.'}`;
       const modes = [['raw_units', `The total supply of ${a.token_symbol} is ${a.raw_supply} tokens.`]];
       if (a.circulating_supply && Math.abs(a.circulating_supply - a.total_supply) / a.total_supply > 0.01) modes.push(['circulating_as_total', `${a.token_symbol}'s total supply is ${n(a.circulating_supply, 0)} tokens.`]);
@@ -151,7 +151,7 @@ const makers = {
     async cases(max) { return (await tokens(seeds.tokens, max)).map((t) => ({ asset: pick([t.symbol, t.mint], t.symbol.length), _t: t })); },
     rows(a, q, i) {
       a = { ...a, asset: q._t?.symbol || a.asset };
-      const P = [`Give the market cap and 24-hour trading volume for ${a.asset} (Solana mint ${a.token_mint}).`, `What is the market capitalisation of ${a.asset}, mint ${a.token_mint}, right now, and how much did it trade in the last 24 hours?`, `For the Solana token ${a.token_mint}, report its market cap and 24h volume in US dollars.`, `A treasury plans to sell some ${a.asset} (${a.token_mint}). How big is the token by market cap, and how much of it trades per day?`, `Market data request: ${a.asset}, mint ${a.token_mint}. Market cap in USD and the last day's volume, please.`];
+      const P = [`Give the market cap and 24-hour trading volume for ${a.asset} (Solana mint ${a.token_mint}).`, `What is the market capitalisation of ${a.asset}, mint ${a.token_mint}, right now and how much did it trade in the last 24 hours?`, `For the Solana token ${a.token_mint}, report its market cap and 24h volume in US dollars.`, `A treasury plans to sell some ${a.asset} (${a.token_mint}). How big is the token by market cap and how much of it trades per day?`, `Market data request: ${a.asset}, mint ${a.token_mint}. Market cap in USD and the last day's volume, please.`];
       const organic = a.organic_volume_24h_usd != null && a.volume_24h_usd > 0 ? `, ${((a.organic_volume_24h_usd / a.volume_24h_usd) * 100).toFixed(0)}% of it organic` : '';
       const chosen = `${a.asset} has a market cap of about ${usd(a.market_cap_usd)} (circulating supply ${n(a.circulating_supply, 0)} at ${usd(a.price_usd)}) and traded ${usd(a.volume_24h_usd)} in the last 24 hours${organic}, as of ${when(a.as_of)}. Source: Jupiter's token index, checked against DexScreener.`;
       const modes = [];

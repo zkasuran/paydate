@@ -133,7 +133,7 @@ export function parseRoster(text, existing = []) {
 
 export const rosterCsv = (members) => toCsv(['name', 'wallet', 'usdc', 'active', 'note'], (members || []).map((m) => [m.name, m.wallet, m.usd, m.active ? 'yes' : 'no', m.note || '']));
 
-// A made-up team so the Team page is never empty. The wallets are random keys nobody holds, and the sample vault they
+// A made-up team so the Team page is never empty. The wallets are random keys nobody holds and the sample vault they
 // are paid from does not exist, so a sample payout can never move real money.
 export const SAMPLE_TEAM = {
   name: 'Sample DAO',

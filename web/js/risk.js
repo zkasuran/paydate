@@ -1,4 +1,4 @@
-// What could go wrong with the treasury before a payday: how long each holding takes to sell, and plain warnings drawn
+// What could go wrong with the treasury before a payday: how long each holding takes to sell and plain warnings drawn
 // from data the treasury read already has. Pure, shared by the Treasury page and the tests.
 import { makeCurve, maxSliceUsd } from './model.js';
 

@@ -13,11 +13,14 @@ async function call(cap, params, out) {
   out.textContent = 'Reading Solana…';
   const qs = new URLSearchParams({ ...params, ...(cap.params.some((p) => p.name === 'chain') ? { chain: 'solana' } : {}) });
   try {
-    const get = () => fetch(`/api/miner${cap.path}?${qs}`);
-    let res = await get();
-    if (res.status === 502 || res.status === 503) { await new Promise((r) => setTimeout(r, 1500)); res = await get(); } // public RPC and price APIs rate-limit now and then
-    const j = await res.json();
-    out.textContent = `HTTP ${res.status}\n${JSON.stringify(j, null, 2)}`;
+    const get = async () => { const r = await fetch(`/api/miner${cap.path}?${qs}`); return { res: r, j: await r.json() }; };
+    // A refusal is sent as HTTP 200 with http_status_original; a busy data source (502 or 503) is worth one more try.
+    const busy = ({ res, j }) => [502, 503].includes(res.status) || [502, 503].includes(j?.http_status_original);
+    let got = await get();
+    if (busy(got)) { await new Promise((r) => setTimeout(r, 1500)); got = await get(); } // public RPC and price APIs rate-limit now and then
+    const { res, j } = got;
+    const refused = j?.verified === false;
+    out.textContent = `HTTP ${res.status}${refused ? ` (a refusal: the miner would have sent ${j.http_status_original})` : ''}\n${JSON.stringify(j, null, 2)}`;
   } catch { out.textContent = 'Could not reach the miner.'; }
 }
 
@@ -46,7 +49,7 @@ boundary(root, async () => {
   showYaml(1);
   clear(root).append(
     h('div', { class: 'dash-head' }, h('div', {}, h('div', { class: 'eyebrow' }, 'Track 2 · Providers'), h('h1', { class: 'h-app' }, 'Seven Solana treasury miners'))),
-    h('p', { class: 'lede' }, 'Every question Paydate asks before it plans a payroll, served to the Telegraph network as its own intent. Each answer is read from chain or from two independent market indexes, with the slot or time it was read. For anything it cannot read, a miner says so with a 4xx instead of a number.'),
+    h('p', { class: 'lede' }, 'Every question Paydate asks before it plans a payroll, served to the Telegraph network as its own intent. Each answer is read from chain or from two independent market indexes, with the slot or time it was read. For anything it cannot read, a miner says so in the answer (verified false, confidence 0 and the reason) instead of giving a number.'),
     h('div', { class: 'card mt' }, h('h3', {}, 'What is covered'),
       h('table', { class: 'tbl' }, h('thead', {}, h('tr', {}, h('th', {}, 'Endpoint'), h('th', {}, 'Intent'), h('th', {}, 'Read from'))), h('tbody', {},
         CAPABILITIES.map((c) => h('tr', {}, h('td', {}, h('code', {}, `/api/miner${c.path}`)), h('td', {}, c.intent), h('td', { class: 'small' }, c.blurb))))),

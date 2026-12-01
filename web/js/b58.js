@@ -11,7 +11,7 @@ export function encode(bytes) {
   return out;
 }
 
-/** Bytes of a base58 string, or null when it is not base58. */
+/** Bytes of a base58 string or null when it is not base58. */
 export function decode(s) {
   if (typeof s !== 'string' || !s || s.length > 128) return null;
   let n = 0n;

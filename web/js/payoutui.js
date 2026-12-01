@@ -42,7 +42,7 @@ export function payoutCard({ vault, payday, members, sample = false }) {
     const open = (rec?.drafts || []).filter((d) => !d.confirmed && d.message);
     fill(card,
       h('div', { class: 'row between' }, h('h3', {}, `Pay the team on ${label(payday)}`), paid.size ? h('span', { class: 'badge ok' }, `${paid.size} of ${people.length} paid`) : null),
-      h('p', { class: 'small muted' }, `USDC from vault ${shortAddr(vault)} to each wallet, drafted for Squads like the sales. Before drafting, Paydate checks the vault's USDC and SOL, refuses any address that is a token account or a mint, creates token accounts only for wallets that lack one, and simulates every draft.`),
+      h('p', { class: 'small muted' }, `USDC from vault ${shortAddr(vault)} to each wallet, drafted for Squads like the sales. Before drafting, Paydate checks the vault's USDC and SOL, refuses any address that is a token account or a mint, creates token accounts only for wallets that lack one and simulates every draft.`),
       people.length ? h('div', { class: 'tablewrap' }, h('table', { class: 'rtable mt' }, h('thead', {}, h('tr', {}, h('th', {}, 'Who'), h('th', {}, 'Wallet'), h('th', { class: 'num' }, 'USDC'), h('th', {}, ''))), h('tbody', {}, rows)))
         : h('p', { class: 'small' }, 'Nobody is on the team yet. ', h('a', { href: '/team' }, 'Add your contributors')),
       people.length ? h('div', { class: 'row mt' }, go, total) : null,
@@ -88,7 +88,7 @@ export function payoutCard({ vault, payday, members, sample = false }) {
   return card;
 }
 
-/** One stored draft: who it pays, the message for Squads, and confirmation from the executed signature. */
+/** One stored draft: who it pays, the message for Squads and confirmation from the executed signature. */
 function draftBox(d, rec, rerender) {
   const recipients = rec.recipients.filter((r) => r.draft === d.index);
   const of = rec.drafts.length;

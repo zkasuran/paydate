@@ -11,7 +11,9 @@ import * as market from '../lib/miners/market.js';
 import * as tvl from '../lib/miners/tvl.js';
 import * as price from '../lib/miners/price.js';
 import * as liquidity from '../lib/miners/liquidity.js';
-import { failureBody, readQuery, serve, MODULES } from '../lib/miners/index.js';
+import { failureBody, readQuery, refusal, serve, MODULES } from '../lib/miners/index.js';
+import { fail } from '../lib/miners/common.js';
+import { getTx } from '../web/js/api.js';
 import { CAPABILITIES, byName } from '../web/js/catalog.js';
 import { summarizePairs } from '../lib/dexscreener.js';
 
@@ -49,7 +51,7 @@ test('a pool that owns its vaults is read from the two funded accounts its data 
   assert.throws(() => pickOwnedVaults(Buffer.alloc(64), accounts), (e) => e.code === 'unsupported_venue');
 });
 
-test('token text is cleaned to a symbol or a mint, and other chains are refused', () => {
+test('token text is cleaned to a symbol or a mint and other chains are refused', () => {
   assert.deepEqual(tokenQuery('$JUP'), { kind: 'symbol', value: 'JUP' });
   assert.deepEqual(tokenQuery('JUP on Solana'), { kind: 'symbol', value: 'JUP' });
   assert.deepEqual(tokenQuery('Jupiter (JUP)'), { kind: 'symbol', value: 'JUP' });
@@ -91,7 +93,7 @@ const solDeps = (over = {}) => ({
 });
 const resolveJup = async () => ({ mint: JUP, symbol: 'JUP', decimals: 6, verified: true, matchedBy: 'symbol', listed: true });
 
-test('balance: native SOL, a token summed over accounts, and a token account read from itself', async () => {
+test('balance: native SOL, a token summed over accounts and a token account read from itself', async () => {
   const native = await balance.answer({ address: addr(5), chain: 'solana' }, { sol: solDeps(), resolveToken: resolveJup });
   assert.equal(native.balance, 34.599243844);
   assert.equal(native.token_symbol, 'SOL');
@@ -237,8 +239,80 @@ test('every catalog entry has a miner module, demos for its params and a unique 
   await serve('tx', { method: 'DELETE', query: {} }, res, guard);
   assert.equal(res.code, 405);
   await serve('tx', { method: 'GET', query: { tx_hash: '0x' + '1'.repeat(64), chain: 'ethereum' } }, res, guard);
-  assert.equal(res.code, 422);
+  assert.equal(res.code, 200); // a refusal is an answer: see the refusal tests below
+  assert.equal(res.body.http_status_original, 422);
   assert.equal(byName.tx.intent, 'ONCHAIN_TX_LOOKUP_GENERAL');
+});
+
+// Telegraph counts any reply that is not 2xx as no answer and two epochs in a row disqualify the miner for that intent.
+const reply = () => ({ headers: {}, setHeader(k, v) { this.headers[k] = v; }, status(c) { this.code = c; return this; }, json(b) { this.body = b; return this; } });
+const ask = async (name, req, guard) => { const res = reply(); await serve(name, req, res, { limited: () => false, clientIp: () => '1', cached: (_k, _t, f) => f(), ...guard }); return res; };
+
+test('refusal: keeps the failure fields, adds the answer shape and the status it stands for', () => {
+  const r = refusal(422, { error: 'unsupported_chain', message: 'Solana only.', supported_chains: ['solana'] });
+  assert.equal(r.status, 200);
+  assert.equal(r.headers['x-original-status'], '422');
+  assert.deepEqual(r.body, { error: 'unsupported_chain', message: 'Solana only.', supported_chains: ['solana'], status: 'unverified', verified: false, confidence: 0, http_status_original: 422 });
+  for (const code of [429, 502, 503]) assert.equal(refusal(code, { error: 'x' }).body.status, 'unavailable', String(code));
+  for (const code of [400, 404, 409, 422]) assert.equal(refusal(code, { error: 'x' }).body.status, 'unverified', String(code));
+});
+
+test('serve: every typed failure is answered with HTTP 200 and verified false, with the status it stands for', async () => {
+  const cases = [
+    ['bad_input', 400, 'unverified'], ['not_found', 404, 'unverified'], ['unknown_token', 404, 'unverified'], ['no_route', 404, 'unverified'], ['no_pools', 404, 'unverified'],
+    ['sources_disagree', 409, 'unverified'], ['unsupported_chain', 422, 'unverified'], ['unsupported_venue', 422, 'unverified'], ['unpriced', 422, 'unverified'], ['too_many_accounts', 422, 'unverified'],
+    ['rate_limited', 429, 'unavailable'], ['upstream_error', 503, 'unavailable'], ['upstream_busy', 503, 'unavailable'],
+  ];
+  for (const [code, original, status] of cases) {
+    const res = await ask('price', { method: 'GET', query: { symbol: 'JUP' } }, { cached: () => Promise.reject(fail(code, `why ${code}`)) });
+    assert.equal(res.code, 200, code);
+    assert.equal(res.headers['x-original-status'], String(original), code);
+    assert.equal(res.body.http_status_original, original, code);
+    assert.equal(res.body.status, status, code);
+    assert.equal(res.body.verified, false, code);
+    assert.equal(res.body.confidence, 0, code);
+    assert.ok(res.body.error && res.body.message, code);
+  }
+  for (const method of ['GET', 'POST']) { // the same for both ways a node can ask
+    const res = await ask('balance', { method, query: { address: 'x', chain: 'ethereum' }, body: { address: 'x', chain: 'ethereum' } }, {});
+    assert.equal(res.code, 200, method);
+    assert.equal(res.body.verified, false, method);
+  }
+});
+
+test('serve: an answer passes through untouched; unknown errors never leak; a slow source is cut off', async () => {
+  const good = { price_usd: 0.24, confidence: 0.97, summary: 'JUP is $0.24.' };
+  const ok = await ask('price', { method: 'GET', query: { symbol: 'JUP' } }, { cached: async () => good });
+  assert.equal(ok.code, 200);
+  assert.deepEqual(ok.body, good);
+  assert.equal(ok.headers['x-original-status'], undefined);
+  const leak = await ask('price', { method: 'GET', query: { symbol: 'JUP' } }, { cached: () => Promise.reject(new Error('secret upstream detail')) });
+  assert.equal(leak.code, 200);
+  assert.equal(leak.body.status, 'unavailable');
+  assert.doesNotMatch(JSON.stringify(leak.body), /secret/);
+  const t0 = Date.now();
+  const slow = await ask('price', { method: 'GET', query: { symbol: 'JUP' } }, { cached: () => new Promise(() => {}), deadlineMs: 30 });
+  assert.ok(Date.now() - t0 < 2000);
+  assert.equal(slow.code, 200);
+  assert.equal(slow.body.http_status_original, 503);
+  assert.equal(slow.body.verified, false);
+});
+
+test('serve: the depth miner and the registered error names answer the same way', async () => {
+  const res = await ask('liquidity', { method: 'GET', query: { pool: 'x', chain: 'base' } }, {});
+  assert.equal(res.code, 200);
+  assert.equal(res.body.error, 'unsupported_chain');
+  assert.equal(res.body.http_status_original, 422);
+  const missing = refusal(failureBody('liquidity', fail('not_found', 'x')).status, failureBody('liquidity', fail('not_found', 'x')).body);
+  assert.equal(missing.body.error, 'pool_not_found');
+});
+
+test('serve: only our own rate limit, an unknown endpoint and a wrong method stay real errors', async () => {
+  const limited = await ask('price', { method: 'GET', query: {} }, { limited: () => true });
+  assert.equal(limited.code, 429);
+  assert.equal(limited.headers['x-original-status'], undefined);
+  assert.equal((await ask('nope', { method: 'GET', query: {} }, {})).code, 404);
+  assert.equal((await ask('price', { method: 'DELETE', query: {} }, {})).code, 405);
 });
 
 test('DexScreener pairs: liquidity counts every pool with the token, price only where it is the base', () => {
@@ -250,4 +324,16 @@ test('DexScreener pairs: liquidity counts every pool with the token, price only 
   assert.equal(s.liquidityUsd, 400);
   assert.equal(s.priceUsd, 0.24);
   assert.equal(s.pools, 2);
+});
+
+test('the browser reads a refusal as an error, not as a transaction', async () => {
+  const real = globalThis.fetch;
+  const sig = toBase58(randomBytes(64));
+  const answer = (body) => async () => new Response(JSON.stringify(body), { status: 200 });
+  try {
+    globalThis.fetch = answer({ error: 'unsupported_chain', message: 'This miner answers for Solana only.', status: 'unverified', verified: false, confidence: 0, http_status_original: 422 });
+    await assert.rejects(getTx(sig), /Solana only/);
+    globalThis.fetch = answer({ status: 'confirmed', block_number: 5 });
+    assert.equal((await getTx(sig)).status, 'confirmed');
+  } finally { globalThis.fetch = real; }
 });

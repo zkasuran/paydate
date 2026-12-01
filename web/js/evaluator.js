@@ -40,7 +40,7 @@ function scorer() {
       const qs = new URLSearchParams({ ...Object.fromEntries(inputs.filter((i) => i.value.trim()).map((i) => [i.name, i.value.trim()])), ...(cap.params.some((p) => p.name === 'chain') ? { chain: 'solana' } : {}) });
       const r = await fetch(`/api/miner${cap.path}?${qs}`);
       const j = await r.json();
-      if (!r.ok) throw new Error(j.message || 'Could not read this from chain.');
+      if (!r.ok || j.verified === false) throw new Error(j.message || 'Could not read this from chain.');
       const reference = cap.kind === 'tx' ? { status: j.status, block_number: j.block_number } : j[cap.field];
       const given = cap.kind === 'tx' ? { status: answer.value.trim(), block_number: null } : answer.value;
       const v = judgeIntent(cap.intent, given, reference);
@@ -55,7 +55,7 @@ function scorer() {
 }
 
 function rules() {
-  return h('div', { class: 'card' }, h('h3', {}, 'The rules'), h('p', { class: 'small' }, 'error = |answer − truth| × 10000 ÷ truth, in basis points. score = 10000 at zero error, falling in a straight line to 0 at twice the tolerance. Integer arithmetic scaled to the size of the truth, so a $0.000002 token is scored as precisely as a $20M pool, and every runtime gives the same number. 7500 or more agrees, 2500 to 7499 is loose, below that disagrees and is never used.'),
+  return h('div', { class: 'card' }, h('h3', {}, 'The rules'), h('p', { class: 'small' }, 'error = |answer − truth| × 10000 ÷ truth, in basis points. score = 10000 at zero error, falling in a straight line to 0 at twice the tolerance. Integer arithmetic scaled to the size of the truth, so a $0.000002 token is scored as precisely as a $20M pool and every runtime gives the same number. 7500 or more agrees, 2500 to 7499 is loose, below that disagrees and is never used.'),
     h('table', { class: 'tbl' }, h('thead', {}, h('tr', {}, h('th', {}, 'Intent'), h('th', {}, 'Field'), h('th', {}, 'Tolerance'), h('th', {}, 'Acts on'))), h('tbody', {},
       Object.entries(PROFILES).map(([intent, p]) => h('tr', {}, h('td', {}, h('div', {}, intent), h('div', { class: 'tiny muted' }, WHY[intent])), h('td', {}, h('code', {}, p.field)), h('td', {}, p.kind === 'tx' ? 'exact status, slot for full marks' : `${p.tolBps / 100}%`), h('td', {}, p.trust === 'lower' ? 'the lower figure' : 'the chain reading'))))));
 }
@@ -67,7 +67,7 @@ function material(d) {
   if (d?.pairs) rows.push(h('tr', {}, h('td', {}, d.pairs.intent), h('td', { class: 'num' }, String(d.pairs.rows)), h('td', {}, `${d.pairs.measured} from purchase receipts, ${d.pairs.synthetic} built from chain readings`), h('td', {}, uploadState(ups, d.pairs.intent))));
   for (const s of sums) rows.push(h('tr', {}, h('td', {}, s.intent), h('td', { class: 'num' }, String(s.rows)), h('td', { class: 'small' }, Object.entries(s.rejected_kinds || {}).map(([k, v]) => `${k.replaceAll('_', ' ')} ${v}`).join(', ')), h('td', {}, uploadState(ups, s.intent))));
   return h('div', { class: 'card mt' }, h('h3', {}, 'Evaluation material for the network'),
-    h('p', { class: 'muted small' }, 'Preference pairs for each judgment intent: a question a treasury or an agent would ask, the answer read from chain (with its slot or time and an explorer link as provenance), and a realistic wrong answer. The wrong answers are the mistakes miners make: raw units instead of whole tokens, an FDV passed off as a market cap, a failed transaction reported as confirmed, a constant figure, an EVM-only refusal of a valid Solana input.'),
+    h('p', { class: 'muted small' }, 'Preference pairs for each judgment intent: a question a treasury or an agent would ask, the answer read from chain (with its slot or time and an explorer link as provenance) and a realistic wrong answer. The wrong answers are the mistakes miners make: raw units instead of whole tokens, an FDV passed off as a market cap, a failed transaction reported as confirmed, a constant figure, an EVM-only refusal of a valid Solana input.'),
     rows.length ? h('table', { class: 'tbl' }, h('thead', {}, h('tr', {}, h('th', {}, 'Intent'), h('th', { class: 'num' }, 'Rows'), h('th', {}, 'Wrong answers by kind'), h('th', {}, 'Pool'))), h('tbody', {}, rows)) : h('p', { class: 'small muted' }, 'No material summaries yet.'),
     h('p', { class: 'small muted mt' }, 'The rows are not published here. Half of every evaluation pool is a hidden test set, so rows stay private. CRYPTO_PRICE_USD is a deterministic intent: the node scores it against truth sources, so it gets no rows from here.'),
     h('ol', { class: 'steps mt' },

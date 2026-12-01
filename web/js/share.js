@@ -25,7 +25,7 @@ export async function encodeShare(obj) {
   return `j${toB64u(bytes)}`;
 }
 
-/** The object in a payload, or throws with a message a person can act on. */
+/** The object in a payload or throws with a message a person can act on. */
 export async function decodeShare(payload) {
   const p = String(payload || '');
   if (p.length < 2 || p.length > MAX_PAYLOAD || !/^[zj][A-Za-z0-9_-]+$/.test(p)) throw new Error('This share link is damaged. Ask for it again.');
@@ -49,5 +49,5 @@ export async function shareLink(plan, origin) {
   return `${origin}/today#share=${await encodeShare({ kind: 'plan', plan })}`;
 }
 
-/** The payload of the current page's fragment, or null. */
+/** The payload of the current page's fragment or null. */
 export const sharedPayload = (hash) => (/^#share=/.test(hash || '') ? hash.slice(7) : null);

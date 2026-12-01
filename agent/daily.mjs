@@ -118,7 +118,7 @@ async function checkSale(plan, s, buyer) {
       await sleep(500);
     }
     row.depthCapUsd = depthCap(row.routes);
-    // Two independent price indexes. A gap over 5% makes the price miner refuse, and the agent holds the sale.
+    // Two independent price indexes. A gap over 5% makes the price miner refuse and the agent holds the sale.
     row.priceVerdict = await MODULES.price.answer({ symbol: s.mint }).then(() => 'agrees', (e) => (e.code === 'sources_disagree' ? 'disagrees' : null));
     row.decision = decideSale({ sale: s, costLimit: plan.costPct / 100, costNow: row.costNow, depthCapUsd: row.depthCapUsd, holdingUsd: row.holdingUsd, priceVerdict: row.priceVerdict });
     if (flag('--drafts') && row.decision.action !== 'hold') {
