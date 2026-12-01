@@ -60,10 +60,10 @@ boundary(root, async () => {
     h('div', { class: 'card mt' }, h('h3', {}, 'Descriptor'), pickYaml, noteLine, yamlBox,
       h('div', { class: 'row mt' }, h('button', { class: 'btn', type: 'button', onclick: async (e) => { try { await navigator.clipboard.writeText(yamlBox.textContent); e.target.textContent = 'Copied'; } catch { /* clipboard blocked */ } } }, 'Copy descriptor'), ...DESCRIPTORS.map((d) => h('a', { class: 'btn', href: `/miner/${d.file}` }, `Raw ${d.file}`)))),
     h('div', { class: 'card mt' }, h('h3', {}, 'Status'),
-      h('p', { class: 'small' }, 'Registered on the Telegraph devnode as registration 6207, slug paydate-solana-pool-depth, intent LIQUIDITY_DEPTH_VERIFY_GENERAL. The nine new intents go live on the same miner with one updateMiner call that points at the ten-intent descriptor. An update of a live miner from the same wallet keeps its slug and goes live at once.'),
+      h('p', { class: 'small' }, 'Registered on the Telegraph devnode as registration 6207, slug paydate-solana-pool-depth, for LIQUIDITY_DEPTH_VERIFY_GENERAL. On 2026-12-01 one updateMiner call from the same wallet moved the miner to the ten-intent descriptor as registration 6301, keeping the slug. An update of a live miner goes live at once and the node validates each intent afterwards.'),
       h('ol', { class: 'steps mt' },
         h('li', {}, h('span', {}, 'Deploy, then check the descriptor: node miner/check-yaml.mjs https://your.host --live')),
         h('li', {}, h('span', {}, 'Dry run: node scripts/chain-register.mjs --yaml paydate-treasury-multichain.yaml --update 6207')),
         h('li', {}, h('span', {}, 'Send it from the miner wallet with --send, then read GET /api/miners/<new id>/validation.'))),
-      h('div', { class: 'row mt' }, h('a', { class: 'btn', href: 'https://devnode.telegraphprotocol.com/api/miners/6207' }, 'Node record'))));
+      h('div', { class: 'row mt' }, h('a', { class: 'btn', href: 'https://devnode.telegraphprotocol.com/api/miners/6301/validation' }, 'Node validation record'))));
 });
