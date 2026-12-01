@@ -123,6 +123,7 @@ test('the panel never contains a miner of ours', () => {
   const bySlug = new Map([['ours-1', { id: 1, slug: 'ours-1', wallet_address: '0xAAA', activation_status: 'active' }], ['idle', { id: 2, slug: 'idle', wallet_address: '0xBBB', activation_status: 'inactive' }],
     ['good-1', { id: 3, slug: 'good-1', wallet_address: '0xCCC', activation_status: 'active' }], ['good-2', { id: 4, slug: 'good-2', wallet_address: '0xDDD', activation_status: 'active' }]]);
   assert.deepEqual(pickPanel(rows, bySlug, '0xaaa', 3).map((m) => m.slug), ['good-1', 'good-2']);
+  assert.deepEqual(pickPanel(rows, bySlug, '0xaaa', 3, ['good-1']).map((m) => m.slug), ['good-2'], 'a skipped miner is left out');
   const file = JSON.parse(readFileSync(new URL('../lib/intel/panels.json', import.meta.url), 'utf8'));
   assert.equal(file.excluded_wallet, '0x8b224783fe5b3c52b7db0cb9b1754f8812b75287');
   for (const spec of Object.values(INTENTS)) assert.ok(panelFor(spec.intent).length >= 2, `${spec.intent} has two independent miners`);

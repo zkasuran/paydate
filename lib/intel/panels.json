@@ -1,7 +1,12 @@
 {
-  "built_at": "2026-12-01T12:30:57.680Z",
+  "built_at": "2026-12-01T13:06:06.593Z",
   "epoch": 94,
   "excluded_wallet": "0x8b224783fe5b3c52b7db0cb9b1754f8812b75287",
+  "skipped": {
+    "GAS_PRICE_GENERAL": {
+      "gas-publicnode-rpc": "Its endpoint is the Ethereum RPC node and ignores the chain parameter. The first run bought one answer from it for Optimism and got no figure."
+    }
+  },
   "panels": {
     "CRYPTO_PRICE_USD": [
       {
@@ -25,12 +30,6 @@
     ],
     "GAS_PRICE_GENERAL": [
       {
-        "id": "190172",
-        "slug": "gas-publicnode-rpc",
-        "rank": 1,
-        "score": 0.1996
-      },
-      {
         "id": "20260828",
         "slug": "a1-preflight",
         "rank": 2,
@@ -41,6 +40,12 @@
         "slug": "truvian-onchain-truth",
         "rank": 3,
         "score": 0.1816
+      },
+      {
+        "id": "4433",
+        "slug": "livecert",
+        "rank": 4,
+        "score": 0.1655
       }
     ],
     "VALIDATOR_PERFORMANCE_VERIFY_GENERAL": [
