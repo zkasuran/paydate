@@ -238,6 +238,8 @@ Four checks that sit around a payroll and are not Telegraph intents. Each has a 
 | [Staking desk](https://paydate.vercel.app/staking) | `/api/intel/staking?kind=solana` | Solana validators from Stakewiz filtered by commission, skip rate and share of all stake and ranked by its public score, the concentration of stake, JitoSOL and stETH rates and any Ethereum validator by index |
 | [Endpoint health](https://paydate.vercel.app/infra) | `/api/intel/infra?url=https://example.com` | Up or down, timings, certificate expiry and security headers for a URL. With `rpc=ethereum` it lists the public nodes Paydate reads with their block and lag |
 
+The Treasury page shows three of them live next to the payroll runway: the USDC peg, the Solana RPC nodes and what paying the team costs on Solana and Ethereum.
+
 The URL check connects only to addresses it has just verified are public. Private, loopback, link-local and reserved ranges are refused at connection time, so a DNS answer that changes between the check and the connection cannot reach them. Only ports 80, 443, 8080 and 8443 are used, at most four redirects are followed and at most 64 KB are read.
 
 ## For agents

@@ -342,3 +342,6 @@ details.more ul { margin: 10px 0 2px; padding-left: 18px; font-size: 14px; }
 .check { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--ink); min-height: 42px; }
 .check input { width: 18px; height: 18px; accent-color: var(--acc); }
 @media (max-width: 560px) { .askrow { grid-template-columns: 1fr; } }
+.trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.trio .kpi { font-size: 30px; }
+@media (max-width: 720px) { .trio { grid-template-columns: 1fr; } }

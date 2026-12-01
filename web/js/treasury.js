@@ -7,6 +7,7 @@ import { teamTotal, cycleDays, activeMembers } from './payroll.js';
 import { runway, describeRunway, runwaySpan, PRICE_PATHS } from './runway.js';
 import { exitReadiness, readyShare, riskFlags } from './risk.js';
 import { runwayChart } from './chart.js';
+import { getIntel, chip, usdShort } from './intel-ui.js';
 
 mountShell('/treasury');
 const root = $('#root');
@@ -56,6 +57,7 @@ function result() {
     kpi('Stablecoins on hand', money(stables), payroll ? `${(stables / payroll).toFixed(1)} paydays of ${money(payroll)}` : ''),
     kpi('Payroll runway', base.funded === Infinity ? 'n/a' : `${base.funded}${base.stop ? '' : '+'} payday${base.funded === 1 && base.stop ? '' : 's'}`, `at ${money(payroll)} a payday, prices flat`),
     kpi('Sells within a week', ready == null ? 'n/a' : `${Math.round(ready * 100)}%`, `of token value, at ${st.settings.costPct}% a sale`)));
+  out.append(beforePayday(payroll));
   out.append(holdingsCard(t), risksCard(t, payroll), runwayCard(t, payroll));
   out.append(h('div', { class: 'note mt' }, `Days to sell assume one sale a day, each at or under ${st.settings.costPct}% against a tiny sale, under 10% of each pool and no sale larger than the biggest quote measured. The runway sells with the same planner as the Plan page, a week before each payday, with depth refilling between days. Real markets move: read it again before a big decision.`));
 }
@@ -117,4 +119,38 @@ function runwayCard(t, payroll) {
     h('p', { class: 'muted small' }, `How many paydays the treasury funds if it sells with Paydate each time${activeMembers(st.team.members).length && vault !== DEMO_VAULT ? ', at your team\'s payroll' : ''}. USDC on hand pays first.`),
     h('div', { class: 'inputs mt' }, h('label', {}, 'Payroll per payday', f.payroll), h('label', {}, 'Paid', f.cycle), h('label', {}, 'Prices', f.path), h('label', {}, 'Reserve', f.reserve), h('label', {}, 'Depth', f.stress)),
     res);
+}
+
+/** Three live checks next to the payroll: the token it is paid in, the nodes the payout depends on and what the payout costs. */
+function beforePayday(payroll) {
+  const people = ownTeam && vault !== DEMO_VAULT ? Math.max(1, activeMembers(st.team.members).length) : 20;
+  const each = Math.max(1, Math.round(payroll / people));
+  const cell = (title, href, link) => {
+    const body = h('div', { class: 'small muted mt' }, 'Reading…');
+    return { body, box: h('div', {}, h('div', { class: 'muted small' }, title), body, h('a', { class: 'small', href }, link)) };
+  };
+  const usdc = cell('USDC, the token you pay in', '/stablecoins', 'Stablecoin watch');
+  const nodes = cell('Solana RPC nodes', '/infra', 'Endpoint health');
+  const fees = cell(`Fees to pay ${people} ${people === 1 ? 'person' : 'people'}`, '/rails', 'Compare rails');
+  const show = (cellObj, ...kids) => clear(cellObj.body).append(...kids);
+  const fail = (cellObj) => clear(cellObj.body).append('Not available just now.');
+  getIntel('stable', { asset: 'USDC' }).then((r) => {
+    if (!r.ok) return fail(usdc);
+    const d = r.data;
+    show(usdc, h('div', { class: 'kpi' }, d.price_usd == null ? 'n/a' : `$${d.price_usd.toFixed(4)}`), chip(d.peg_status === 'on_peg' ? 'On peg' : d.peg_status === 'watch' ? 'Watch' : d.peg_status === 'off_peg' ? 'Off peg' : 'No price', d.peg_status === 'on_peg' ? 'ok' : d.peg_status === 'watch' ? 'warn' : 'bad'), ' ', h('span', { class: 'small muted' }, `${usdShort(d.circulating_usd)} supply`));
+  });
+  getIntel('infra', { rpc: 'solana' }).then((r) => {
+    if (!r.ok) return fail(nodes);
+    const d = r.data;
+    show(nodes, h('div', { class: 'kpi' }, `${d.healthy} of ${d.total}`), chip(d.healthy === d.total ? 'All healthy' : d.healthy ? 'Some behind' : 'Down', d.healthy === d.total ? 'ok' : d.healthy ? 'warn' : 'bad'), ' ', h('span', { class: 'small muted' }, `slot ${d.head_block?.toLocaleString('en-US') ?? 'n/a'}`));
+  });
+  getIntel('rails', { amount: each, recipients: people, chains: 'solana,ethereum,base' }).then((r) => {
+    if (!r.ok) return fail(fees);
+    const d = r.data;
+    const sol = d.rails.find((x) => x.chain === 'solana');
+    const eth = d.rails.find((x) => x.chain === 'ethereum');
+    const dollars = (x) => (x >= 0.01 ? `$${x.toFixed(2)}` : x >= 0.0001 ? `$${x.toFixed(4)}` : 'under $0.0001');
+    show(fees, h('div', { class: 'kpi' }, sol ? dollars(sol.batch_total_usd) : dollars(d.rails[0].batch_total_usd)), h('span', { class: 'small muted' }, `${sol ? 'on Solana' : `on ${d.rails[0].name}`}${eth ? `, ${dollars(eth.batch_total_usd)} on Ethereum` : ''}`));
+  });
+  return h('div', { class: 'card mt' }, h('h3', {}, 'Before payday'), h('p', { class: 'small muted' }, 'Live checks on what the payout depends on.'), h('div', { class: 'trio mt' }, usdc.box, nodes.box, fees.box));
 }
