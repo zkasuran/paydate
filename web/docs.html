@@ -81,13 +81,17 @@ content-type: application/json
     <tr><td><code>/api/intel/rails?amount=5000&amp;recipients=20</code></td><td>The cost of a USDC transfer on each chain, cheapest first, with the batch total and the saving over Ethereum.</td></tr>
   </tbody></table>
 
+  <h3>Second opinion</h3>
+  <p>Add <code>second_opinion=1</code> to a check about one token, one Ethereum validator, one https URL or the payment rails to buy one independent answer from Telegraph and compare it with Paydate's own reading. The answer comes back in a <code>telegraph</code> field with the miner, the price ($0.01), the verdict and the node's receipt. The verdict is <code>agrees</code>, <code>loose</code> or <code>disagrees</code>. Other values of <code>status</code>: <code>not_applicable</code> (the request was about a board or a list), <code>off</code> (the server has no buyer), <code>unavailable</code> (a limit was reached) and <code>no_answer</code>. It buys at most two answers per request, reuses a result for ten minutes and allows six a minute for each check per client. Nothing is bought unless the parameter is there.</p>
+
   <h2>For agents</h2>
-  <p>The same sixteen answers are an MCP server at <code>/api/mcp</code> (Streamable HTTP, read-only), an <a href="/openapi.json">OpenAPI 3.1 file</a> and an <a href="/agent-card.json">agent card</a>. See <a href="/agents">Agents</a> for configuration and the local kit that can buy from Telegraph with spend limits.</p>
+  <p>The same sixteen answers are an MCP server at <code>/api/mcp</code> (Streamable HTTP, read-only), an <a href="/openapi.json">OpenAPI 3.1 file</a> and an <a href="/agent-card.json">agent card</a>. See <a href="/agents">Agents</a> for configuration and the local kit that can buy from Telegraph with spend limits. The hosted server never buys. Paydate is also registered on chain as ERC-8004 agent 11506 in the Identity Registry on Ethereum Sepolia. The <a href="/.well-known/agent-registration.json">registration file</a> lists its three services.</p>
 
   <h2>Limits</h2>
   <ul>
     <li>10 treasury reads, 20 sale drafts and 10 payout drafts per minute per client. Miners and intelligence modules allow 60 requests a minute (20 for URL checks) and the MCP server 120. Paid depth answers are cached for six hours.</li>
     <li>A treasury read takes up to half a minute for a large treasury.</li>
+    <li>A second opinion spends Telegraph test USDC from the server's wallet: at most $0.02 per request and $0.30 per server instance.</li>
     <li>Errors are plain JSON with a message you can show to a person.</li>
   </ul>
 </div></main>

@@ -22,6 +22,7 @@ boundary(root, async () => {
   const sel = h('select', { class: 'field', 'aria-label': 'Tool' });
   const args = h('textarea', { class: 'field', rows: '4', spellcheck: 'false', 'aria-label': 'Arguments as JSON' }, '{}');
   const out = h('pre', { class: 'codebox scroll', 'aria-live': 'polite', tabindex: '0' }, 'Pick a tool and press Run.');
+  const identity = h('div', { class: 'stack mt', 'aria-live': 'polite' }, h('p', { class: 'small muted' }, 'Loading the registration…'));
   let tools = [];
   const example = (t) => {
     const o = {};
@@ -55,7 +56,7 @@ boundary(root, async () => {
         h('div', { class: 'mt' }, code(localConfig, 'Copy local config')), h('p', { class: 'tiny muted mt' }, 'The key signs on your machine and is never sent. It spends Telegraph test USDC.')),
       h('div', { class: 'stack' },
         h('div', { class: 'card' }, h('h3', {}, 'Machine-readable'), h('div', { class: 'stack mt' }, h('a', { class: 'btn', href: '/openapi.json' }, 'OpenAPI 3.1 file'), h('a', { class: 'btn', href: '/agent-card.json' }, 'Agent card'), h('a', { class: 'btn', href: 'https://github.com/zkasuran/paydate/tree/main/mcp', rel: 'noopener' }, 'Local server source'))),
-        h('div', { class: 'card' }, h('h3', {}, 'Identity'), h('p', { class: 'small muted' }, 'The agent card is the document an ERC-8004 registration would point at. It is a draft: nothing is registered on chain yet.')))));
+        h('div', { class: 'card' }, h('h3', {}, 'Identity'), identity))));
 
   try {
     const l = await rpc('tools/list');
@@ -65,4 +66,21 @@ boundary(root, async () => {
     sel.value = tools.find((t) => t.name === 'gas_price') ? 'gas_price' : tools[0].name;
     fill(toolBox, ...tools.map((t) => h('div', { class: 'card' }, h('h3', {}, t.title), h('code', {}, t.name), h('p', { class: 'small muted mt' }, t.description.split('. ').slice(0, 2).join('. ').slice(0, 220)))));
   } catch { problem(toolBox, 'The tool list did not load. Reload to try again.'); }
+
+  // The identity comes from the agent card, which is generated from the receipt in evidence/, so this page cannot disagree with the chain record.
+  try {
+    const card = await (await fetch('/agent-card.json')).json();
+    const reg = card.registrations?.erc8004;
+    if (reg?.status === 'registered') {
+      fill(identity,
+        h('p', { class: 'small' }, `Registered on chain as ERC-8004 agent ${reg.agentId}.`),
+        h('p', { class: 'small muted' }, `${reg.network} Identity Registry ${reg.agentRegistry.split(':')[2]}. The token points at the registration file below. It lists the web app, the MCP server and the OpenAPI file.`),
+        h('div', { class: 'stack' },
+          h('a', { class: 'btn', href: reg.registrationFile, rel: 'noopener' }, 'Registration file'),
+          h('a', { class: 'btn', href: `https://sepolia.etherscan.io/tx/${reg.transaction}`, rel: 'noopener' }, 'Registration transaction')),
+        h('p', { class: 'tiny muted' }, 'A testnet registry with no reputation entries yet.'));
+    } else {
+      fill(identity, h('p', { class: 'small muted' }, 'The agent card is the document an ERC-8004 registration points at. It is not registered on chain yet.'));
+    }
+  } catch { fill(identity, h('p', { class: 'small muted' }, 'The registration did not load. Reload to try again.')); }
 });

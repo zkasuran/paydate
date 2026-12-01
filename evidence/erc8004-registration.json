@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-01T12:50:04.963Z",
+  "network": "Ethereum Sepolia",
+  "chainId": 11155111,
+  "identityRegistry": "0x8004A818BFB912233c491871b3d84c89A494BD9e",
+  "agentRegistry": "eip155:11155111:0x8004A818BFB912233c491871b3d84c89A494BD9e",
+  "agentId": "11506",
+  "agentURI": "https://paydate.vercel.app/.well-known/agent-registration.json",
+  "owner": "0x8b224783FE5b3c52B7DB0cb9B1754f8812b75287",
+  "agentWallet": "0x8b224783FE5b3c52B7DB0cb9B1754f8812b75287",
+  "transaction": "0x15a79560d9b8b28d703e5ffc1ae97318480654ecdd2b8e346ef82659d8afd232",
+  "block": "12250314"
+}

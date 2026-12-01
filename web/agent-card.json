@@ -435,8 +435,12 @@
   ],
   "registrations": {
     "erc8004": {
-      "status": "not registered",
-      "note": "The registration file is published. No agentId has been minted yet."
+      "status": "registered",
+      "network": "Ethereum Sepolia",
+      "agentRegistry": "eip155:11155111:0x8004A818BFB912233c491871b3d84c89A494BD9e",
+      "agentId": 11506,
+      "transaction": "0x15a79560d9b8b28d703e5ffc1ae97318480654ecdd2b8e346ef82659d8afd232",
+      "registrationFile": "https://paydate.vercel.app/.well-known/agent-registration.json"
     },
     "telegraph": {
       "miner_registration": 6301,

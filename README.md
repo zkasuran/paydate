@@ -244,6 +244,25 @@ The Treasury page shows three of them live next to the payroll runway: the USDC 
 
 The URL check connects only to addresses it has just verified are public. Private, loopback, link-local and reserved ranges are refused at connection time, so a DNS answer that changes between the check and the connection cannot reach them. Only ports 80, 443, 8080 and 8443 are used, at most four redirects are followed and at most 64 KB are read.
 
+### Second opinion from Telegraph
+
+The four checks read chains and public APIs directly. A second opinion buys the same fact from another Telegraph miner and compares the two answers. Add `second_opinion=1` to an `/api/intel/<module>` request. Or press the "Ask Telegraph" button under a result on the page. Nothing is bought unless it is asked for.
+
+| Check | Telegraph intent | What is compared |
+|---|---|---|
+| Stablecoin watch, one asset | `CRYPTO_PRICE_USD` | The token's price |
+| Payment rails | `GAS_PRICE_GENERAL` | The gas price of the cheapest EVM chain |
+| Staking desk, one Ethereum validator | `VALIDATOR_PERFORMANCE_VERIFY_GENERAL` | The validator's effective balance |
+| Endpoint health, an https URL | `SSL_VERIFICATION_CERT` | Whether the certificate is valid |
+
+The answer comes from a fixed panel of ranked miners in `lib/intel/panels.json`. `scripts/build-panels.mjs` builds it from the epoch 94 board and leaves out every miner that belongs to Paydate's wallet, so the second opinion is never Paydate agreeing with itself. A request buys at most two answers at $0.01 each. The second is bought only when the first miner answered without a usable figure. The answer is scored with the rule the network uses for that intent (`web/js/score.js`) and comes back as `agrees`, `loose` or `disagrees`, with the miner, the price and the node's receipt. The node's record of the answer is checked too (`signal_verified`).
+
+Limits: a result is reused for ten minutes, one client gets six second opinions a minute for each check, one server instance stops at $0.30 (`PAYDATE_SECOND_BUDGET_USD`) and the escrow balance is the hard ceiling. The MCP tools call the checks directly and cannot buy.
+
+`evidence/second-opinion-2026-12-01T12-35-52-008Z.json` records one run against the live node: nine purchases for $0.09. Eight answers were used. The node confirmed all eight and all eight agreed with Paydate (three stablecoin prices, one gas price, two validators, two certificates). The ninth purchase was the first miner on the gas panel, which answered with no usable figure, so the next miner was bought and used. Repeat it with `node --env-file=.env.buyer scripts/second-opinion-evidence.mjs`.
+
+What this does not show: it is a smoke test of eight healthy cases on one afternoon. Both certificates are valid, the gas price is 0.001 gwei and a live price moves between the two readings. The disagreement and loose paths are covered by unit tests with a simulated buyer, not by the live node. A miner that reads the same public source as Paydate would agree with it even if the source were wrong.
+
 ## For agents
 
 The same answers are sixteen read-only tools.
@@ -252,7 +271,13 @@ The same answers are sixteen read-only tools.
 - An OpenAPI 3.1 file at `/openapi.json` and an agent card at `/agent-card.json`, both generated from the tool list by `node scripts/build-openapi.mjs` so they cannot drift (`--check` runs in `npm run verify`).
 - A local stdio server in `mcp/` that forwards every read tool to the hosted one and adds two that need a key: `quote_intelligence` (what the Telegraph network asks for an answer, nothing signed) and `buy_intelligence`. Buying is off until `PAYDATE_ALLOW_BUY=1` and `EVM_PRIVATE_KEY` are set. The kit (`lib/buyer-kit.js`) allows only the ten intents Paydate serves, refuses a price above $0.05 or a run above $0.25, takes the price you saw and refuses if it changed, appends a receipt for every attempt and checks each bought answer against the node's own record of it.
 
-The hosted server never spends anything. The agent card is a draft: nothing is registered on chain as an ERC-8004 agent.
+The hosted MCP server never spends anything. Only an HTTP request with `second_opinion=1` buys. It buys only from the server's own test wallet (see above).
+
+### On-chain identity
+
+Paydate is registered as ERC-8004 agent **11506** in the Identity Registry on Ethereum Sepolia (`0x8004A818BFB912233c491871b3d84c89A494BD9e`). The registration is transaction `0x15a79560d9b8b28d703e5ffc1ae97318480654ecdd2b8e346ef82659d8afd232` in block 12250314, sent from the miner wallet, which owns the agent. The token's URI is `https://paydate.vercel.app/.well-known/agent-registration.json`, a file that lists the three services (web, MCP and OpenAPI) and points back at the agent id. `evidence/erc8004-registration.json` holds the receipt. `node scripts/erc8004-register.mjs` checks the hosted file and simulates the call (a dry run) before `--send` registers.
+
+What this is: a public, checkable identity for the MCP server, owned by the same wallet as the Telegraph miner. What it is not: it is a testnet registry, no reputation entries have been written for it and the file says `x402Support: false` because Paydate does not take x402 payments.
 
 ## Evaluators
 
@@ -274,7 +299,7 @@ The rows stay private: half of every pool is a hidden test set. Only counts and 
 ```bash
 git clone https://github.com/zkasuran/paydate && cd paydate
 npm install
-npm test          # 131 tests: planner, pool layouts, the ten miners and their EVM reads, the four checks, the MCP server, the buyer kit, scoring profiles, evaluation rows, signing, descriptors,
+npm test          # 146 tests: planner, pool layouts, the ten miners and their EVM reads, the four checks, second opinions, the ERC-8004 file, the MCP server, the buyer kit, scoring profiles, evaluation rows, signing, descriptors,
                   # payout drafts and transaction encoding, team and schedules, runway, risks, exports, share links, the store, the agent
 npm run dev       # http://127.0.0.1:8793
 npm run verify    # tests, the site check (strict CSP, no inline code, every page script parses), the OpenAPI check and the descriptor checks
@@ -318,7 +343,7 @@ Every endpoint returns JSON. All are `GET` except the payout.
 | `/api/miner/gas?chain=` | Gas price in gwei and the dollar cost of a plain transfer on one of seven EVM chains |
 | `/api/miner/onchain-metric?address=&chain=&block=` | An EVM address's native balance in gwei and transaction count at one block |
 | `/api/miner/validator?validator_index=` | An Ethereum validator's effective balance, status and last-epoch attestation efficiency |
-| `/api/intel/stable`, `/staking`, `/infra`, `/rails` | The four checks above |
+| `/api/intel/stable`, `/staking`, `/infra`, `/rails` | The four checks above. Add `second_opinion=1` to buy a second opinion from Telegraph |
 | `POST /api/mcp` | The MCP server: `initialize`, `tools/list`, `tools/call` |
 | `/api/example` | The landing-page example: one-day against five-day cost for three tokens |
 | `/api/health` | Service status and whether paid purchases are on |
@@ -333,7 +358,9 @@ lib/        pool decoders, Solana, Jupiter, DexScreener and DefiLlama clients, d
             treasury loader, Telegraph escrow client, payout.js (checks and drafts), solana-tx.js (addresses and
             messages), agent.js (the agent's decisions)
   miners/   one module per intent and the HTTP front that maps failures to status codes
-  intel/    stablecoin watch, staking desk, endpoint health and payment rails plus their HTTP front
+  intel/    stablecoin watch, staking desk, endpoint health and payment rails plus their HTTP front,
+            second-opinion.js (buys a second opinion from the panel in panels.json)
+  erc8004.js the registration file and what the repository recorded of the registration
   evm.js    public JSON-RPC pool for seven EVM chains (pinned reads, archive fallback, gas, ERC-20 and OP Stack fee helpers), evm-tokens.js, beacon.js
   tools.js  the sixteen tools shared by the MCP servers and the OpenAPI file, buyer-kit.js (spend limits and receipts)
 web/        the app: landing, team, treasury, plan, today, report, evidence, miner, evaluator, docs, method
@@ -345,7 +372,7 @@ mcp/        the local stdio MCP server and its README
 agent/      daily.mjs (the morning check), benchmark.mjs (buy any intent for a list of cases and score every answer)
 evaluator/  build.mjs (evaluation pairs from live readings), quality.js (the pool's row checks), upload.mjs (signed upload)
 miner/      render-yaml.mjs, check-yaml.mjs, descriptors.mjs and the intent schema snapshot they check against
-scripts/    funding, registration, evidence build, dev server, browser driver, site checks
+scripts/    funding, registration (miner and ERC-8004), evidence build, second-opinion run, panel build, dev server, browser driver, site checks
 evidence/   receipts: purchases, escrow deposit, miner registration, evaluation upload
 test/       planner, core, miners, evaluators, payout and product tests
 ```
@@ -355,7 +382,7 @@ test/       planner, core, miners, evaluators, payout and product tests
 - **It never signs.** Paydate builds an unsigned message for every sale and every payout. Your members sign in Squads. The daily agent decides and drafts and never signs either.
 - **Payouts.** Every wallet is read on chain before drafting and every draft is simulated. A wallet that is really a token account, a mint or a program is refused. Payouts are in USDC only.
 - **Your data.** The team, plans and payouts live in your browser's storage. Share links carry the plan after the `#`, which browsers do not send to servers. The API sees a vault address and, for a payout, the wallets and amounts in that request. Paydate's server code stores none of it, though the host's request logs can record a treasury read's URL, which holds the vault address.
-- **Keys.** The buyer key lives in the environment only. It is never logged, returned or written to disk by the app. The deployed key belongs to a dedicated wallet that holds test funds: 1 test USDC in the escrow is the hard spend cap. Each answer costs 0.01 and each server instance stops at 0.5.
+- **Keys.** The buyer key lives in the environment only. It is never logged, returned or written to disk by the app. The deployed key belongs to a dedicated wallet that holds test funds: 1 test USDC in the escrow is the hard spend cap. Each answer costs 0.01 and each server instance stops at 0.5. Second opinions have their own limit of 0.30 per instance.
 - **Testnet.** Telegraph payments are test USDC on Ethereum Sepolia. There are no paying customers.
 - **Sample data.** The sample treasury's balances are made up. Prices, quotes and depth are live. The sample team's wallets are random keys nobody holds and the sample vault does not exist, so a sample payout cannot move money. Sample drafts are not simulated and they say so.
 - **Limits.** Vault shares, lending and LP positions are not planned. Selling goes through Jupiter. Savings depend on the token: for deep ones such as JitoSOL the plan says to skip the schedule. Plans use market depth at one moment and are not financial advice.
