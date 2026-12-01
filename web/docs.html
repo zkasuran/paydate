@@ -46,8 +46,8 @@ content-type: application/json
   <div class="codebox"><pre>node --env-file=.env.buyer agent/daily.mjs --backup paydate-backup.json --drafts --payout --net</pre></div>
   <p>Reads the plans and the team from a backup (Team page, Download backup) or a share link. For every sale due that day it quotes the sale against a tiny one to get today's cost, reads the vault's balance, buys depth for the pools on today's route from Telegraph when <code>--net</code> is set and checks the price against a second index. It then decides: go, shrink (to the vault's balance, the depth cap or your cost limit) or hold, with the reason. <code>--drafts</code> builds the unsigned swaps; <code>--payout</code> drafts the payout when payday is today or tomorrow. The full run, drafts included, goes to <code>private/agent/</code>; a summary goes to <code>PAYDATE_WEBHOOK_URL</code> (Discord or Slack with <code>PAYDATE_WEBHOOK_KIND=slack</code>). It never signs.</p>
 
-  <h2>The Solana miners</h2>
-  <p>Seven endpoints, one Telegraph intent each. GET or POST with the same parameters. Every answer carries <code>confidence</code>, <code>summary</code>, <code>source</code> and the slot or time it was read.</p>
+  <h2>The miners</h2>
+  <p>Ten endpoints, one Telegraph intent each. GET or POST with the same parameters. Every answer carries <code>confidence</code>, <code>summary</code>, <code>source</code> and the slot, block or time it was read. Balance, transaction and supply answer for Solana and for ethereum, base, arbitrum, optimism, polygon, avalanche and bsc. Gas, balance at a block and validators answer for EVM chains.</p>
   <table class="tbl"><thead><tr><th>Endpoint</th><th>Intent</th><th>Scored field</th></tr></thead><tbody>
     <tr><td><code>/api/miner/liquidity?pool=&amp;chain=solana</code></td><td>LIQUIDITY_DEPTH_VERIFY_GENERAL</td><td><code>liquidity_usd</code> with both sides, venue and slot</td></tr>
     <tr><td><code>/api/miner/balance?address=&amp;chain=solana&amp;token=</code></td><td>WALLET_BALANCE_CHECK_GENERAL</td><td><code>balance</code> in whole units, summed over every token account</td></tr>
@@ -56,7 +56,11 @@ content-type: application/json
     <tr><td><code>/api/miner/market?asset=</code></td><td>FINANCIAL_DATA_GENERAL</td><td><code>market_cap_usd</code> and <code>volume_24h_usd</code>, with organic volume</td></tr>
     <tr><td><code>/api/miner/token-liquidity?protocol=</code></td><td>TVL_LOOKUP_GENERAL</td><td><code>tvl_usd</code>: a token's DEX liquidity, a pool's reserves or a protocol's TVL</td></tr>
     <tr><td><code>/api/miner/price?symbol=</code></td><td>CRYPTO_PRICE_USD</td><td><code>price_usd</code>, Jupiter checked against DexScreener</td></tr>
+    <tr><td><code>/api/miner/gas?chain=</code></td><td>GAS_PRICE_GENERAL</td><td><code>gas_price_gwei</code>, the median of three public nodes, and <code>transfer_fee_usd</code></td></tr>
+    <tr><td><code>/api/miner/onchain-metric?address=&amp;chain=&amp;block=</code></td><td>ONCHAIN_METRIC_VERIFY_GENERAL</td><td><code>balance_gwei</code> and <code>tx_count</code> at one block, from a node that keeps history</td></tr>
+    <tr><td><code>/api/miner/validator?validator_index=</code></td><td>VALIDATOR_PERFORMANCE_VERIFY_GENERAL</td><td><code>effective_balance</code> in gwei, with status and last-epoch attestation efficiency</td></tr>
   </tbody></table>
+  <p>On an EVM chain the balance and transaction answers use the fresher of two public nodes at one block. A transaction hash with no chain named is searched on all seven chains. A symbol with no Solana token and a listed Ethereum token, such as UNI, is read on Ethereum.</p>
   <p>A miner that cannot give a verified number says so in an ordinary answer. Telegraph counts any reply that is not 2xx as no answer and a miner with no answer in two epochs in a row is disqualified for that intent, so a refusal is sent as HTTP 200. It carries <code>error</code> and <code>message</code>, <code>status: unverified</code> (<code>unavailable</code> when a data source is down), <code>verified: false</code>, <code>confidence: 0</code> and the HTTP status it would otherwise have used in <code>http_status_original</code> and the <code>x-original-status</code> header. Only a client that sends more than 60 requests a minute gets a real 429.</p>
   <table class="tbl"><thead><tr><th>http_status_original</th><th>Meaning</th></tr></thead><tbody>
     <tr><td>(absent)</td><td>the answer. For a transaction no node has seen, <code>status: not_found</code></td></tr>
@@ -68,9 +72,21 @@ content-type: application/json
   </tbody></table>
   <p>See <a href="/miner">Providers</a> for the descriptors and registration steps and <a href="/evaluator">Evaluator</a> for the scoring rule of each intent.</p>
 
+  <h2>Intelligence modules</h2>
+  <p>Checks around a payroll that are not Telegraph intents. Ordinary HTTP errors with <code>error</code> and <code>message</code>.</p>
+  <table class="tbl"><thead><tr><th>Endpoint</th><th>Answers</th></tr></thead><tbody>
+    <tr><td><code>/api/intel/stable?asset=USDC</code></td><td>Price against the peg, supply, top chains and a direct contract read of supply and the issuer's pause switch. No <code>asset</code> gives the board of the largest.</td></tr>
+    <tr><td><code>/api/intel/staking?kind=solana</code></td><td>Validators ranked for a delegation. Filters <code>max_commission</code>, <code>max_skip_rate</code>, <code>max_stake_share</code> and <code>jito</code>. <code>validator=</code> looks one up. <code>kind=pools</code> gives JitoSOL and stETH rates. <code>kind=ethereum&amp;validator=400000</code> checks an Ethereum validator.</td></tr>
+    <tr><td><code>/api/intel/infra?url=https://example.com</code></td><td>Up or down, timings, certificate and security headers. <code>rpc=ethereum</code> (or any chain, or solana) lists the public nodes with block and lag. Private and reserved addresses are refused.</td></tr>
+    <tr><td><code>/api/intel/rails?amount=5000&amp;recipients=20</code></td><td>The cost of a USDC transfer on each chain, cheapest first, with the batch total and the saving over Ethereum.</td></tr>
+  </tbody></table>
+
+  <h2>For agents</h2>
+  <p>The same sixteen answers are an MCP server at <code>/api/mcp</code> (Streamable HTTP, read-only), an <a href="/openapi.json">OpenAPI 3.1 file</a> and an <a href="/agent-card.json">agent card</a>. See <a href="/agents">Agents</a> for configuration and the local kit that can buy from Telegraph with spend limits.</p>
+
   <h2>Limits</h2>
   <ul>
-    <li>10 treasury reads, 20 sale drafts and 10 payout drafts per minute per client. Paid depth answers are cached for six hours.</li>
+    <li>10 treasury reads, 20 sale drafts and 10 payout drafts per minute per client. Miners and intelligence modules allow 60 requests a minute (20 for URL checks) and the MCP server 120. Paid depth answers are cached for six hours.</li>
     <li>A treasury read takes up to half a minute for a large treasury.</li>
     <li>Errors are plain JSON with a message you can show to a person.</li>
   </ul>

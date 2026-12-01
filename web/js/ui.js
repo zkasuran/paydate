@@ -81,13 +81,20 @@ const MENU = [
     { href: '/today', title: 'Today', text: 'This morning\'s sales and payouts, drafted for your multisig' },
     { href: '/report', title: 'Report', text: 'What was raised, at what cost and who was paid' },
   ] },
+  { label: 'Check before you pay', items: [
+    { href: '/stablecoins', title: 'Stablecoin watch', text: 'Price against the peg, supply and what the contract says' },
+    { href: '/rails', title: 'Payment rails', text: 'What a USDC payout costs on each chain right now' },
+    { href: '/staking', title: 'Staking desk', text: 'Pick a validator for treasury SOL, check an Ethereum validator' },
+    { href: '/infra', title: 'Endpoint health', text: 'Is a site up, when does its certificate expire, which nodes are healthy' },
+  ] },
   { label: 'Network', items: [
     { href: '/evidence', title: 'What we bought', text: 'Paid depth answers from Telegraph, scored against the chain' },
-    { href: '/miner', title: 'Providers', text: 'Seven Solana treasury miners you can call and register' },
+    { href: '/miner', title: 'Providers', text: 'Ten miners on Solana and seven EVM chains you can call and register' },
     { href: '/evaluator', title: 'Evaluator', text: 'A scoring rule and evaluation data for each intent' },
   ] },
   { label: 'Developers', items: [
-    { href: '/docs', title: 'API', text: 'Treasury, draft and miner endpoints' },
+    { href: '/agents', title: 'Agents', text: 'MCP server, OpenAPI file, agent card and a local buying kit' },
+    { href: '/docs', title: 'API', text: 'Treasury, draft, miner and intelligence endpoints' },
     { href: '/method', title: 'How the plan works', text: 'The cost model, the window and what it leaves out' },
   ] },
 ];
@@ -147,7 +154,7 @@ export function mountShell(active) {
     h('div', { class: 'top-right' }, h('a', { class: 'btn primary', href: '/plan' }, 'Plan a payroll'), themeBtn, burger)));
   clear(foot).append(h('div', { class: 'wrap' },
     h('div', {}, h('b', {}, 'Paydate'), ' · Read-only. It drafts, your multisig signs.'),
-    h('div', {}, 'Quotes from Jupiter. Depth from Solana and Telegraph. ', h('a', { href: '/method' }, 'How the plan works'), ' · ', h('a', { href: '/docs' }, 'API')),
+    h('div', {}, 'Quotes from Jupiter. Depth from Solana and Telegraph. ', h('a', { href: '/method' }, 'How the plan works'), ' · ', h('a', { href: '/docs' }, 'API'), ' · ', h('a', { href: '/agents' }, 'Agents')),
     h('div', { class: 'tiny' }, 'Plans use market depth at one moment. Testnet payments for the Telegraph purchases. Not financial advice.')));
 }
 

@@ -3,6 +3,8 @@ import { h, $, clear, mountShell, boundary, ADDRESS, moneyFull } from './ui.js';
 import { DEMO_VAULT, DEMO_NEED } from './demo.js';
 
 mountShell('/');
+const mcpUrl = $('#mcp-url');
+if (mcpUrl) mcpUrl.textContent = `${location.origin}/api/mcp`;
 const sampleLink = $('#hero-sample');
 // The address box opens on the sample treasury so the first click shows a real plan.
 $('#hero-addr').value = DEMO_VAULT;

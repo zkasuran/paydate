@@ -1,0 +1,774 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Paydate treasury intelligence",
+    "version": "1.0.0",
+    "license": {
+      "name": "Apache-2.0",
+      "url": "https://www.apache.org/licenses/LICENSE-2.0"
+    },
+    "description": "Read-only answers a DAO treasury needs before it sells tokens or pays a team: Solana pool depth, balances, transactions, supply, prices, gas, validators, stablecoin health, staking and payment rails. No keys. Every answer says when and at which block it was read. Also available as an MCP server at /api/mcp."
+  },
+  "servers": [
+    {
+      "url": "https://paydate.vercel.app"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Miners",
+      "description": "The same answers Paydate serves to the Telegraph network as miner intents."
+    },
+    {
+      "name": "Intelligence",
+      "description": "Checks around a payroll that are not Telegraph intents."
+    }
+  ],
+  "paths": {
+    "/api/miner/liquidity": {
+      "get": {
+        "operationId": "pool_liquidity",
+        "summary": "Pool depth",
+        "description": "Total liquidity of one Solana DEX pool, read from its two vaults and priced by Jupiter. Telegraph intent LIQUIDITY_DEPTH_VERIFY_GENERAL. Caps each day's sale at 10% of the pools it goes through.",
+        "tags": [
+          "Miners"
+        ],
+        "parameters": [
+          {
+            "name": "pool",
+            "in": "query",
+            "required": true,
+            "description": "Pool address or a pair like SOL/USDC",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer. A miner that cannot answer still returns HTTP 200, with verified false, confidence 0 and the reason.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from one address."
+          }
+        }
+      }
+    },
+    "/api/miner/balance": {
+      "get": {
+        "operationId": "wallet_balance",
+        "summary": "Wallet balance",
+        "description": "The native coin or one token held by a Solana or EVM address. On Solana it sums every token account of the mint. On seven EVM chains it reads the fresher of two public nodes. Telegraph intent WALLET_BALANCE_CHECK_GENERAL. Confirms the vault still holds what a day's sale or payout needs before you draft it.",
+        "tags": [
+          "Miners"
+        ],
+        "parameters": [
+          {
+            "name": "address",
+            "in": "query",
+            "required": true,
+            "description": "Solana or 0x address",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "chain",
+            "in": "query",
+            "required": false,
+            "description": "solana, ethereum, base, arbitrum, optimism, polygon, avalanche or bsc",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "token",
+            "in": "query",
+            "required": false,
+            "description": "Symbol or mint or 0x token, empty for the native coin",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "block",
+            "in": "query",
+            "required": false,
+            "description": "EVM only: block number, empty for latest",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer. A miner that cannot answer still returns HTTP 200, with verified false, confidence 0 and the reason.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from one address."
+          }
+        }
+      }
+    },
+    "/api/miner/tx": {
+      "get": {
+        "operationId": "transaction_lookup",
+        "summary": "Transaction lookup",
+        "description": "Status, block, sender, native value, fee and token transfers of one Solana signature or EVM transaction hash. With no chain named, the seven EVM chains are searched. Telegraph intent ONCHAIN_TX_LOOKUP_GENERAL. Confirms that a sale or a payout your multisig executed landed and how much USDC moved.",
+        "tags": [
+          "Miners"
+        ],
+        "parameters": [
+          {
+            "name": "tx_hash",
+            "in": "query",
+            "required": true,
+            "description": "Solana signature or 0x hash",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "chain",
+            "in": "query",
+            "required": false,
+            "description": "solana, ethereum, base, arbitrum, optimism, polygon, avalanche or bsc",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer. A miner that cannot answer still returns HTTP 200, with verified false, confidence 0 and the reason.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from one address."
+          }
+        }
+      }
+    },
+    "/api/miner/supply": {
+      "get": {
+        "operationId": "token_supply",
+        "summary": "Token supply",
+        "description": "Total supply of a Solana token from its mint, with the mint and freeze authorities, or of an ERC-20 on seven EVM chains. A symbol with no Solana token is read on Ethereum. Telegraph intent TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL. Shows what share of a token the treasury holds and whether supply can still grow.",
+        "tags": [
+          "Miners"
+        ],
+        "parameters": [
+          {
+            "name": "token",
+            "in": "query",
+            "required": true,
+            "description": "Symbol, mint or 0x token address",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "chain",
+            "in": "query",
+            "required": false,
+            "description": "Empty for Solana. EVM: ethereum, base, arbitrum, ...",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer. A miner that cannot answer still returns HTTP 200, with verified false, confidence 0 and the reason.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from one address."
+          }
+        }
+      }
+    },
+    "/api/miner/market": {
+      "get": {
+        "operationId": "market_data",
+        "summary": "Market data",
+        "description": "Market cap and 24-hour volume of a Solana token, with the organic share of that volume. Telegraph intent FINANCIAL_DATA_GENERAL. Sizes each day's sale against the volume the token really trades.",
+        "tags": [
+          "Miners"
+        ],
+        "parameters": [
+          {
+            "name": "asset",
+            "in": "query",
+            "required": true,
+            "description": "Symbol or mint",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer. A miner that cannot answer still returns HTTP 200, with verified false, confidence 0 and the reason.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from one address."
+          }
+        }
+      }
+    },
+    "/api/miner/token-liquidity": {
+      "get": {
+        "operationId": "token_liquidity",
+        "summary": "Token liquidity and TVL",
+        "description": "A token's own DEX liquidity across its Solana pools, deepest pools re-read from chain. Protocols by name through DefiLlama. Telegraph intent TVL_LOOKUP_GENERAL. Tells you how much of a token the market can absorb, beyond the pools one route touches.",
+        "tags": [
+          "Miners"
+        ],
+        "parameters": [
+          {
+            "name": "protocol",
+            "in": "query",
+            "required": true,
+            "description": "Token, pool address or protocol",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer. A miner that cannot answer still returns HTTP 200, with verified false, confidence 0 and the reason.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from one address."
+          }
+        }
+      }
+    },
+    "/api/miner/price": {
+      "get": {
+        "operationId": "token_price",
+        "summary": "Token price",
+        "description": "USD price from Solana markets: Jupiter, checked against DexScreener pools. Refuses when they disagree by over 5%. Telegraph intent CRYPTO_PRICE_USD. Checks the price every plan and draft is built on.",
+        "tags": [
+          "Miners"
+        ],
+        "parameters": [
+          {
+            "name": "symbol",
+            "in": "query",
+            "required": true,
+            "description": "Symbol or mint",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer. A miner that cannot answer still returns HTTP 200, with verified false, confidence 0 and the reason.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from one address."
+          }
+        }
+      }
+    },
+    "/api/miner/gas": {
+      "get": {
+        "operationId": "gas_price",
+        "summary": "Gas price",
+        "description": "The gas price in gwei and what a plain transfer costs in dollars, on seven EVM chains. The median of three public nodes. Telegraph intent GAS_PRICE_GENERAL. Picks the chain and the hour that pay a contributor for the least.",
+        "tags": [
+          "Miners"
+        ],
+        "parameters": [
+          {
+            "name": "chain",
+            "in": "query",
+            "required": false,
+            "description": "ethereum, base, arbitrum, optimism, polygon, avalanche or bsc",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer. A miner that cannot answer still returns HTTP 200, with verified false, confidence 0 and the reason.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from one address."
+          }
+        }
+      }
+    },
+    "/api/miner/onchain-metric": {
+      "get": {
+        "operationId": "balance_at_block",
+        "summary": "Balance at a block",
+        "description": "The native balance in gwei and the transaction count of an EVM address at any block, from a node that keeps history. Telegraph intent ONCHAIN_METRIC_VERIFY_GENERAL. Shows what a treasury held on a past date, for an audit or a pay dispute.",
+        "tags": [
+          "Miners"
+        ],
+        "parameters": [
+          {
+            "name": "address",
+            "in": "query",
+            "required": true,
+            "description": "0x address",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "chain",
+            "in": "query",
+            "required": false,
+            "description": "ethereum, polygon, arbitrum, base, optimism, avalanche or bsc",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "block",
+            "in": "query",
+            "required": true,
+            "description": "Block number, or latest",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "metric",
+            "in": "query",
+            "required": false,
+            "description": "balance or tx_count",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer. A miner that cannot answer still returns HTTP 200, with verified false, confidence 0 and the reason.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from one address."
+          }
+        }
+      }
+    },
+    "/api/miner/validator": {
+      "get": {
+        "operationId": "ethereum_validator",
+        "summary": "Ethereum validator",
+        "description": "Effective balance, status, slashing and last-epoch attestation efficiency of one Ethereum validator, from the beacon chain. Telegraph intent VALIDATOR_PERFORMANCE_VERIFY_GENERAL. Checks a staking provider's validator before a treasury delegates to it.",
+        "tags": [
+          "Miners"
+        ],
+        "parameters": [
+          {
+            "name": "validator_index",
+            "in": "query",
+            "required": true,
+            "description": "Validator index, for example 100000",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer. A miner that cannot answer still returns HTTP 200, with verified false, confidence 0 and the reason.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from one address."
+          }
+        }
+      }
+    },
+    "/api/intel/stable": {
+      "get": {
+        "operationId": "intel_stable",
+        "summary": "Stablecoin watch",
+        "description": "Price against the peg, supply, where it sits and what the contract says, for the dollar tokens a treasury pays in. Check the token you are about to pay a team in. MCP tools: stablecoin_watch.",
+        "tags": [
+          "Intelligence"
+        ],
+        "parameters": [
+          {
+            "name": "asset",
+            "in": "query",
+            "required": false,
+            "description": "USDC, USDT, DAI, PYUSD, USDe. Empty for the board of the largest.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Board rows, 1 to 50",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The input was refused. The body has error and message.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from one address."
+          }
+        }
+      }
+    },
+    "/api/intel/staking": {
+      "get": {
+        "operationId": "intel_staking",
+        "summary": "Staking desk",
+        "description": "Solana validators ranked for a delegation, liquid staking rates and any Ethereum validator. Choose where to stake treasury SOL, or check a provider's Ethereum validator. MCP tools: solana_validators, liquid_staking_rates.",
+        "tags": [
+          "Intelligence"
+        ],
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "description": "solana, pools or ethereum",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "validator",
+            "in": "query",
+            "required": false,
+            "description": "Solana: name, vote or identity. Ethereum: index",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "max_commission",
+            "in": "query",
+            "required": false,
+            "description": "Solana, percent, default 10",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "max_skip_rate",
+            "in": "query",
+            "required": false,
+            "description": "Solana, percent, default 5",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "max_stake_share",
+            "in": "query",
+            "required": false,
+            "description": "Solana, percent of all stake, default 1.5",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "jito",
+            "in": "query",
+            "required": false,
+            "description": "true for Jito MEV validators only",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Rows, 1 to 50",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The input was refused. The body has error and message.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from one address."
+          }
+        }
+      }
+    },
+    "/api/intel/infra": {
+      "get": {
+        "operationId": "intel_infra",
+        "summary": "Endpoint and node health",
+        "description": "Is a URL up, how fast and when does its certificate expire. Which public RPC nodes are healthy right now. Check the endpoints and nodes a payout depends on before it runs. MCP tools: url_health, rpc_health.",
+        "tags": [
+          "Intelligence"
+        ],
+        "parameters": [
+          {
+            "name": "url",
+            "in": "query",
+            "required": false,
+            "description": "https://example.com",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "rpc",
+            "in": "query",
+            "required": false,
+            "description": "ethereum, base, arbitrum, optimism, polygon, avalanche, bsc or solana",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The input was refused. The body has error and message.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from one address."
+          }
+        }
+      }
+    },
+    "/api/intel/rails": {
+      "get": {
+        "operationId": "intel_rails",
+        "summary": "Payment rails",
+        "description": "What it costs right now to pay a team in USDC on each chain, cheapest first. Pick the chain to pay contributors on before payday. MCP tools: payment_rails.",
+        "tags": [
+          "Intelligence"
+        ],
+        "parameters": [
+          {
+            "name": "amount",
+            "in": "query",
+            "required": false,
+            "description": "Payment size in dollars",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "recipients",
+            "in": "query",
+            "required": false,
+            "description": "How many people are paid",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "chains",
+            "in": "query",
+            "required": false,
+            "description": "Comma list, default all eight",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The input was refused. The body has error and message.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from one address."
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "required": [
+          "error",
+          "message"
+        ],
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "supported_chains": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  }
+}
