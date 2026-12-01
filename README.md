@@ -200,7 +200,7 @@ Balance, transaction and supply answer for Solana and for Ethereum, Base, Arbitr
 | `/api/miner/tx` | `ONCHAIN_TX_LOOKUP_GENERAL` | `getTransaction` (version 1 transactions included) and `getSignatureStatuses` | Confirms an executed sale and the USDC it brought in |
 | `/api/miner/supply` | `TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL` | The mint account, with its mint and freeze authorities | The treasury's share of supply and whether supply can grow |
 | `/api/miner/market` | `FINANCIAL_DATA_GENERAL` | Jupiter's token index, checked against DexScreener | Sizes a day's sale against organic volume |
-| `/api/miner/token-liquidity` | `TVL_LOOKUP_GENERAL` | DexScreener's pools for the token, deepest ones re-read from chain. Protocols through DefiLlama | How much of a token the market can absorb beyond one route |
+| `/api/miner/token-liquidity` | `TVL_LOOKUP_GENERAL` | DexScreener's pools for the token, deepest ones re-read from chain. Protocols and chains through DefiLlama (names such as Curve or BNB Chain are resolved to DefiLlama's own entries) | How much of a token the market can absorb beyond one route |
 | `/api/miner/price` | `CRYPTO_PRICE_USD` | Jupiter, checked against DexScreener pools. Refused above a 5% gap | The price every plan and draft is built on |
 | `/api/miner/gas` | `GAS_PRICE_GENERAL` | `eth_gasPrice`, the median of three public nodes with DefiLlama's coin price. OP Stack chains add the data fee from the gas price oracle | Picks the chain and the hour to pay on |
 | `/api/miner/onchain-metric` | `ONCHAIN_METRIC_VERIFY_GENERAL` | `eth_getBalance` and `eth_getTransactionCount` at one block, from a node that keeps history | What a treasury held on a past date |
@@ -299,7 +299,7 @@ The rows stay private: half of every pool is a hidden test set. Only counts and 
 ```bash
 git clone https://github.com/zkasuran/paydate && cd paydate
 npm install
-npm test          # 146 tests: planner, pool layouts, the ten miners and their EVM reads, the four checks, second opinions, the ERC-8004 file, the MCP server, the buyer kit, scoring profiles, evaluation rows, signing, descriptors,
+npm test          # 150 tests: planner, pool layouts, the ten miners and their EVM reads, the four checks, second opinions, the ERC-8004 file, the MCP server, the buyer kit, scoring profiles, evaluation rows, signing, descriptors,
                   # payout drafts and transaction encoding, team and schedules, runway, risks, exports, share links, the store, the agent
 npm run dev       # http://127.0.0.1:8793
 npm run verify    # tests, the site check (strict CSP, no inline code, every page script parses), the OpenAPI check and the descriptor checks
@@ -338,7 +338,7 @@ Every endpoint returns JSON. All are `GET` except the payout.
 | `/api/miner/tx?tx_hash=&chain=` | Status, block or slot, sender, native value, fee and token changes of a Solana signature or an EVM hash |
 | `/api/miner/supply?token=&chain=` | Total supply from the mint with its authorities. For an ERC-20 it reads `totalSupply` |
 | `/api/miner/market?asset=` | Market cap, 24-hour and organic volume, FDV, liquidity, holders |
-| `/api/miner/token-liquidity?protocol=` | A token's DEX liquidity, a pool's reserves or a protocol's TVL |
+| `/api/miner/token-liquidity?protocol=` | A token's DEX liquidity, a pool's reserves, a protocol's TVL or a chain's TVL (Ethereum, Base, BNB Chain and the other chains DefiLlama lists) |
 | `/api/miner/price?symbol=` | USD price from Jupiter checked against DexScreener. A refusal (`http_status_original` 409) when they differ by more than 5% |
 | `/api/miner/gas?chain=` | Gas price in gwei and the dollar cost of a plain transfer on one of seven EVM chains |
 | `/api/miner/onchain-metric?address=&chain=&block=` | An EVM address's native balance in gwei and transaction count at one block |

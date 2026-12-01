@@ -54,7 +54,7 @@ content-type: application/json
     <tr><td><code>/api/miner/tx?tx_hash=&amp;chain=solana</code></td><td>ONCHAIN_TX_LOOKUP_GENERAL</td><td><code>status</code> and <code>block_number</code> (the slot), plus token and SOL changes</td></tr>
     <tr><td><code>/api/miner/supply?token=</code></td><td>TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL</td><td><code>total_supply</code> in whole tokens, with the mint authority</td></tr>
     <tr><td><code>/api/miner/market?asset=</code></td><td>FINANCIAL_DATA_GENERAL</td><td><code>market_cap_usd</code> and <code>volume_24h_usd</code>, with organic volume</td></tr>
-    <tr><td><code>/api/miner/token-liquidity?protocol=</code></td><td>TVL_LOOKUP_GENERAL</td><td><code>tvl_usd</code>: a token's DEX liquidity, a pool's reserves or a protocol's TVL</td></tr>
+    <tr><td><code>/api/miner/token-liquidity?protocol=</code></td><td>TVL_LOOKUP_GENERAL</td><td><code>tvl_usd</code>: a token's DEX liquidity, a pool's reserves, a protocol's TVL or a chain's TVL</td></tr>
     <tr><td><code>/api/miner/price?symbol=</code></td><td>CRYPTO_PRICE_USD</td><td><code>price_usd</code>, Jupiter checked against DexScreener</td></tr>
     <tr><td><code>/api/miner/gas?chain=</code></td><td>GAS_PRICE_GENERAL</td><td><code>gas_price_gwei</code> (the median of three public nodes) and <code>transfer_fee_usd</code></td></tr>
     <tr><td><code>/api/miner/onchain-metric?address=&amp;chain=&amp;block=</code></td><td>ONCHAIN_METRIC_VERIFY_GENERAL</td><td><code>balance_gwei</code> and <code>tx_count</code> at one block, from a node that keeps history</td></tr>

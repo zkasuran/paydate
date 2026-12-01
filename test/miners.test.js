@@ -177,7 +177,11 @@ test('token liquidity: a token sums its pools and re-reads the deepest ones; pro
   ];
   const deps = {
     sol: { parsedAccounts: async () => [{ data: { parsed: { type: 'mint' } } }] }, resolveToken: async () => ({ mint: JUP, symbol: 'JUP', liquidityUsd: 1_400_000 }),
-    dex: { tokenPairs: async () => pairs }, llama: { protocolTvl: async (s) => (s === 'kamino' ? 1_172_516_325.98 : null), chainTvl: async () => ({ name: 'Solana', tvlUsd: 9e9 }) },
+    dex: { tokenPairs: async () => pairs }, llama: {
+      protocolTvl: async (s) => ({ kamino: 1_172_516_325.98, 'curve-finance': 1_072_000_000 })[s] ?? null,
+      chainTvl: async (n) => ({ solana: { name: 'Solana', tvlUsd: 9e9 }, ethereum: { name: 'Ethereum', tvlUsd: 37e9 } })[String(n).toLowerCase()] ?? null,
+      findProtocol: async (n) => (n === 'Curve' ? ['curve-dex-missing', 'curve-finance'] : []),
+    },
     measurePool: async (p) => ({ liquidity_usd: p === addr(41) ? 1_010_000 : 498_000, venue: 'x', method: 'layout', sides: [], slot: 1 }),
   };
   const t = await tvl.answer({ protocol: 'JUP token' }, deps);
@@ -189,6 +193,13 @@ test('token liquidity: a token sums its pools and re-reads the deepest ones; pro
   assert.equal(p.tvl_usd, 1_172_516_325.98);
   const c = await tvl.answer({ protocol: 'solana' }, deps);
   assert.equal(c.kind, 'chain');
+  const eth = await tvl.answer({ protocol: 'Ethereum chain' }, deps);
+  assert.equal(eth.kind, 'chain');
+  assert.equal(eth.protocol_or_chain, 'Ethereum');
+  assert.equal(eth.tvl_usd, 37e9);
+  const curve = await tvl.answer({ protocol: 'Curve' }, deps);
+  assert.equal(curve.kind, 'protocol', 'a name that is not a DefiLlama slug is looked up and the first slug DefiLlama cannot price is passed over');
+  assert.equal(curve.protocol, 'curve-finance');
   const byMint = await tvl.answer({ protocol: JUP }, deps);
   assert.equal(byMint.kind, 'token');
 });
