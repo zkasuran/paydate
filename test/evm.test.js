@@ -8,7 +8,8 @@ import * as gas from '../lib/miners/gas.js';
 import * as metric from '../lib/miners/onchain-metric.js';
 import * as validator from '../lib/miners/validator.js';
 import { judgeIntent } from '../web/js/score.js';
-import { lookup, isNative } from '../lib/evm-tokens.js';
+import { lookup, isNative, resolveSymbol, sameSymbol, loadTokenList } from '../lib/evm-tokens.js';
+import { clearMemo } from '../lib/intel/memo.js';
 
 const USDC_ETH = '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48';
 const VITALIK = '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045';
@@ -130,7 +131,7 @@ test('balance: an EVM address answers for the native coin and for a token by sym
   assert.equal(usdc.token_address, lookup('base', 'USDC').address);
   const byAddr = await balance.answer({ address: VITALIK, chain: 'ethereum', token: USDC_ETH }, { evm: fakeEvm() });
   assert.equal(byAddr.confidence, 0.98);
-  await assert.rejects(balance.answer({ address: VITALIK, chain: 'ethereum', token: 'JUP' }, { evm: fakeEvm() }), (e) => e.code === 'unknown_token');
+  await assert.rejects(balance.answer({ address: VITALIK, chain: 'ethereum', token: 'JUP' }, { evm: fakeEvm(), resolveSymbol: async () => null }), (e) => e.code === 'unknown_token');
 });
 
 test('supply: an EVM token is read on its chain, and a symbol with no Solana token falls back to Ethereum', async () => {
@@ -139,7 +140,7 @@ test('supply: an EVM token is read on its chain, and a symbol with no Solana tok
   assert.equal(base.chain, 'base');
   const uni = await supply.answer({ token: 'UNI' }, { evm: fakeEvm(), resolveToken: async () => { throw Object.assign(new Error('x'), { code: 'unknown_token' }); }, sol: {} });
   assert.equal(uni.chain, 'ethereum');
-  await assert.rejects(supply.answer({ token: 'NOPEZ' }, { evm: fakeEvm(), resolveToken: async () => { throw Object.assign(new Error('x'), { code: 'unknown_token' }); }, sol: {} }), (e) => e.code === 'unknown_token');
+  await assert.rejects(supply.answer({ token: 'NOPEZ' }, { evm: fakeEvm(), resolveSymbol: async () => null, resolveToken: async () => { throw Object.assign(new Error('x'), { code: 'unknown_token' }); }, sol: {} }), (e) => e.code === 'unknown_token');
   await assert.rejects(supply.answer({ token: 'USDC', chain: 'cosmos' }, { evm: fakeEvm() }), (e) => e.code === 'unsupported_chain' && e.supported_chains[0] === 'solana');
 });
 
@@ -199,7 +200,7 @@ test('onchain metric: balance in gwei and transaction count at a block, with the
   assert.equal(a.block_requested, 500);
   assert.equal((await metric.answer({ address: VITALIK, block: 'latest' }, { evm: e })).block_requested, 'latest');
   await assert.rejects(metric.answer({ address: VITALIK, chain: 'ethereum', block: '5000' }, { evm: e }), (x) => x.code === 'bad_input' && /future/.test(x.message));
-  await assert.rejects(metric.answer({ address: 'vitalik.eth' }, { evm: e }), (x) => x.code === 'bad_input');
+  await assert.rejects(metric.answer({ address: 'vitalik' }, { evm: e }), (x) => x.code === 'bad_input');
   await assert.rejects(metric.answer({ address: VITALIK, block: '-1' }, { evm: e }), (x) => x.code === 'bad_input');
   await assert.rejects(metric.answer({ address: VITALIK, metric: 'holders' }, { evm: e }), (x) => x.code === 'bad_input');
 });
@@ -258,4 +259,63 @@ test('evaluator rows for the three EVM intents pass the pool checks and never pu
   }
   assert.equal((await makers.gas.cases()).length, 7);
   assert.ok((await makers['onchain-metric'].cases(40)).every((c) => /^\d+$/.test(c.block)));
+});
+
+test('chain names are understood the way people write them', () => {
+  for (const [input, want] of [['Ethereum Mainnet', 'ethereum'], ['arbitrum-one', 'arbitrum'], ['BNB Smart Chain', 'bsc'], ['eth_mainnet', 'ethereum'], ['Polygon PoS', 'polygon'], ['OP Mainnet', 'optimism'], ['Avalanche C-Chain', 'avalanche'], ['8453', 'base'], ['MATIC', 'polygon']]) assert.equal(evm.chainOf(input), want, input);
+  assert.equal(evm.chainOf('zksync'), null);
+});
+
+test('a chain written after the token is split off, and only when it is a known chain', () => {
+  assert.deepEqual(evm.splitChainSuffix('USDC on Base'), { token: 'USDC', chain: 'base' });
+  assert.deepEqual(evm.splitChainSuffix('WETH (Arbitrum)'), { token: 'WETH', chain: 'arbitrum' });
+  assert.deepEqual(evm.splitChainSuffix('wrapped ether on arbitrum one'), { token: 'wrapped ether', chain: 'arbitrum' });
+  assert.deepEqual(evm.splitChainSuffix(`${USDC_ETH} Ethereum`), { token: USDC_ETH, chain: 'ethereum' });
+  assert.deepEqual(evm.splitChainSuffix('USDC solana'), { token: 'USDC', chain: 'solana' });
+  assert.equal(evm.splitChainSuffix('OP'), null); // a symbol that is also a chain alias stays a symbol
+  assert.equal(evm.splitChainSuffix('UNI'), null);
+});
+
+test('supply: the chain may come inside the token text, as the intent describes it', async () => {
+  const a = await supply.answer({ token: 'USDC on Base' }, { evm: fakeEvm() });
+  assert.equal(a.chain, 'base');
+  assert.equal(a.token_address, lookup('base', 'USDC').address);
+  const sol = await supply.answer({ token: 'JUP on Solana' }, {
+    evm: fakeEvm(), resolveToken: async (t) => { assert.equal(t, 'JUP'); return { mint: 'M', symbol: 'JUP', totalSupply: 5, verified: true }; },
+    sol: { tokenSupply: async () => ({ raw: 5n, decimals: 0, ui: 5, slot: 1 }), mintInfo: async () => new Map([['M', { mintAuthority: null }]]) },
+  });
+  assert.equal(sol.chain, 'solana');
+});
+
+test('balance: an ENS name is resolved on Ethereum and its balance read on the chain asked for', async () => {
+  const e = fakeEvm({ resolveEns: async (n) => ({ address: VITALIK, name: n }) });
+  const a = await balance.answer({ address: 'vitalik.eth', chain: 'base' }, { evm: e });
+  assert.equal(a.address, VITALIK);
+  assert.equal(a.ens_name, 'vitalik.eth');
+  assert.equal(a.chain, 'base');
+  const m = await metric.answer({ address: 'vitalik.eth', block: 'latest' }, { evm: e });
+  assert.equal(m.ens_name, 'vitalik.eth');
+  await assert.rejects(balance.answer({ address: 'nobody.eth', chain: 'ethereum' }, { evm: fakeEvm({ resolveEns: async () => { throw Object.assign(new Error('no resolver'), { code: 'not_found' }); } }) }), (x) => x.code === 'not_found');
+});
+
+test('the wider token list answers for symbols the verified list lacks, and a contract that calls itself something else is refused', async () => {
+  clearMemo();
+  const list = { getJson: async () => ({ tokens: [{ chainId: 1, address: '0x6982508145454Ce325dDbE47a25d4ec3d2311933', symbol: 'PEPE', decimals: 18 }, { chainId: 1, address: '0x6982508145454Ce325dDbE47a25d4ec3d2311933', symbol: 'DUPE', decimals: 18 }, { chainId: 999, address: '0x0000000000000000000000000000000000000001', symbol: 'X', decimals: 1 }] }) };
+  assert.equal((await resolveSymbol('ethereum', 'USDC', list)).listed, true); // the verified list first
+  const pepe = await resolveSymbol('ethereum', 'pepe', list);
+  assert.deepEqual({ symbol: pepe.symbol, listed: pepe.listed, from: pepe.from }, { symbol: 'PEPE', listed: false, from: 'token list' });
+  assert.equal(await resolveSymbol('base', 'PEPE', list), null);
+  assert.equal(await resolveSymbol('ethereum', 'bad symbol!', list), null);
+  assert.equal(sameSymbol('USDC', 'usdc'), true);
+  assert.equal(sameSymbol('USDC.e', 'USDC'), false);
+  clearMemo();
+  // An unlisted token whose contract calls itself something else is not read as the token that was asked for.
+  const e = fakeEvm({ erc20Balance: async () => ({ raw: 1n, decimals: 18, symbol: 'SCAM', block: 5 }) });
+  await assert.rejects(balance.answer({ address: VITALIK, chain: 'ethereum', token: 'PEPE' }, { evm: e, resolveSymbol: (c, s) => resolveSymbol(c, s, list) }), (x) => x.code === 'unknown_token' && /calls itself SCAM/.test(x.message));
+  clearMemo();
+  const ok = fakeEvm({ erc20Balance: async () => ({ raw: 5_000_000_000_000_000_000n, decimals: 18, symbol: 'PEPE', block: 5 }) });
+  const r = await balance.answer({ address: VITALIK, chain: 'ethereum', token: 'PEPE' }, { evm: ok, resolveSymbol: (c, s) => resolveSymbol(c, s, list) });
+  assert.equal(r.balance, 5);
+  assert.equal(r.confidence, 0.93);
+  assert.ok(typeof loadTokenList === 'function');
 });

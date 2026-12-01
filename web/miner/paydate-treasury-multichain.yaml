@@ -41,7 +41,7 @@ limitations:
     value_num: 90
     operator: lte
   - code: CHAINS_SUPPORTED
-    message: Solana mainnet, plus ethereum, base, arbitrum, optimism, polygon, avalanche and bsc for balance, tx, supply, gas and onchain-metric. Pools, market data, token liquidity and prices are Solana only. ENS names and other chains get an unsupported_chain answer with verified false.
+    message: Solana mainnet, plus ethereum, base, arbitrum, optimism, polygon, avalanche and bsc for balance, tx, supply, gas and onchain-metric. Pools, market data, token liquidity and prices are Solana only. Other chains get an unsupported_chain answer with verified false.
   - code: HISTORY
     message: A balance at a past block needs a node that keeps history. Where no public node does, the answer says so (status unavailable) instead of guessing.
 
@@ -58,10 +58,10 @@ input_schema:
       description: A Solana DEX pool address or a pair such as SOL/USDC (liquidity endpoint).
     address:
       type: string
-      description: A Solana wallet or token account address (base58) or an EVM address (0x, 40 hex characters), for the balance and onchain-metric endpoints.
+      description: A Solana wallet or token account address (base58), an EVM address (0x, 40 hex characters) or an ENS name, for the balance and onchain-metric endpoints.
     token:
       type: string
-      description: A token symbol, a Solana mint or an ERC-20 0x address (balance and supply endpoints). Empty for the native coin.
+      description: A token symbol, a Solana mint or an ERC-20 0x address (balance and supply endpoints). Empty for the native coin. For supply the chain may follow, as in USDC on Base.
     tx_hash:
       type: string
       description: A Solana transaction signature (base58) or an EVM transaction hash (0x, 64 hex characters), for the tx endpoint.
@@ -145,7 +145,7 @@ endpoints:
           - name: address
             type: string
             intents: ["*"]
-            description: "Solana address (base58, 32 to 44 characters) or EVM address (0x, 40 hex characters). Not an ENS name."
+            description: "Solana address (base58, 32 to 44 characters), EVM address (0x, 40 hex characters) or an ENS name, which is resolved on Ethereum."
           - name: chain
             type: string
             intents: ["*"]
@@ -183,7 +183,7 @@ endpoints:
     description: >
       TOKEN_TOTAL_SUPPLY_VERIFY. Total supply of a token in whole tokens. A Solana token is read from its mint account,
       with the circulating supply, the mint authority (set means supply can still grow) and the freeze authority. An
-      ERC-20 is read with totalSupply on its chain (a 0x address, or a symbol with chain named). A symbol with no
+      ERC-20 is read with totalSupply on its chain (a 0x address or a symbol, with the chain named in chain or after the token as in USDC on Base). A symbol with no
       verified Solana token and a listed Ethereum token, such as UNI or LINK, is read on Ethereum. Coins native to other
       chains (BTC, ETH) are refused, because their Solana copies are bridged.
     intents: [TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL]
@@ -276,7 +276,7 @@ endpoints:
           - name: address
             type: string
             intents: ["*"]
-            description: "EVM address, 0x and 40 hex characters. Not an ENS name."
+            description: "EVM address (0x, 40 hex characters) or an ENS name, which is resolved on Ethereum."
           - name: block
             type: integer
             intents: ["*"]

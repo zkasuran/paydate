@@ -75,7 +75,7 @@
             "name": "address",
             "in": "query",
             "required": true,
-            "description": "Solana or 0x address",
+            "description": "Solana address, 0x address or ENS name",
             "schema": {
               "type": "string"
             }
@@ -185,7 +185,7 @@
             "name": "token",
             "in": "query",
             "required": true,
-            "description": "Symbol, mint or 0x token address",
+            "description": "Symbol, mint or 0x token address. The chain may follow: USDC on Base",
             "schema": {
               "type": "string"
             }
@@ -379,7 +379,7 @@
             "name": "address",
             "in": "query",
             "required": true,
-            "description": "0x address",
+            "description": "0x address or ENS name",
             "schema": {
               "type": "string"
             }
@@ -527,7 +527,7 @@
       "get": {
         "operationId": "intel_staking",
         "summary": "Staking desk",
-        "description": "Solana validators ranked for a delegation, liquid staking rates and any Ethereum validator. Choose where to stake treasury SOL, or check a provider's Ethereum validator. MCP tools: solana_validators, liquid_staking_rates.",
+        "description": "Solana validators ranked for a delegation, liquid staking rates and any Ethereum validator. Choose where to stake treasury SOL and check a provider's Ethereum validator. MCP tools: solana_validators, liquid_staking_rates.",
         "tags": [
           "Intelligence"
         ],

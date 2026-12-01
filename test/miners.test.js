@@ -108,7 +108,7 @@ test('balance: native SOL, a token summed over accounts and a token account read
 });
 
 test('balance: EVM inputs, mints and huge owners are refused with codes', async () => {
-  await assert.rejects(balance.answer({ address: 'vitalik.eth', chain: 'ethereum' }), (e) => e.code === 'bad_input');
+  await assert.rejects(balance.answer({ address: 'nobody.eth', chain: 'ethereum' }, { evm: { ...evm, resolveEns: async () => { throw fail('not_found', 'no resolver'); } } }), (e) => e.code === 'not_found');
   await assert.rejects(balance.answer({ address: '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045aa', chain: 'ethereum' }, { evm }), (e) => e.code === 'bad_input');
   await assert.rejects(balance.answer({ address: '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045', chain: 'cosmos' }, { evm }), (e) => e.code === 'unsupported_chain');
   await assert.rejects(balance.answer({ address: addr(5), chain: 'base' }, { sol: solDeps(), resolveToken: resolveJup }), (e) => e.code === 'unsupported_chain');

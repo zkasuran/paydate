@@ -14,8 +14,8 @@ export const CAPABILITIES = [
     blurb: 'The native coin or one token held by a Solana or EVM address. On Solana it sums every token account of the mint. On seven EVM chains it reads the fresher of two public nodes.',
     use: 'Confirms the vault still holds what a day\'s sale or payout needs before you draft it.',
     field: 'balance', unit: 'whole token units', kind: 'amount',
-    params: [{ name: 'address', required: true, hint: 'Solana or 0x address' }, { name: 'chain', required: true, hint: 'solana, ethereum, base, arbitrum, optimism, polygon, avalanche or bsc' }, { name: 'token', required: false, hint: 'Symbol or mint or 0x token, empty for the native coin' }, { name: 'block', required: false, hint: 'EVM only: block number, empty for latest' }],
-    demos: [['USDC held by Circle\'s Ethereum treasury', { chain: 'ethereum', address: '0x55FE002aefF02F77364de339a1292923A15844B8', token: 'USDC' }], ['ETH of vitalik.eth', { chain: 'ethereum', address: '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045' }], ['USDC in a Base liquidity pool', { chain: 'base', address: '0xd0b53D9277642d899DF5C87A3966A349A798F224', token: 'USDC' }], ['USDC in the Orca SOL/USDC pool', { address: 'Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE', token: 'USDC' }], ['SOL of a pool vault owner', { address: '5Q544fKrFoe6tsEbD7S8EmxGTJYAKtTVhAW5Q5pge4j1' }], ['A token account', { address: '2WLWEuKDgkDUccTpbwYp1GToYktiSB1cXvreHUwiSUVP' }]],
+    params: [{ name: 'address', required: true, hint: 'Solana address, 0x address or ENS name' }, { name: 'chain', required: true, hint: 'solana, ethereum, base, arbitrum, optimism, polygon, avalanche or bsc' }, { name: 'token', required: false, hint: 'Symbol or mint or 0x token, empty for the native coin' }, { name: 'block', required: false, hint: 'EVM only: block number, empty for latest' }],
+    demos: [['USDC held by Circle\'s Ethereum treasury', { chain: 'ethereum', address: '0x55FE002aefF02F77364de339a1292923A15844B8', token: 'USDC' }], ['ETH of vitalik.eth, by ENS name', { chain: 'ethereum', address: 'vitalik.eth' }], ['USDC in a Base liquidity pool', { chain: 'base', address: '0xd0b53D9277642d899DF5C87A3966A349A798F224', token: 'USDC' }], ['USDC in the Orca SOL/USDC pool', { address: 'Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE', token: 'USDC' }], ['SOL of a pool vault owner', { address: '5Q544fKrFoe6tsEbD7S8EmxGTJYAKtTVhAW5Q5pge4j1' }], ['A token account', { address: '2WLWEuKDgkDUccTpbwYp1GToYktiSB1cXvreHUwiSUVP' }]],
   },
   {
     name: 'tx', chains: 'multi', intent: 'ONCHAIN_TX_LOOKUP_GENERAL', path: '/tx', title: 'Transaction lookup',
@@ -30,8 +30,8 @@ export const CAPABILITIES = [
     blurb: 'Total supply of a Solana token from its mint, with the mint and freeze authorities. For an ERC-20 it reads seven EVM chains. A symbol with no Solana token is read on Ethereum.',
     use: 'Shows what share of a token the treasury holds and whether supply can still grow.',
     field: 'total_supply', unit: 'whole tokens', kind: 'amount',
-    params: [{ name: 'token', required: true, hint: 'Symbol, mint or 0x token address' }, { name: 'chain', required: false, hint: 'Empty for Solana. EVM: ethereum, base, arbitrum, ...' }],
-    demos: [['UNI on Ethereum', { token: 'UNI' }], ['USDC on Base', { token: 'USDC', chain: 'base' }], ['PYUSD on Ethereum', { token: 'PYUSD', chain: 'ethereum' }], ['JUP', { token: 'JUP' }], ['BONK by mint', { token: 'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263' }], ['JitoSOL', { token: 'JitoSOL' }]],
+    params: [{ name: 'token', required: true, hint: 'Symbol, mint or 0x token address. The chain may follow: USDC on Base' }, { name: 'chain', required: false, hint: 'Empty for Solana. EVM: ethereum, base, arbitrum, ...' }],
+    demos: [['UNI on Ethereum', { token: 'UNI', chain: 'ethereum' }], ['USDC on Base, chain in the text', { token: 'USDC on Base' }], ['PYUSD on Ethereum', { token: 'PYUSD', chain: 'ethereum' }], ['JUP', { token: 'JUP' }], ['BONK by mint', { token: 'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263' }], ['JitoSOL', { token: 'JitoSOL' }]],
   },
   {
     name: 'market', chains: 'solana', intent: 'FINANCIAL_DATA_GENERAL', path: '/market', title: 'Market data',
@@ -70,7 +70,7 @@ export const CAPABILITIES = [
     blurb: 'The native balance in gwei and the transaction count of an EVM address at any block, from a node that keeps history.',
     use: 'Shows what a treasury held on a past date, for an audit or a pay dispute.',
     field: 'balance_gwei', unit: 'gwei', kind: 'amount',
-    params: [{ name: 'address', required: true, hint: '0x address' }, { name: 'chain', required: true, hint: 'ethereum, polygon, arbitrum, base, optimism, avalanche or bsc' }, { name: 'block', required: true, hint: 'A block number or latest' }, { name: 'metric', required: false, hint: 'balance or tx_count' }],
+    params: [{ name: 'address', required: true, hint: '0x address or ENS name' }, { name: 'chain', required: true, hint: 'ethereum, polygon, arbitrum, base, optimism, avalanche or bsc' }, { name: 'block', required: true, hint: 'A block number or latest' }, { name: 'metric', required: false, hint: 'balance or tx_count' }],
     demos: [['vitalik.eth at block 18,000,000', { chain: 'ethereum', address: '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045', block: '18000000' }], ['The same address, latest', { chain: 'ethereum', address: '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045', block: 'latest' }], ['Transaction count at block 15,000,000', { chain: 'ethereum', address: '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045', block: '15000000', metric: 'tx_count' }]],
   },
   {

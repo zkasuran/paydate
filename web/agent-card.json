@@ -71,7 +71,7 @@
         "properties": {
           "address": {
             "type": "string",
-            "description": "Solana or 0x address"
+            "description": "Solana address, 0x address or ENS name"
           },
           "chain": {
             "type": "string",
@@ -131,7 +131,7 @@
         "properties": {
           "token": {
             "type": "string",
-            "description": "Symbol, mint or 0x token address"
+            "description": "Symbol, mint or 0x token address. The chain may follow: USDC on Base"
           },
           "chain": {
             "type": "string",
@@ -243,7 +243,7 @@
         "properties": {
           "address": {
             "type": "string",
-            "description": "0x address"
+            "description": "0x address or ENS name"
           },
           "chain": {
             "type": "string",
