@@ -125,6 +125,7 @@ async function server() {
     if (req.url === '/boom') { res.writeHead(503, { server: 'unit' }); return res.end('no'); }
     if (req.url === '/loop') { res.writeHead(302, { location: '/loop' }); return res.end(); }
     if (req.url === '/big') { res.writeHead(200); return res.end('x'.repeat(500_000)); }
+    if (req.url === '/drip') { res.writeHead(200); const t = setInterval(() => res.write('x'), 100); res.on('close', () => clearInterval(t)); return undefined; }
     res.writeHead(200, { 'content-type': 'text/plain', 'strict-transport-security': 'max-age=1', server: 'unit' });
     res.end('hello');
   });
@@ -158,6 +159,10 @@ test('the health check reports status, timings and redirects, and stops at a loo
     assert.ok(loop.flags.some((f) => /did not settle/.test(f)));
     const big = await infra.checkUrl(u('/big'), o);
     assert.ok(big.bytes_read < 300_000); // stopped well before the 500,000 bytes the page has
+    const t0 = Date.now();
+    const drip = await infra.checkUrl(u('/drip'), { ...o, timeoutMs: 600 });
+    assert.ok(Date.now() - t0 < 4000, 'a server that sends one byte at a time is cut off');
+    assert.equal(drip.status, 200);
     const closed = await infra.checkUrl('http://example.test:1/', { ...o, timeoutMs: 1500 });
     assert.equal(closed.up, false);
     assert.match(closed.reason, /refused|No answer|Could not/);

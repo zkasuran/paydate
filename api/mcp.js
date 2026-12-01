@@ -49,7 +49,9 @@ export default async function handler(req, res) {
   if (!body) return res.status(400).json(rpcError(null, -32700, 'Send a JSON body.'));
   try {
     if (Array.isArray(body)) {
-      if (body.length > 20) return res.status(400).json(rpcError(null, -32600, 'At most 20 messages in a batch.'));
+      if (body.length > 10) return res.status(400).json(rpcError(null, -32600, 'At most 10 messages in a batch.'));
+      // Each message in a batch is a request for the rate limit, because each one can call a tool.
+      for (let i = 1; i < body.length; i++) if (limited(clientIp(req), 120)) return res.status(429).json(rpcError(null, -32000, 'Slow down.'));
       const out = (await Promise.all(body.map((m) => handle(m, { cached })))).filter(Boolean);
       return out.length ? res.status(200).json(out) : res.status(202).end();
     }

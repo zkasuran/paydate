@@ -10,7 +10,7 @@ Paydate runs a Solana DAO's payroll from its treasury. It keeps the team and wha
 Every sale and every payout is drafted for a Squads multisig to approve. It never signs and it never sends.
 
 [![Live app](https://img.shields.io/badge/live-paydate.vercel.app-5b3cf0?style=for-the-badge)](https://paydate.vercel.app)
-[![Tests](https://img.shields.io/badge/tests-125%20passing-2ea44f?style=for-the-badge)](#run-it)
+[![Tests](https://img.shields.io/badge/tests-131%20passing-2ea44f?style=for-the-badge)](#run-it)
 [![Telegraph Season II](https://img.shields.io/badge/Telegraph-Season%20II%20%C2%B7%203%20tracks-1f2430?style=for-the-badge)](#one-build-three-tracks)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue?style=for-the-badge)](LICENSE)
 
@@ -272,7 +272,7 @@ The rows stay private: half of every pool is a hidden test set. Only counts and 
 ```bash
 git clone https://github.com/zkasuran/paydate && cd paydate
 npm install
-npm test          # 125 tests: planner, pool layouts, the ten miners and their EVM reads, the four checks, the MCP server, the buyer kit, scoring profiles, evaluation rows, signing, descriptors,
+npm test          # 131 tests: planner, pool layouts, the ten miners and their EVM reads, the four checks, the MCP server, the buyer kit, scoring profiles, evaluation rows, signing, descriptors,
                   # payout drafts and transaction encoding, team and schedules, runway, risks, exports, share links, the store, the agent
 npm run dev       # http://127.0.0.1:8793
 npm run verify    # tests, the site check (strict CSP, no inline code, every page script parses), the OpenAPI check and the descriptor checks
