@@ -1,0 +1,470 @@
+{
+ "source": "https://devnode.telegraphprotocol.com/engine/v1/intents/<intent>",
+ "fetched_at": "2026-11-30T17:40:00Z",
+ "intents": {
+  "CRYPTO_PRICE_USD": {
+   "class": "deterministic",
+   "family": "CRYPTO_PRICE",
+   "lifecycle": "active",
+   "evaluation": {
+    "kind": "deterministic",
+    "via": "comparator",
+    "comparator": {
+     "code": 2,
+     "tolerance_bps": 100,
+     "scale": 10000,
+     "question_keys": [
+      "BTC",
+      "ETH",
+      "SOL",
+      "BNB",
+      "XRP"
+     ],
+     "question_template": "What is the current price of {key} in US dollars?"
+    },
+    "bootstrap_evaluator": false
+   },
+   "request": {
+    "params": [
+     {
+      "name": "symbol",
+      "type": "string",
+      "required": true,
+      "description": "Asset symbol, e.g. BTC"
+     }
+    ],
+    "schema_version": 3,
+    "served_by": "CRYPTO_PRICE"
+   },
+   "response": {
+    "fields": [
+     {
+      "name": "price_usd",
+      "description": "Current price of {key}, in US dollars",
+      "type": "number",
+      "unit": "US dollars",
+      "range": [
+       1e-06,
+       10000000
+      ],
+      "scored": true
+     }
+    ],
+    "format_version": 1,
+    "served_by": "CRYPTO_PRICE_USD"
+   }
+  },
+  "FINANCIAL_DATA_GENERAL": {
+   "class": "judgment",
+   "family": "FINANCIAL_DATA",
+   "lifecycle": "active",
+   "evaluation": {
+    "kind": "judgment",
+    "via": "generic",
+    "bootstrap_evaluator": false
+   },
+   "request": {
+    "params": [
+     {
+      "name": "asset",
+      "type": "string",
+      "required": true,
+      "description": "Company, token or market"
+     }
+    ],
+    "schema_version": 3,
+    "served_by": "FINANCIAL_DATA"
+   },
+   "response": {
+    "fields": [
+     {
+      "name": "asset",
+      "description": "The company, token or market the figures are for",
+      "type": "string",
+      "off_chain": true
+     },
+     {
+      "name": "market_cap_usd",
+      "description": "Market capitalisation in US dollars",
+      "type": "number",
+      "unit": "USD",
+      "range": [
+       0,
+       1000000000000000
+      ],
+      "scored": true,
+      "decimals": 6,
+      "aliases": [
+       "marketcap",
+       "market capitalization",
+       "mcap"
+      ]
+     },
+     {
+      "name": "volume_24h_usd",
+      "description": "Trading volume over the last 24 hours in US dollars",
+      "type": "number",
+      "unit": "USD",
+      "range": [
+       0,
+       1000000000000000
+      ],
+      "decimals": 6,
+      "off_chain": true,
+      "aliases": [
+       "volume",
+       "trading volume",
+       "24 hour volume"
+      ]
+     },
+     {
+      "name": "metrics",
+      "description": "The other financial figures the answer reports (ratios, revenue, growth), as written",
+      "type": "string",
+      "off_chain": true
+     },
+     {
+      "name": "as_of",
+      "description": "Timestamp or date the figures are for",
+      "type": "string",
+      "off_chain": true
+     }
+    ],
+    "format_version": 3,
+    "served_by": "FINANCIAL_DATA"
+   }
+  },
+  "LIQUIDITY_DEPTH_VERIFY_GENERAL": {
+   "class": "judgment",
+   "family": "LIQUIDITY_DEPTH_VERIFY",
+   "lifecycle": "active",
+   "evaluation": {
+    "kind": "judgment",
+    "via": "generic",
+    "bootstrap_evaluator": false
+   },
+   "request": {
+    "params": [
+     {
+      "name": "pool",
+      "type": "string",
+      "required": true,
+      "description": "DEX pool address or name"
+     },
+     {
+      "name": "chain",
+      "type": "string",
+      "required": true,
+      "description": "Chain of the pool"
+     }
+    ],
+    "schema_version": 3,
+    "served_by": "LIQUIDITY_DEPTH_VERIFY"
+   },
+   "response": {
+    "fields": [
+     {
+      "name": "liquidity_usd",
+      "description": "Total liquidity (reserve) in US dollars of the DEX pool {pool_name} on {chain}, pool address {address}",
+      "type": "number",
+      "unit": "USD",
+      "range": [
+       1,
+       1000000000000
+      ],
+      "scored": true,
+      "decimals": 6
+     }
+    ],
+    "format_version": 3,
+    "served_by": "LIQUIDITY_DEPTH_VERIFY"
+   }
+  },
+  "ONCHAIN_TX_LOOKUP_GENERAL": {
+   "class": "judgment",
+   "family": "ONCHAIN_TX_LOOKUP",
+   "lifecycle": "active",
+   "evaluation": {
+    "kind": "judgment",
+    "via": "generic",
+    "bootstrap_evaluator": false
+   },
+   "request": {
+    "params": [
+     {
+      "name": "tx_hash",
+      "type": "string",
+      "required": true,
+      "description": "Transaction hash"
+     },
+     {
+      "name": "chain",
+      "type": "string",
+      "required": true,
+      "description": "Chain of the transaction"
+     }
+    ],
+    "schema_version": 4,
+    "served_by": "ONCHAIN_TX_LOOKUP"
+   },
+   "response": {
+    "fields": [
+     {
+      "name": "tx_hash",
+      "description": "The transaction hash looked up",
+      "type": "string",
+      "off_chain": true
+     },
+     {
+      "name": "status",
+      "description": "Transaction status",
+      "type": "enum",
+      "allowed": [
+       "confirmed",
+       "reverted",
+       "pending",
+       "not_found"
+      ],
+      "processed": true
+     },
+     {
+      "name": "from",
+      "description": "Sender address",
+      "type": "string",
+      "off_chain": true,
+      "aliases": [
+       "sender",
+       "who sent",
+       "sent by"
+      ]
+     },
+     {
+      "name": "to",
+      "description": "Recipient or contract address",
+      "type": "string",
+      "off_chain": true
+     },
+     {
+      "name": "block_number",
+      "description": "Block the transaction was included in",
+      "type": "number",
+      "unit": "block height",
+      "range": [
+       0,
+       1000000000000
+      ],
+      "scored": true,
+      "decimals": 0,
+      "off_chain": true
+     },
+     {
+      "name": "value_eth",
+      "description": "Native-token value transferred, in whole units",
+      "type": "number",
+      "unit": "whole native units",
+      "range": [
+       0,
+       1000000000000
+      ],
+      "decimals": 6,
+      "off_chain": true,
+      "aliases": [
+       "value",
+       "amount"
+      ]
+     }
+    ],
+    "format_version": 4,
+    "served_by": "ONCHAIN_TX_LOOKUP"
+   }
+  },
+  "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL": {
+   "class": "judgment",
+   "family": "TOKEN_TOTAL_SUPPLY_VERIFY",
+   "lifecycle": "active",
+   "evaluation": {
+    "kind": "judgment",
+    "via": "generic",
+    "bootstrap_evaluator": false
+   },
+   "request": {
+    "params": [
+     {
+      "name": "token",
+      "type": "string",
+      "required": true,
+      "description": "Token symbol or contract address, and its chain"
+     }
+    ],
+    "schema_version": 1,
+    "served_by": "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL"
+   },
+   "response": {
+    "fields": [
+     {
+      "name": "total_supply",
+      "description": "Current total supply of the token, in whole tokens (decimals applied)",
+      "type": "number",
+      "unit": "whole tokens",
+      "range": [
+       0,
+       1000000000000000
+      ],
+      "scored": true
+     }
+    ],
+    "format_version": 1,
+    "served_by": "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL"
+   }
+  },
+  "TVL_LOOKUP_GENERAL": {
+   "class": "judgment",
+   "family": "TVL_LOOKUP",
+   "lifecycle": "active",
+   "evaluation": {
+    "kind": "judgment",
+    "via": "generic",
+    "bootstrap_evaluator": false
+   },
+   "request": {
+    "params": [
+     {
+      "name": "protocol",
+      "type": "string",
+      "required": true,
+      "description": "DeFi protocol, pool or chain"
+     }
+    ],
+    "schema_version": 3,
+    "served_by": "TVL_LOOKUP"
+   },
+   "response": {
+    "fields": [
+     {
+      "name": "protocol_or_chain",
+      "description": "The DeFi protocol, pool or chain the value locked is for",
+      "type": "string",
+      "off_chain": true
+     },
+     {
+      "name": "tvl_usd",
+      "description": "Total value locked in US dollars",
+      "type": "number",
+      "unit": "USD",
+      "range": [
+       0,
+       10000000000000
+      ],
+      "scored": true,
+      "decimals": 6,
+      "aliases": [
+       "total value locked",
+       "value locked"
+      ]
+     },
+     {
+      "name": "chain_tvl_usd",
+      "description": "The protocol's value locked on the named chain only, in US dollars, when the answer gives it",
+      "type": "number",
+      "unit": "USD",
+      "range": [
+       0,
+       10000000000000
+      ],
+      "decimals": 6,
+      "off_chain": true
+     },
+     {
+      "name": "as_of",
+      "description": "Timestamp of the reading",
+      "type": "string",
+      "off_chain": true
+     }
+    ],
+    "format_version": 3,
+    "served_by": "TVL_LOOKUP"
+   }
+  },
+  "WALLET_BALANCE_CHECK_GENERAL": {
+   "class": "judgment",
+   "family": "WALLET_BALANCE_CHECK",
+   "lifecycle": "active",
+   "evaluation": {
+    "kind": "judgment",
+    "via": "generic",
+    "bootstrap_evaluator": false
+   },
+   "request": {
+    "params": [
+     {
+      "name": "address",
+      "type": "string",
+      "required": true,
+      "description": "Address or ENS name"
+     },
+     {
+      "name": "chain",
+      "type": "string",
+      "required": true,
+      "description": "Chain"
+     },
+     {
+      "name": "token",
+      "type": "string",
+      "description": "Token symbol or contract address; empty for the chain's native coin"
+     }
+    ],
+    "schema_version": 5,
+    "served_by": "WALLET_BALANCE_CHECK"
+   },
+   "response": {
+    "fields": [
+     {
+      "name": "address",
+      "description": "The blockchain address whose balance is reported",
+      "type": "string",
+      "off_chain": true
+     },
+     {
+      "name": "chain",
+      "description": "The chain the balance is on",
+      "type": "string",
+      "off_chain": true
+     },
+     {
+      "name": "balance",
+      "description": "Balance held, in whole units of the coin or token (not wei)",
+      "type": "number",
+      "unit": "whole token units",
+      "range": [
+       0,
+       1000000000000000
+      ],
+      "scored": true,
+      "decimals": 6,
+      "aliases": [
+       "holding",
+       "hold",
+       "holds",
+       "holdings"
+      ]
+     },
+     {
+      "name": "token_symbol",
+      "description": "Symbol of the coin or token the balance is in",
+      "type": "string",
+      "off_chain": true
+     },
+     {
+      "name": "as_of",
+      "description": "Timestamp of the balance reading",
+      "type": "string",
+      "off_chain": true
+     }
+    ],
+    "format_version": 5,
+    "served_by": "WALLET_BALANCE_CHECK"
+   }
+  }
+ }
+}

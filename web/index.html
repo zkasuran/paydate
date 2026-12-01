@@ -33,12 +33,34 @@
   <section class="section alt">
     <div class="wrap">
       <div class="eyebrow">How it works</div>
-      <h2>Every pay cycle, in four steps</h2>
-      <div class="cards four">
-        <div class="card"><div class="step-n">1</div><h3>Say what you owe</h3><p class="muted">The payroll in USDC and the payday. USDC you already hold counts first.</p></div>
-        <div class="card"><div class="step-n">2</div><h3>Get a start date</h3><p class="muted">Paydate measures how each token sells at several sizes and finds where more days stop saving money.</p></div>
-        <div class="card"><div class="step-n">3</div><h3>Import each day's sale</h3><p class="muted">One click drafts the swap. Paste it into Squads, your members approve it as usual.</p></div>
-        <div class="card"><div class="step-n">4</div><h3>Pay on the day</h3><p class="muted">Tick off each sale. The plan tracks what you raised against what it expected.</p></div>
+      <h2>Every pay cycle, start to finish</h2>
+      <div class="cards five">
+        <div class="card"><div class="step-n">1</div><h3>Add the team</h3><p class="muted">Contributors, wallets and what each is paid, monthly or every few weeks. Paste a CSV if you have one.</p><a href="/team" class="small">Team</a></div>
+        <div class="card"><div class="step-n">2</div><h3>Get a start date</h3><p class="muted">Paydate measures how each token sells at several sizes and finds where more days stop saving money. USDC on hand counts first.</p><a href="/plan" class="small">Plan</a></div>
+        <div class="card"><div class="step-n">3</div><h3>Import each day's sale</h3><p class="muted">One click drafts the swap for Squads. Paste the executed signature back and Paydate confirms what came in.</p><a href="/today" class="small">Today</a></div>
+        <div class="card"><div class="step-n">4</div><h3>Pay the team</h3><p class="muted">On payday it drafts the USDC transfers, checks every wallet and simulates each draft before you import it.</p><a href="/today" class="small">Payout</a></div>
+        <div class="card"><div class="step-n">5</div><h3>Report to the DAO</h3><p class="muted">What was raised, the cost against the quotes, who was paid. CSV exports and a memo for governance.</p><a href="/report" class="small">Report</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap two">
+      <div>
+        <div class="eyebrow">Between paydays</div>
+        <h2>Know how long the treasury lasts</h2>
+        <p class="lede">The Treasury page grades how fast each holding sells inside your cost limit, flags what could hurt the next payday and counts the paydays the treasury can fund if prices hold or fall.</p>
+        <div class="row mt"><a class="btn primary" href="/treasury">Open the treasury</a></div>
+      </div>
+      <div class="card">
+        <h3>What it checks</h3>
+        <ul class="small">
+          <li>Days to sell each token at your limit, at normal and thin depth</li>
+          <li>Concentration, share of a token's supply held, mint authorities still set</li>
+          <li>Prices from Jupiter checked against DexScreener's pools</li>
+          <li>Organic volume against bot volume</li>
+          <li>Paydays funded and which token runs out first</li>
+        </ul>
       </div>
     </div>
   </section>
@@ -63,8 +85,8 @@
       <h2>It buys its depth data and checks every answer</h2>
       <div class="cards">
         <div class="card"><h3>The app</h3><p class="muted">Before a plan caps a day's sale, Paydate buys the pool's liquidity from Telegraph miners with a signed escrow payment and cross-checks it against the chain.</p><a href="/evidence" class="small">What we bought</a></div>
-        <div class="card"><h3>A provider</h3><p class="muted">A Solana depth miner that reads pool vaults from chain, including Manifest pools other miners refuse. Callable now, ready to register.</p><a href="/miner" class="small">Call the miner</a></div>
-        <div class="card"><h3>An evaluator</h3><p class="muted">The router's default miner answered the same $36 million for five different pools. Paydate's scorer catches that. Its data is offered to the network.</p><a href="/evaluator" class="small">Score an answer</a></div>
+        <div class="card"><h3>Seven providers</h3><p class="muted">Solana miners for every question the plan asks: pool depth, wallet balances, transactions, token supply, market data, token liquidity and prices. Read from chain, never guessed.</p><a href="/miner" class="small">Call the miners</a></div>
+        <div class="card"><h3>An evaluator per intent</h3><p class="muted">The router's default miner answered the same $36 million for five different pools. Paydate scores every answer it buys with a rule for its intent and offers the rules and the data to the network.</p><a href="/evaluator" class="small">Score an answer</a></div>
       </div>
     </div>
   </section>

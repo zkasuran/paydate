@@ -22,6 +22,12 @@ export function h(tag, attrs, ...kids) {
 
 export const $ = (sel, root = document) => root.querySelector(sel);
 export function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); return node; }
+/** Replace a node's children. Unlike native append(), skips null and false, which append() would print as text. */
+export function fill(node, ...kids) {
+  clear(node);
+  for (const kid of kids.flat()) if (kid != null && kid !== false) node.append(kid);
+  return node;
+}
 
 export function money(usd) {
   if (!Number.isFinite(usd)) return 'n/a';
@@ -32,6 +38,11 @@ export function money(usd) {
   return `$${Math.round(usd)}`;
 }
 export const moneyFull = (usd) => `$${Math.round(usd).toLocaleString('en-US')}`;
+/** A pay amount: exact to the cent, cents shown only when there are some. $1,250.50, $7,000. */
+export function usdc(x) {
+  const c = Math.round(x * 100) / 100;
+  return `$${c.toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(c) ? 0 : 2, maximumFractionDigits: 2 })}`;
+}
 export const pct = (x, d = 2) => (x == null || !Number.isFinite(x) ? 'n/a' : `${x.toFixed(d)}%`);
 export const shortAddr = (a) => (a && a.length > 12 ? `${a.slice(0, 4)}…${a.slice(-4)}` : a || '');
 export const ADDRESS = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
@@ -64,13 +75,16 @@ function logo() {
 
 const MENU = [
   { label: 'Product', items: [
+    { href: '/treasury', title: 'Treasury', text: 'Holdings, how fast each one sells, risks and payroll runway' },
+    { href: '/team', title: 'Team', text: 'Contributors, pay schedule and the payday payout' },
     { href: '/plan', title: 'Plan a payroll', text: 'Raise next payday in USDC without dumping the treasury' },
-    { href: '/today', title: 'Today', text: 'This morning\'s sales, drafted for your multisig to approve' },
+    { href: '/today', title: 'Today', text: 'This morning\'s sales and payouts, drafted for your multisig' },
+    { href: '/report', title: 'Report', text: 'What was raised, at what cost and who was paid' },
   ] },
   { label: 'Network', items: [
     { href: '/evidence', title: 'What we bought', text: 'Paid depth answers from Telegraph, scored against the chain' },
-    { href: '/miner', title: 'Provider', text: 'A Solana depth miner you can call and register' },
-    { href: '/evaluator', title: 'Evaluator', text: 'Scoring rule and evaluation data for Solana pool depth' },
+    { href: '/miner', title: 'Providers', text: 'Seven Solana treasury miners you can call and register' },
+    { href: '/evaluator', title: 'Evaluator', text: 'A scoring rule and evaluation data for each intent' },
   ] },
   { label: 'Developers', items: [
     { href: '/docs', title: 'API', text: 'Treasury, draft and miner endpoints' },
@@ -136,6 +150,30 @@ export function mountShell(active) {
     h('div', {}, 'Quotes from Jupiter. Depth from Solana and Telegraph. ', h('a', { href: '/method' }, 'How the plan works'), ' · ', h('a', { href: '/docs' }, 'API')),
     h('div', { class: 'tiny' }, 'Plans use market depth at one moment. Testnet payments for the Telegraph purchases. Not financial advice.')));
 }
+
+/** Save text as a file. No network: the browser writes it from memory. */
+export function download(name, text, type = 'text/plain') {
+  const url = URL.createObjectURL(new Blob([text], { type: `${type};charset=utf-8` }));
+  const a = h('a', { href: url, download: name });
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+/** A button that copies text and says so. text may be a function, called on click. */
+export function copyButton(label, text, cls = 'btn') {
+  const b = h('button', { class: cls, type: 'button' }, label);
+  b.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(typeof text === 'function' ? await text() : text); b.textContent = 'Copied'; }
+    catch { b.textContent = 'Copy blocked by the browser'; }
+    setTimeout(() => { b.textContent = label; }, 1800);
+  });
+  return b;
+}
+
+/** A card of {label, value, sub} figures. */
+export const kpi = (title, big, sub) => h('div', { class: 'card sumcard' }, h('div', { class: 'muted small' }, title), h('div', { class: 'kpi' }, big), sub ? h('div', { class: 'muted small' }, sub) : null);
 
 export function boundary(root, fn) {
   try {

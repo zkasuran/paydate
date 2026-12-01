@@ -1,0 +1,32 @@
+[
+ {
+  "name": "JUP",
+  "params": {
+   "asset": "JUP"
+  }
+ },
+ {
+  "name": "BONK",
+  "params": {
+   "asset": "BONK"
+  }
+ },
+ {
+  "name": "JTO",
+  "params": {
+   "asset": "JTO"
+  }
+ },
+ {
+  "name": "WIF",
+  "params": {
+   "asset": "WIF"
+  }
+ },
+ {
+  "name": "PYTH",
+  "params": {
+   "asset": "PYTH"
+  }
+ }
+]

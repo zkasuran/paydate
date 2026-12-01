@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-11-27T02:23:27.966Z",
+ "generatedAt": "2026-11-30T18:36:46.744Z",
  "intent": "LIQUIDITY_DEPTH_VERIFY_GENERAL",
  "escrow": {
   "network": "Ethereum Sepolia (testnet)",
@@ -248,9 +248,13 @@
    ]
   }
  ],
+ "intentRuns": [],
  "totals": {
   "purchases": 15,
-  "spentUsd": 0.15
+  "spentUsd": 0.15,
+  "intents": [
+   "LIQUIDITY_DEPTH_VERIFY_GENERAL"
+  ]
  },
  "pairs": {
   "at": "2026-11-27T02:07:08.575Z",
@@ -266,5 +270,122 @@
   ],
   "minPoolUsd": 52269.66105605211,
   "maxPoolUsd": 18093889.053918704
- }
+ },
+ "material": [
+  {
+   "at": "2026-11-30T18:35:12.756Z",
+   "intent": "FINANCIAL_DATA_GENERAL",
+   "capability": "market",
+   "rows": 20,
+   "label_kind": "preference_pair",
+   "provenance": "chain_measurement with an https source_url (attested)",
+   "rejected_kinds": {
+    "thousand_x": 6,
+    "liquidity_as_market_cap": 7,
+    "volume_as_market_cap": 5,
+    "fdv_as_market_cap": 2
+   },
+   "dropped_by_local_checks": 0,
+   "inputs_that_failed": 0,
+   "failure_codes": {}
+  },
+  {
+   "at": "2026-11-30T18:26:23.877Z",
+   "intent": "LIQUIDITY_DEPTH_VERIFY_GENERAL",
+   "capability": "liquidity",
+   "rows": 10,
+   "label_kind": "preference_pair",
+   "provenance": "chain_measurement with an https source_url (attested)",
+   "rejected_kinds": {
+    "constant": 4,
+    "one_side": 3,
+    "double_counted": 3
+   },
+   "dropped_by_local_checks": 0,
+   "inputs_that_failed": 0,
+   "failure_codes": {}
+  },
+  {
+   "at": "2026-11-30T18:29:27.317Z",
+   "intent": "ONCHAIN_TX_LOOKUP_GENERAL",
+   "capability": "tx",
+   "rows": 20,
+   "label_kind": "preference_pair",
+   "provenance": "chain_measurement with an https source_url (attested)",
+   "rejected_kinds": {
+    "evm_refusal": 3,
+    "time_as_block": 5,
+    "not_found_for_existing": 6,
+    "failed_reported_confirmed": 2,
+    "wrong_status_failed": 4
+   },
+   "dropped_by_local_checks": 0,
+   "inputs_that_failed": 0,
+   "failure_codes": {}
+  },
+  {
+   "at": "2026-11-30T18:36:26.472Z",
+   "intent": "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL",
+   "capability": "supply",
+   "rows": 20,
+   "label_kind": "preference_pair",
+   "provenance": "chain_measurement with an https source_url (attested)",
+   "rejected_kinds": {
+    "round_cap": 6,
+    "fdv_as_supply": 5,
+    "wrong_decimals": 4,
+    "circulating_as_total": 2,
+    "raw_units": 3
+   },
+   "dropped_by_local_checks": 0,
+   "inputs_that_failed": 0,
+   "failure_codes": {}
+  },
+  {
+   "at": "2026-11-30T18:31:55.299Z",
+   "intent": "TVL_LOOKUP_GENERAL",
+   "capability": "token-liquidity",
+   "rows": 14,
+   "label_kind": "preference_pair",
+   "provenance": "chain_measurement with an https source_url (attested)",
+   "rejected_kinds": {
+    "single_pool": 5,
+    "thousand_x": 5,
+    "constant": 2,
+    "tenth": 1,
+    "refusal": 1
+   },
+   "dropped_by_local_checks": 6,
+   "inputs_that_failed": 0,
+   "failure_codes": {}
+  },
+  {
+   "at": "2026-11-30T18:34:05.800Z",
+   "intent": "WALLET_BALANCE_CHECK_GENERAL",
+   "capability": "balance",
+   "rows": 19,
+   "label_kind": "preference_pair",
+   "provenance": "chain_measurement with an https source_url (attested)",
+   "rejected_kinds": {
+    "round_guess": 5,
+    "zero": 5,
+    "evm_refusal": 5,
+    "raw_units": 5
+   },
+   "dropped_by_local_checks": 1,
+   "inputs_that_failed": 0,
+   "failure_codes": {}
+  }
+ ],
+ "uploads": [
+  {
+   "intent": "LIQUIDITY_DEPTH_VERIFY_GENERAL",
+   "at": "2026-11-27T02:07:46Z",
+   "http": 200,
+   "received": 17,
+   "accepted": 17,
+   "rejected": 0,
+   "duplicate": 0
+  }
+ ]
 }

@@ -16,13 +16,13 @@
 <main id="main" class="section"><div class="wrap prose">
   <div class="eyebrow">Developers</div>
   <h1 class="h-app">How the plan works</h1>
-  <p class="lede">The plan answers one question: when should we start selling, and how much each day, so the payroll is in USDC on payday for the least money.</p>
+  <p class="lede">The plan answers one question: when should we start selling and how much each day, so the payroll is in USDC on payday for the least money.</p>
 
   <h2>The cost of selling</h2>
   <p>For each token Paydate asks Jupiter for quotes into USDC at seven sizes. The cost of a sale is how much worse its rate is than the rate of a tiny sale. Selling s dollars costs s times that rate. Depth refills between days, so every day has the same curve.</p>
 
   <h2>The cheapest plan</h2>
-  <p>With a cost that grows with size, the cheapest way to raise a sum is to make the next dollar cost the same on every token and every day. Paydate finds that common marginal cost by bisection. A deep token takes most of the sales, a thin token takes a little each day, and nothing is sold at a price worse than your limit.</p>
+  <p>With a cost that grows with size, the cheapest way to raise a sum is to make the next dollar cost the same on every token and every day. Paydate finds that common marginal cost by bisection. A deep token takes most of the sales, a thin token takes a little each day and nothing is sold at a price worse than your limit.</p>
   <p>A volatile token carries a price risk for each day you hold it, so it is sold earlier when you choose that order. Stable tokens and liquid staking tokens are spread evenly.</p>
 
   <h2>Choosing the start date</h2>
@@ -32,7 +32,29 @@
   <ul>
     <li>Your cost limit per sale, 0.5% by default.</li>
     <li>The share of each token you allow to be sold, 50% by default.</li>
-    <li>Pool depth: a sale puts its dollars through the pools on the route, and each pool may be asked for at most 10% of its liquidity. Depth is measured from chain and, when a buyer is configured, bought from Telegraph miners. The lower of the two figures is used.</li>
+    <li>Pool depth: a sale puts its dollars through the pools on the route and each pool may be asked for at most 10% of its liquidity. Depth is measured from chain and, when a buyer is configured, bought from Telegraph miners. The lower of the two figures is used.</li>
+    <li>Daily volume, if you turn it on: each day's sale stays under 5%, 10% or 25% of the token's 24-hour volume. Paydate uses Jupiter's organic volume when it has one, because raw Solana volume includes bot round trips that would not absorb a real sale.</li>
+  </ul>
+
+  <h2>What it checks beside the plan</h2>
+  <ul>
+    <li>Each token's price is checked against DexScreener's pool prices. A gap above 2% is flagged, because the whole plan is priced in dollars.</li>
+    <li>The treasury's share of each token's supply, read from the mint account and whether a mint authority can still grow that supply.</li>
+    <li>After your multisig executes a day's sale, paste its signature on the Today page. Paydate reads the transaction from chain, checks that it succeeded, that the vault's token went down and its USDC went up and records the USDC received.</li>
+  </ul>
+
+  <h2>How long a holding takes to sell</h2>
+  <p>For each token the Treasury page finds the largest sale that stays at or under your cost limit, at normal depth and with depth three times thinner, capped at 10% of the pools it goes through. One such sale a day sells the whole position in a number of days. A grade sums it up: A sells within a day even when depth is thin, B within a week, C within a month, D within three months, E takes longer or cannot be sold inside the limit at all. No sale is assumed larger than the biggest quote measured, so the answer errs long.</p>
+
+  <h2>Payroll runway</h2>
+  <p>The runway repeats a payday until the treasury cannot pay one. Each payday spends the USDC on hand first, then sells the rest with the same planner as the Plan page over the week before payday and takes what was sold and its cost out of the holdings. Depth refills between days and between paydays. You choose how prices move (flat or tokens falling 30% or 60% a year), how much of each token to keep in reserve and whether depth is thinner. It stops when the sellable holdings run out or when the market cannot absorb a payday inside your cost limit and says which.</p>
+
+  <h2>What the payout checks</h2>
+  <ul>
+    <li>The vault's USDC account covers the whole payout and the vault holds the SOL to create token accounts for wallets that lack one.</li>
+    <li>Every recipient address is read from chain. A token account, a mint or a program is refused: paying it would lose the money. A wallet never used on chain is allowed and flagged.</li>
+    <li>An existing token account at the recipient's USDC address must belong to that recipient and hold USDC.</li>
+    <li>Each draft uses SPL TransferChecked, so a wrong mint or wrong decimals fails on chain instead of paying the wrong amount and each draft is simulated against the chain before you see it.</li>
   </ul>
 
   <h2>What it assumes</h2>

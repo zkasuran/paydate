@@ -1,6 +1,7 @@
 // Ship gate for the static site and API. Fails the build on anything a strict CSP or a reviewer would catch.
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { execFileSync } from 'node:child_process';
 
 const web = new URL('../web/', import.meta.url).pathname;
 const problems = [];
@@ -19,6 +20,8 @@ for (const f of files.filter((x) => x.endsWith('.html'))) {
 for (const f of files.filter((x) => x.endsWith('.js'))) {
   const t = readFileSync(f, 'utf8');
   const name = f.slice(web.length);
+  // The browser loads these unbundled, so a syntax error only shows up as a blank page. Catch it here.
+  try { execFileSync(process.execPath, ['--check', f], { stdio: 'pipe' }); } catch (e) { problems.push(`${name}: syntax error: ${String(e.stderr).split('\n').find((l) => /Error/.test(l)) || 'node --check failed'}`); }
   if (/\.innerHTML\s*=|insertAdjacentHTML|document\.write|\beval\(|new Function/.test(t)) problems.push(`${name}: unsafe HTML or eval`);
   if (/setAttribute\(\s*['"]style['"]/.test(t)) problems.push(`${name}: sets an inline style attribute`);
   if (/https?:\/\/(?!www\.w3\.org)/.test(t.replace(/\/\/.*$/gm, ''))) problems.push(`${name}: calls an outside host from the browser (connect-src is self only)`);

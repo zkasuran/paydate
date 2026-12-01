@@ -1,0 +1,32 @@
+[
+ {
+  "name": "JUP",
+  "params": {
+   "token": "JUP"
+  }
+ },
+ {
+  "name": "BONK",
+  "params": {
+   "token": "BONK"
+  }
+ },
+ {
+  "name": "JitoSOL",
+  "params": {
+   "token": "JitoSOL"
+  }
+ },
+ {
+  "name": "JTO",
+  "params": {
+   "token": "JTO"
+  }
+ },
+ {
+  "name": "PYTH",
+  "params": {
+   "token": "PYTH"
+  }
+ }
+]

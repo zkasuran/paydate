@@ -255,3 +255,50 @@ td.num, th.num { text-align: right; }
 .cards.four { grid-template-columns: repeat(4, 1fr); }
 @media (max-width: 960px) { .cards.four { grid-template-columns: 1fr; } }
 .mt { margin-top: 16px; }
+.field.mini.sig { width: 200px; }
+.codebox.scroll { max-height: 360px; overflow: auto; }
+.codebox.scroll.tall { max-height: 560px; }
+
+/* complete version: team, treasury, report */
+[hidden] { display: none !important; }
+.tablewrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.tablewrap .rtable { min-width: 560px; }
+.flags { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 10px; }
+.flags li { display: grid; grid-template-columns: 72px 1fr; gap: 12px; align-items: start; font-size: 14px; }
+.flags .badge { text-align: center; }
+.chart .bar.miss { fill: var(--gE); }
+.warn-text { color: var(--gC); }
+.filepick { position: relative; overflow: hidden; }
+.filepick input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+textarea.field.csv { min-height: 120px; padding: 10px 12px; font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; resize: vertical; }
+.hint-btn { margin-left: 10px; }
+.payout-row + .payout-row { border-top: 1px solid var(--edge); margin-top: 16px; padding-top: 16px; }
+.card.shared { border-color: var(--acc); }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.dash-head .row.noprint { justify-content: flex-end; }
+@media print {
+  .top, .foot-site, .noprint, .sr, button { display: none !important; }
+  body { background: #fff; color: #000; }
+  .card { box-shadow: none; break-inside: avoid; border-color: #ccc; }
+  a { color: #000; text-decoration: none; }
+}
+.cards.five { grid-template-columns: repeat(5, 1fr); }
+.cards.five .card a { display: inline-block; margin-top: 10px; }
+@media (max-width: 1100px) { .cards.five { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 700px) { .cards.five { grid-template-columns: 1fr; } }
+/* Narrow screens: nothing may push the page wider than the screen. Grid items may shrink, wide tables scroll
+   inside themselves with columns kept readable and long values (addresses, links) wrap. Desktop is unchanged. */
+.steps li > * { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 960px) {
+  .summary4 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .summary4 > *, .grid2 > *, .cards > *, .grid-gap > * { min-width: 0; }
+}
+@media (max-width: 600px) {
+  .kpi { font-size: 30px; overflow-wrap: anywhere; }
+  .tbl, .rtable { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .tbl th, .tbl td, .rtable th, .rtable td { min-width: 11em; }
+  .tbl .num, .rtable .num { min-width: 5em; }
+  .tablewrap .rtable { display: table; }
+  .tablewrap .rtable th, .tablewrap .rtable td { min-width: 0; }
+  .card p, .card li { overflow-wrap: anywhere; }
+}

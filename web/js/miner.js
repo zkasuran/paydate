@@ -1,39 +1,67 @@
-import { h, $, clear, mountShell, boundary, moneyFull } from './ui.js';
+import { h, $, clear, mountShell, boundary } from './ui.js';
+import { CAPABILITIES } from './catalog.js';
 
 mountShell('/miner');
 const root = $('#root');
-const DEMOS = [['Orca SOL/USDC', 'Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE'], ['Manifest JitoSOL/SOL', '7ecvmhGKVcK4SgxeGQJG6yVwVAhbQxLrBuaMoUmpRZ6i'], ['A pair: JUP/SOL', 'JUP/SOL'], ['Unsupported pool', '8FnX3xo2yYw3EUE6w3nQA4GfXGS9wpK6oj3veJpbFzLo']];
+
+const DESCRIPTORS = [
+  { file: 'liquidity-solana.yaml', label: 'Pool depth (registered as 6207)', note: 'The descriptor registration 6207 points at. Frozen: the node checks its hash.' },
+  { file: 'treasury-solana.yaml', label: 'All seven intents (ready for updateMiner on 6207)', note: 'Same slug and id, seven intents. Published at a new address so the registered file never changes.' },
+];
+
+async function call(cap, params, out) {
+  out.textContent = 'Reading Solana…';
+  const qs = new URLSearchParams({ ...params, ...(cap.params.some((p) => p.name === 'chain') ? { chain: 'solana' } : {}) });
+  try {
+    const get = async () => { const r = await fetch(`/api/miner${cap.path}?${qs}`); return { res: r, j: await r.json() }; };
+    // A refusal is sent as HTTP 200 with http_status_original; a busy data source (502 or 503) is worth one more try.
+    const busy = ({ res, j }) => [502, 503].includes(res.status) || [502, 503].includes(j?.http_status_original);
+    let got = await get();
+    if (busy(got)) { await new Promise((r) => setTimeout(r, 1500)); got = await get(); } // public RPC and price APIs rate-limit now and then
+    const { res, j } = got;
+    const refused = j?.verified === false;
+    out.textContent = `HTTP ${res.status}${refused ? ` (a refusal: the miner would have sent ${j.http_status_original})` : ''}\n${JSON.stringify(j, null, 2)}`;
+  } catch { out.textContent = 'Could not reach the miner.'; }
+}
+
+function capCard(cap, open) {
+  const out = h('pre', { class: 'codebox scroll', 'aria-live': 'polite', tabindex: '0' }, 'Pick an example or fill the form.');
+  const inputs = cap.params.filter((p) => p.name !== 'chain').map((p) => h('input', { class: 'field', type: 'text', name: p.name, placeholder: p.hint, maxlength: '120', autocomplete: 'off', spellcheck: 'false', 'aria-label': p.name }));
+  const run = (params) => { inputs.forEach((i) => { i.value = params[i.name] ?? ''; }); call(cap, params, out); };
+  const form = h('form', { class: 'inputs mt', onsubmit: (e) => { e.preventDefault(); const params = Object.fromEntries(inputs.filter((i) => i.value.trim()).map((i) => [i.name, i.value.trim()])); if (Object.keys(params).length) call(cap, params, out); } },
+    ...inputs.map((i) => h('label', {}, i.name, i)), h('button', { class: 'btn primary', type: 'submit' }, 'Ask'));
+  const card = h('div', { class: 'card mt' },
+    h('div', { class: 'row between' }, h('h3', {}, cap.title), h('span', { class: 'tag' }, cap.intent)),
+    h('p', { class: 'small' }, cap.blurb),
+    h('p', { class: 'small muted' }, h('b', {}, 'In Paydate: '), cap.use),
+    h('div', { class: 'row mt' }, cap.demos.map(([label, params]) => h('button', { class: 'btn small-btn', type: 'button', onclick: () => run(params) }, label))),
+    form, h('p', { class: 'tiny muted mt' }, `GET /api/miner${cap.path} · scored field ${cap.field}${cap.unit ? ` (${cap.unit})` : ''}`), out);
+  if (open) run(cap.demos[0][1]); // opens on a real answer, never an empty box
+  return card;
+}
 
 boundary(root, async () => {
-  const out = h('pre', { class: 'codebox', id: 'out', 'aria-live': 'polite' }, 'Pick an example or paste a pool.');
-  const input = h('input', { class: 'field', id: 'pool', type: 'text', placeholder: 'Pool address or a pair like SOL/USDC', maxlength: '64', autocomplete: 'off', spellcheck: 'false' });
-  const run = async (pool) => {
-    input.value = pool; out.textContent = 'Reading the pool…';
-    try {
-      const get = () => fetch(`/api/miner/liquidity?pool=${encodeURIComponent(pool)}&chain=solana`);
-      let res = await get();
-      if (res.status === 502) { await new Promise((r) => setTimeout(r, 1500)); res = await get(); } // the public RPC rate-limits now and then
-      const j = await res.json();
-      out.textContent = `HTTP ${res.status}\n${JSON.stringify(j, null, 2)}`;
-    } catch { out.textContent = 'Could not reach the miner.'; }
-  };
-  const yamlText = await fetch('/miner/liquidity-solana.yaml').then((r) => (r.ok ? r.text() : '')).catch(() => '');
-  const yaml = yamlText.replaceAll('__BASE_URL__', location.origin);
-  const yamlBox = h('pre', { class: 'codebox' }, yaml || 'Descriptor not available.');
+  const texts = await Promise.all(DESCRIPTORS.map((d) => fetch(`/miner/${d.file}`).then((r) => (r.ok ? r.text() : '')).catch(() => '')));
+  const yamlBox = h('pre', { class: 'codebox scroll tall', tabindex: '0' });
+  const noteLine = h('p', { class: 'muted small' });
+  const showYaml = (i) => { yamlBox.textContent = texts[i].replaceAll('__BASE_URL__', location.origin) || 'Descriptor not available.'; noteLine.textContent = `${DESCRIPTORS[i].note} Shown with this site's address (${location.origin}) as base_url.`; };
+  const pickYaml = h('select', { class: 'field', 'aria-label': 'Descriptor', onchange: (e) => showYaml(Number(e.target.value)) }, DESCRIPTORS.map((d, i) => h('option', { value: String(i), selected: i === 1 }, d.label)));
+  showYaml(1);
   clear(root).append(
-    h('div', { class: 'dash-head' }, h('div', {}, h('div', { class: 'eyebrow' }, 'Track 1 · Provider'), h('h1', { class: 'h-app' }, 'A Solana depth miner'))),
-    h('p', { class: 'lede' }, 'Answers LIQUIDITY_DEPTH_VERIFY_GENERAL for Solana pools by reading the pool vaults from chain. It is the same code Paydate uses to check what it buys.'),
-    h('div', { class: 'grid2 mt' },
-      h('div', { class: 'card' }, h('h3', {}, 'Call it'), h('div', { class: 'row mt' }, DEMOS.map(([n, p]) => h('button', { class: 'btn small-btn', type: 'button', onclick: () => run(p) }, n))),
-        h('form', { class: 'row mt', onsubmit: (e) => { e.preventDefault(); if (input.value.trim()) run(input.value.trim()); } }, h('div', { class: 'grow' }, input), h('button', { class: 'btn primary', type: 'submit' }, 'Ask')), out),
-      h('div', { class: 'card' }, h('h3', {}, 'What it covers'),
-        h('table', { class: 'tbl' }, h('thead', {}, h('tr', {}, h('th', {}, 'Venue'), h('th', {}, 'Other Solana miners'))), h('tbody', {},
-          h('tr', {}, h('td', {}, 'Orca Whirlpool'), h('td', {}, 'yes')), h('tr', {}, h('td', {}, 'Raydium CLMM'), h('td', {}, 'yes')), h('tr', {}, h('td', {}, 'Meteora DLMM'), h('td', {}, 'yes')), h('tr', {}, h('td', {}, h('b', {}, 'Manifest')), h('td', {}, 'no, they refuse it')), h('tr', {}, h('td', {}, 'BisonFi, Scorch, Sanctum'), h('td', {}, 'not this miner either')))),
-        h('p', { class: 'small muted mt' }, 'For a pool it cannot read, it says so with HTTP 422. It never guesses a number. For a pair such as SOL/USDC it walks the Jupiter route and answers for the deepest pool it can read.'))),
-    h('div', { class: 'card mt' }, h('h3', {}, 'Descriptor'), h('p', { class: 'muted small' }, `Shown with this site's address (${location.origin}) as base_url. The node accepted it.`), yamlBox,
-      h('div', { class: 'row mt' }, h('button', { class: 'btn', type: 'button', onclick: async (e) => { try { await navigator.clipboard.writeText(yaml); e.target.textContent = 'Copied'; } catch { /* clipboard blocked */ } } }, 'Copy descriptor'), h('a', { class: 'btn', href: '/miner/liquidity-solana.yaml' }, 'Raw file'))),
-    h('div', { class: 'card mt' }, h('h3', {}, 'Status'), h('p', { class: 'small' }, 'Registered on the Telegraph devnode as registration 6207, slug paydate-solana-pool-depth, intent LIQUIDITY_DEPTH_VERIFY_GENERAL. The node reports it active and serves the descriptor from this site.'),
-      h('p', { class: 'muted small mt' }, 'Read the verdict any time with GET /api/miners/6207. To run your own copy: check the descriptor with node miner/check-yaml.mjs <base_url>, confirm your id and slug are free in GET /api/miners, dry-run the registration, then send it from the wallet that receives the payouts.'),
+    h('div', { class: 'dash-head' }, h('div', {}, h('div', { class: 'eyebrow' }, 'Track 2 · Providers'), h('h1', { class: 'h-app' }, 'Seven Solana treasury miners'))),
+    h('p', { class: 'lede' }, 'Every question Paydate asks before it plans a payroll, served to the Telegraph network as its own intent. Each answer is read from chain or from two independent market indexes, with the slot or time it was read. For anything it cannot read, a miner says so in the answer (verified false, confidence 0 and the reason) instead of giving a number.'),
+    h('div', { class: 'card mt' }, h('h3', {}, 'What is covered'),
+      h('table', { class: 'tbl' }, h('thead', {}, h('tr', {}, h('th', {}, 'Endpoint'), h('th', {}, 'Intent'), h('th', {}, 'Read from'))), h('tbody', {},
+        CAPABILITIES.map((c) => h('tr', {}, h('td', {}, h('code', {}, `/api/miner${c.path}`)), h('td', {}, c.intent), h('td', { class: 'small' }, c.blurb))))),
+      h('p', { class: 'small muted mt' }, 'Pool venues read at fixed layouts, each checked against a live pool: Orca Whirlpool and legacy pools, Raydium AMM v4, CPMM and CLMM, Meteora DLMM and DAMM v2, PumpSwap and Manifest. Programs without a known layout are read when the pool owns its vaults (BisonFi). Venues that keep funds elsewhere, such as Scorch, are refused.')),
+    ...CAPABILITIES.map((c, i) => capCard(c, i < 2)),
+    h('div', { class: 'card mt' }, h('h3', {}, 'Descriptor'), pickYaml, noteLine, yamlBox,
+      h('div', { class: 'row mt' }, h('button', { class: 'btn', type: 'button', onclick: async (e) => { try { await navigator.clipboard.writeText(yamlBox.textContent); e.target.textContent = 'Copied'; } catch { /* clipboard blocked */ } } }, 'Copy descriptor'), ...DESCRIPTORS.map((d) => h('a', { class: 'btn', href: `/miner/${d.file}` }, `Raw ${d.file}`)))),
+    h('div', { class: 'card mt' }, h('h3', {}, 'Status'),
+      h('p', { class: 'small' }, 'Registered on the Telegraph devnode as registration 6207, slug paydate-solana-pool-depth, intent LIQUIDITY_DEPTH_VERIFY_GENERAL. The six new intents go live on the same miner with one updateMiner call that points at the seven-intent descriptor. An update of a live miner from the same wallet keeps its slug and goes live at once.'),
+      h('ol', { class: 'steps mt' },
+        h('li', {}, h('span', {}, 'Deploy, then check the descriptor: node miner/check-yaml.mjs https://your.host --live')),
+        h('li', {}, h('span', {}, 'Dry run: node scripts/chain-register.mjs --yaml paydate-solana-treasury.yaml --update 6207')),
+        h('li', {}, h('span', {}, 'Send it from the miner wallet with --send, then read GET /api/miners/<new id>/validation.'))),
       h('div', { class: 'row mt' }, h('a', { class: 'btn', href: 'https://devnode.telegraphprotocol.com/api/miners/6207' }, 'Node record'))));
-  run(DEMOS[0][1]); // opens on a real answer, never an empty box
 });

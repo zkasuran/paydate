@@ -23,24 +23,54 @@
   <p>Balances, a measured cost curve for each token, the pools each sale goes through and how deep they are. <code>need</code> is the payroll in dollars and decides how far up the curve is measured. The browser re-plans from this answer for any stress, cost limit or window, so the planner needs no further request.</p>
   <p>Each route lists its depth sources: <code>measured</code> from chain, <code>purchases</code> from Telegraph miners when the server has a buyer configured, a <code>trustedUsd</code> figure (the lower of the two) and a <code>coverage</code> label: cross-checked, chain only, network only or none.</p>
 
+  <p>Each asset also carries <code>market</code> (market cap, 24-hour and organic volume, liquidity, holders), <code>supply</code> (total supply from the mint account, the treasury's share of it, whether a mint authority can still grow it) and <code>priceCheck</code> (Jupiter's price against DexScreener's pools). The Treasury page computes days to sell, risks and the payroll runway from this one answer.</p>
+
   <h2>Draft a sale</h2>
   <div class="codebox"><pre>GET /api/draft?vault=&lt;address&gt;&amp;mint=&lt;token&gt;&amp;amount=&lt;smallest units&gt;</pre></div>
   <p>Returns a fresh Jupiter quote and an unsigned swap whose fee payer is the vault, as a base58 message for Squads, Transactions, Import Transaction. A draft whose fee payer is not the vault is refused. The quote is live, so import it within minutes.</p>
 
-  <h2>The Solana depth miner</h2>
-  <div class="codebox"><pre>GET /api/miner/liquidity?pool=&lt;address or SOL/USDC&gt;&amp;chain=solana</pre></div>
+  <h2>Draft the payout</h2>
+  <div class="codebox"><pre>POST /api/payout
+content-type: application/json
+
+{"vault": "&lt;vault&gt;", "memo": "Paydate payroll 2026-12-01",
+ "recipients": [{"name": "Ada", "wallet": "&lt;address&gt;", "amount": 7000}]}</pre></div>
+  <p>USDC transfers from the vault to each wallet, as unsigned messages for Squads to import. Before drafting it reads the vault's USDC and SOL, reads every recipient address and refuses a token account, a mint or a program and adds a create instruction only for wallets that have no USDC account yet. Drafts hold at most six people and stay under 900 bytes, because Squads wraps each one in its own transaction. Every draft is then run against the chain with <code>simulateTransaction</code>, without signatures and the result is returned with it.</p>
   <table class="tbl"><thead><tr><th>Status</th><th>Meaning</th></tr></thead><tbody>
-    <tr><td>200</td><td><code>liquidity_usd</code> with both sides, the venue, the slot and the time</td></tr>
-    <tr><td>400</td><td>not a pool address or a pair</td></tr>
-    <tr><td>404</td><td>no such account, or an unknown token in the pair</td></tr>
-    <tr><td>422</td><td>a pool type it cannot read, a token with no price, or a chain other than solana</td></tr>
-    <tr><td>503</td><td>the price service is busy</td></tr>
+    <tr><td>200</td><td><code>drafts</code> (message, recipients, size, simulation), <code>checks</code> (USDC and SOL in the vault, rent for new accounts) and <code>warnings</code> such as a wallet never used on chain</td></tr>
+    <tr><td>400</td><td>a bad address, a duplicate wallet, an amount with more than six decimals, more than 60 people</td></tr>
+    <tr><td>422</td><td><code>insufficient_usdc</code>, <code>insufficient_sol</code>, <code>no_usdc_account</code> or <code>bad_recipient</code>, with a message that says what to fix</td></tr>
   </tbody></table>
-  <p>See <a href="/miner">Provider</a> for the descriptor and registration steps.</p>
+
+  <h2>The daily agent</h2>
+  <div class="codebox"><pre>node --env-file=.env.buyer agent/daily.mjs --backup paydate-backup.json --drafts --payout --net</pre></div>
+  <p>Reads the plans and the team from a backup (Team page, Download backup) or a share link. For every sale due that day it quotes the sale against a tiny one to get today's cost, reads the vault's balance, buys depth for the pools on today's route from Telegraph when <code>--net</code> is set and checks the price against a second index. It then decides: go, shrink (to the vault's balance, the depth cap or your cost limit) or hold, with the reason. <code>--drafts</code> builds the unsigned swaps; <code>--payout</code> drafts the payout when payday is today or tomorrow. The full run, drafts included, goes to <code>private/agent/</code>; a summary goes to <code>PAYDATE_WEBHOOK_URL</code> (Discord or Slack with <code>PAYDATE_WEBHOOK_KIND=slack</code>). It never signs.</p>
+
+  <h2>The Solana miners</h2>
+  <p>Seven endpoints, one Telegraph intent each. GET or POST with the same parameters. Every answer carries <code>confidence</code>, <code>summary</code>, <code>source</code> and the slot or time it was read.</p>
+  <table class="tbl"><thead><tr><th>Endpoint</th><th>Intent</th><th>Scored field</th></tr></thead><tbody>
+    <tr><td><code>/api/miner/liquidity?pool=&amp;chain=solana</code></td><td>LIQUIDITY_DEPTH_VERIFY_GENERAL</td><td><code>liquidity_usd</code> with both sides, venue and slot</td></tr>
+    <tr><td><code>/api/miner/balance?address=&amp;chain=solana&amp;token=</code></td><td>WALLET_BALANCE_CHECK_GENERAL</td><td><code>balance</code> in whole units, summed over every token account</td></tr>
+    <tr><td><code>/api/miner/tx?tx_hash=&amp;chain=solana</code></td><td>ONCHAIN_TX_LOOKUP_GENERAL</td><td><code>status</code> and <code>block_number</code> (the slot), plus token and SOL changes</td></tr>
+    <tr><td><code>/api/miner/supply?token=</code></td><td>TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL</td><td><code>total_supply</code> in whole tokens, with the mint authority</td></tr>
+    <tr><td><code>/api/miner/market?asset=</code></td><td>FINANCIAL_DATA_GENERAL</td><td><code>market_cap_usd</code> and <code>volume_24h_usd</code>, with organic volume</td></tr>
+    <tr><td><code>/api/miner/token-liquidity?protocol=</code></td><td>TVL_LOOKUP_GENERAL</td><td><code>tvl_usd</code>: a token's DEX liquidity, a pool's reserves or a protocol's TVL</td></tr>
+    <tr><td><code>/api/miner/price?symbol=</code></td><td>CRYPTO_PRICE_USD</td><td><code>price_usd</code>, Jupiter checked against DexScreener</td></tr>
+  </tbody></table>
+  <p>A miner that cannot give a verified number says so in an ordinary answer. Telegraph counts any reply that is not 2xx as no answer and a miner with no answer in two epochs in a row is disqualified for that intent, so a refusal is sent as HTTP 200. It carries <code>error</code> and <code>message</code>, <code>status: unverified</code> (<code>unavailable</code> when a data source is down), <code>verified: false</code>, <code>confidence: 0</code> and the HTTP status it would otherwise have used in <code>http_status_original</code> and the <code>x-original-status</code> header. Only a client that sends more than 60 requests a minute gets a real 429.</p>
+  <table class="tbl"><thead><tr><th>http_status_original</th><th>Meaning</th></tr></thead><tbody>
+    <tr><td>(absent)</td><td>the answer. For a transaction no node has seen, <code>status: not_found</code></td></tr>
+    <tr><td>400</td><td>the input is not a Solana address, signature, pool, pair or token</td></tr>
+    <tr><td>404</td><td>no such account or mint, an unknown symbol or no route for a pair</td></tr>
+    <tr><td>409</td><td>the two price sources differ by more than 5%, so there is no single price</td></tr>
+    <tr><td>422</td><td>another chain, a pool type it cannot read, a token with no price, a coin that is only bridged to Solana or an address with too many token accounts to sum</td></tr>
+    <tr><td>503</td><td>Solana RPC or a price service is busy or took longer than 20 seconds</td></tr>
+  </tbody></table>
+  <p>See <a href="/miner">Providers</a> for the descriptors and registration steps and <a href="/evaluator">Evaluator</a> for the scoring rule of each intent.</p>
 
   <h2>Limits</h2>
   <ul>
-    <li>10 treasury reads and 20 drafts per minute per client. Paid depth answers are cached for six hours.</li>
+    <li>10 treasury reads, 20 sale drafts and 10 payout drafts per minute per client. Paid depth answers are cached for six hours.</li>
     <li>A treasury read takes up to half a minute for a large treasury.</li>
     <li>Errors are plain JSON with a message you can show to a person.</li>
   </ul>
