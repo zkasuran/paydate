@@ -1,5 +1,5 @@
 import { h, $, clear, mountShell, boundary, kpi, moneyFull } from './ui.js';
-import { getIntel, loading, problem, demoRow, bar, fill } from './intel-ui.js';
+import { getIntel, loading, problem, demoRow, bar, fill, askTelegraph } from './intel-ui.js';
 
 mountShell('/rails');
 const root = $('#root');
@@ -22,6 +22,7 @@ function view(d) {
       h('div', { class: 'mt' }, d.rails.map((r, i) => h('div', { class: `railrow ${i === 0 ? 'best' : ''}` },
         h('span', { class: 'name' }, r.name), bar((r.fee_usd / top) * 100, r.fee_usd / top > 0.66 ? 'warn' : ''), h('span', { class: 'fee' }, dollars(r.fee_usd)),
         h('span', { class: 'sub' }, [r.gas_price_gwei != null ? `${r.gas_price_gwei} gwei` : 'flat fee', r.data_fee_usd != null ? `data fee ${dollars(r.data_fee_usd)} included` : null, `new recipient adds ${dollars(r.new_recipient_extra_usd)}`, `${r.block_time_s}s blocks`].filter(Boolean).join(' · ')))))),
+    askTelegraph('rails', { amount: d.amount_usd, recipients: d.recipients, chains: d.rails.map((r) => r.chain).join(',') }, 'Ask Telegraph about the gas price'),
     h('p', { class: 'tiny muted' }, d.note),
     d.unavailable.length ? h('p', { class: 'tiny muted' }, `Not priced just now: ${d.unavailable.join(', ')}.`) : null,
     h('p', { class: 'tiny muted' }, `Read ${new Date(d.as_of).toLocaleTimeString()}. ${d.source}.`));

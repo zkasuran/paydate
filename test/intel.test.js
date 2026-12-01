@@ -1,6 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
+import https from 'node:https';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import * as stable from '../lib/intel/stable.js';
 import * as staking from '../lib/intel/staking.js';
 import * as infra from '../lib/intel/infra.js';
@@ -167,6 +172,28 @@ test('the health check reports status, timings and redirects, and stops at a loo
     assert.equal(closed.up, false);
     assert.match(closed.reason, /refused|No answer|Could not/);
   } finally { await s.close(); }
+});
+
+const hasOpenssl = (() => { try { execFileSync('openssl', ['version'], { stdio: 'ignore' }); return true; } catch { return false; } })();
+
+test('the certificate is reported on every check of the same host, not only the first', { skip: !hasOpenssl && 'openssl is not installed' }, async () => {
+  // A resumed TLS session carries no certificate. Checking one host again must still show it.
+  const dir = mkdtempSync(join(tmpdir(), 'paydate-tls-'));
+  try {
+    execFileSync('openssl', ['req', '-x509', '-newkey', 'ec', '-pkeyopt', 'ec_paramgen_curve:prime256v1', '-nodes', '-keyout', join(dir, 'k.pem'), '-out', join(dir, 'c.pem'), '-days', '30', '-subj', '/CN=example.test'], { stdio: 'ignore' });
+    const s = https.createServer({ key: readFileSync(join(dir, 'k.pem')), cert: readFileSync(join(dir, 'c.pem')) }, (req, res) => { res.writeHead(200); res.end('hello'); });
+    await new Promise((r) => s.listen(0, '127.0.0.1', r));
+    const o = { lookup: local(), allowPrivate: true, anyPort: true, timeoutMs: 3000 };
+    try {
+      for (let i = 0; i < 3; i++) {
+        const r = await infra.checkUrl(`https://example.test:${s.address().port}/`, o);
+        assert.equal(r.up, true, `check ${i + 1}`);
+        assert.ok(r.tls, `check ${i + 1} reported no certificate`);
+        assert.equal(r.tls.subject, 'example.test');
+        assert.equal(r.tls.valid, false); // self-signed, so not trusted, and the check says so
+      }
+    } finally { await new Promise((r) => s.close(r)); }
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
 test('rpc health: a lagging node, a wrong chain id and a dead node are told apart', async () => {

@@ -1,0 +1,87 @@
+{
+  "built_at": "2026-12-01T12:30:57.680Z",
+  "epoch": 94,
+  "excluded_wallet": "0x8b224783fe5b3c52b7db0cb9b1754f8812b75287",
+  "panels": {
+    "CRYPTO_PRICE_USD": [
+      {
+        "id": "4433",
+        "slug": "livecert",
+        "rank": 1,
+        "score": 0.996666
+      },
+      {
+        "id": "6110114",
+        "slug": "breadwinner-price",
+        "rank": 2,
+        "score": 0.991666
+      },
+      {
+        "id": "302",
+        "slug": "chainsight-oracle",
+        "rank": 3,
+        "score": 0.99
+      }
+    ],
+    "GAS_PRICE_GENERAL": [
+      {
+        "id": "190172",
+        "slug": "gas-publicnode-rpc",
+        "rank": 1,
+        "score": 0.1996
+      },
+      {
+        "id": "20260828",
+        "slug": "a1-preflight",
+        "rank": 2,
+        "score": 0.1918
+      },
+      {
+        "id": "8453",
+        "slug": "truvian-onchain-truth",
+        "rank": 3,
+        "score": 0.1816
+      }
+    ],
+    "VALIDATOR_PERFORMANCE_VERIFY_GENERAL": [
+      {
+        "id": "774921",
+        "slug": "verireceipt",
+        "rank": 1,
+        "score": 0.1995
+      },
+      {
+        "id": "302",
+        "slug": "chainsight-oracle",
+        "rank": 2,
+        "score": 0.1784
+      },
+      {
+        "id": "190168",
+        "slug": "val-beacon-publicnode",
+        "rank": 3,
+        "score": 0.1466
+      }
+    ],
+    "SSL_VERIFICATION_CERT": [
+      {
+        "id": "20260828",
+        "slug": "a1-preflight",
+        "rank": 3,
+        "score": 1
+      },
+      {
+        "id": "7312078",
+        "slug": "certcheck-dias",
+        "rank": 4,
+        "score": 1
+      },
+      {
+        "id": "7312077",
+        "slug": "certcheck-id",
+        "rank": 5,
+        "score": 1
+      }
+    ]
+  }
+}

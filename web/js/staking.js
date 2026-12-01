@@ -1,5 +1,5 @@
 import { h, $, clear, mountShell, boundary, kpi } from './ui.js';
-import { getIntel, num, chip, loading, problem, demoRow, worthKnowing, fill } from './intel-ui.js';
+import { getIntel, num, chip, loading, problem, demoRow, worthKnowing, fill, askTelegraph } from './intel-ui.js';
 
 mountShell('/staking');
 const root = $('#root');
@@ -40,7 +40,8 @@ function ethView(v) {
       kpi('Balance', `${(v.balance_gwei / 1e9).toFixed(4)} ETH`, 'Including rewards'),
       kpi('Last epoch', v.attestation_efficiency_pct == null ? 'n/a' : `${v.attestation_efficiency_pct}%`, v.attestation_efficiency_pct == null ? 'Not active' : 'Of the ideal reward'),
       kpi('Activated', v.activation_epoch == null ? 'n/a' : `Epoch ${num(v.activation_epoch)}`, v.exit_epoch == null ? 'No exit set' : `Exit epoch ${num(v.exit_epoch)}`)),
-    h('p', { class: 'small muted' }, v.summary));
+    h('p', { class: 'small muted' }, v.summary),
+    askTelegraph('staking', { kind: 'ethereum', validator: String(v.validator_index) }, 'Ask Telegraph about this validator'));
 }
 
 boundary(root, async () => {

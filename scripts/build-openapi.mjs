@@ -4,6 +4,7 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { TOOLS } from '../lib/tools.js';
 import { INTEL } from '../lib/intel/index.js';
+import { registrationFile, recorded, AGENT_REGISTRY, REGISTRY } from '../lib/erc8004.js';
 
 const BASE = process.env.PAYDATE_BASE || 'https://paydate.vercel.app';
 const check = process.argv.includes('--check');
@@ -24,7 +25,7 @@ for (const m of Object.values(INTEL)) {
   const tools = TOOLS.filter((x) => x.module === m.name).map((x) => x.name);
   paths[`/api/intel/${m.name}`] = { get: {
     operationId: `intel_${m.name}`, summary: m.title, description: `${m.blurb} ${m.use}${tools.length ? ` MCP tools: ${tools.join(', ')}.` : ''}`, tags: ['Intelligence'],
-    parameters: m.params.map((p) => param(p.name, { description: p.hint, type: TYPES[p.name] || 'string' }, false)),
+    parameters: [...m.params.map((p) => param(p.name, { description: p.hint, type: TYPES[p.name] || 'string' }, false)), ...(m.second ? [param('second_opinion', { description: 'Set to 1 to buy one independent answer from Telegraph (a miner that is not Paydate\'s own, $0.01 of test USDC) and score it against this answer. The reply gains a telegraph object. The MCP tools never do this.', type: 'string' }, false)] : [])],
     responses: { 200: ok(), 400: { description: 'The input was refused. The body has error and message.', content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } } }, 429: { description: 'Too many requests from one address.' } },
   } };
 }
@@ -59,12 +60,14 @@ const card = {
   defaultOutputModes: ['application/json'],
   skills: TOOLS.map((t) => ({ id: t.name, name: t.title, description: t.description, tags: [t.kind === 'miner' ? 'telegraph-miner' : 'intelligence', ...(t.intent ? [t.intent] : [])], inputSchema: t.inputSchema })),
   registrations: {
-    erc8004: { status: 'draft', note: 'Not registered on chain. This card is the document an ERC-8004 registration would point at.' },
-    telegraph: { miner_registration: 6207, network: 'Telegraph devnode on Sepolia' },
+    erc8004: recorded()
+      ? { status: 'registered', network: REGISTRY.network, agentRegistry: AGENT_REGISTRY, agentId: Number(recorded().agentId), transaction: recorded().transaction, registrationFile: `${BASE}/.well-known/agent-registration.json` }
+      : { status: 'not registered', note: 'The registration file is published. No agentId has been minted yet.' },
+    telegraph: { miner_registration: 6301, network: 'Telegraph devnode on Sepolia' },
   },
 };
 
-const out = [['web/openapi.json', spec], ['web/agent-card.json', card]];
+const out = [['web/openapi.json', spec], ['web/agent-card.json', card], ['web/agent-registration.json', registrationFile()]];
 let stale = false;
 for (const [file, obj] of out) {
   const text = `${JSON.stringify(obj, null, 2)}\n`;

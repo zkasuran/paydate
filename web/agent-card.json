@@ -435,11 +435,11 @@
   ],
   "registrations": {
     "erc8004": {
-      "status": "draft",
-      "note": "Not registered on chain. This card is the document an ERC-8004 registration would point at."
+      "status": "not registered",
+      "note": "The registration file is published. No agentId has been minted yet."
     },
     "telegraph": {
-      "miner_registration": 6207,
+      "miner_registration": 6301,
       "network": "Telegraph devnode on Sepolia"
     }
   }

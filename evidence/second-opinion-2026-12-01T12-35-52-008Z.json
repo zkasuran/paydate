@@ -1,0 +1,326 @@
+{
+ "at": "2026-12-01T12:35:52.008Z",
+ "node": "https://devnode.telegraphprotocol.com",
+ "purchases": 9,
+ "cost_usd": 0.09,
+ "answers_used": 8,
+ "verified_by_node": 8,
+ "rows": [
+  {
+   "module": "stable",
+   "input": {
+    "asset": "USDC"
+   },
+   "status": "agrees",
+   "intent": "CRYPTO_PRICE_USD",
+   "checks": "the price of the token",
+   "params": {
+    "symbol": "USDC"
+   },
+   "measured": 0.9997890210000001,
+   "answer": 0.99976,
+   "score": 1,
+   "detail": "0.003% from the reference, tolerance 1%",
+   "miner": {
+    "id": "4433",
+    "slug": "livecert",
+    "name": "LiveCert — Sourced Answers for Agents",
+    "rank": 1
+   },
+   "served_by": "4433",
+   "cost_usd": 0.01,
+   "signal_hash": "0x7be398d18293b66c335b70db9cdd651d78bfde7a321ddfdba45831f15f6823b6",
+   "signal_verified": true,
+   "receipt_url": "https://devnode.telegraphprotocol.com/engine/v1/signal/0x7be398d18293b66c335b70db9cdd651d78bfde7a321ddfdba45831f15f6823b6",
+   "tried": [
+    {
+     "miner": "livecert",
+     "id": "4433",
+     "bought": true,
+     "answered": true,
+     "cost_usd": 0.01,
+     "error": null
+    }
+   ],
+   "as_of": "2026-12-01T12:35:10.119Z"
+  },
+  {
+   "module": "stable",
+   "input": {
+    "asset": "USDT"
+   },
+   "status": "agrees",
+   "intent": "CRYPTO_PRICE_USD",
+   "checks": "the price of the token",
+   "params": {
+    "symbol": "USDT"
+   },
+   "measured": 0.9989,
+   "answer": 0.99891,
+   "score": 1,
+   "detail": "0.001% from the reference, tolerance 1%",
+   "miner": {
+    "id": "4433",
+    "slug": "livecert",
+    "name": "LiveCert — Sourced Answers for Agents",
+    "rank": 1
+   },
+   "served_by": "4433",
+   "cost_usd": 0.01,
+   "signal_hash": "0x130dc8ba78050e325492286281156683a7e16e4e4286c65638eb63efa0a12456",
+   "signal_verified": true,
+   "receipt_url": "https://devnode.telegraphprotocol.com/engine/v1/signal/0x130dc8ba78050e325492286281156683a7e16e4e4286c65638eb63efa0a12456",
+   "tried": [
+    {
+     "miner": "livecert",
+     "id": "4433",
+     "bought": true,
+     "answered": true,
+     "cost_usd": 0.01,
+     "error": null
+    }
+   ],
+   "as_of": "2026-12-01T12:35:11.954Z"
+  },
+  {
+   "module": "stable",
+   "input": {
+    "asset": "DAI"
+   },
+   "status": "agrees",
+   "intent": "CRYPTO_PRICE_USD",
+   "checks": "the price of the token",
+   "params": {
+    "symbol": "DAI"
+   },
+   "measured": 0.9999938390290439,
+   "answer": 0.9995518574349131,
+   "score": 0.98,
+   "detail": "0.044% from the reference, tolerance 1%",
+   "miner": {
+    "id": "4433",
+    "slug": "livecert",
+    "name": "LiveCert — Sourced Answers for Agents",
+    "rank": 1
+   },
+   "served_by": "4433",
+   "cost_usd": 0.01,
+   "signal_hash": "0x3e6a29cec2c1e3c24e317c703418c0fbe1fa102de246db226244830e7a187173",
+   "signal_verified": true,
+   "receipt_url": "https://devnode.telegraphprotocol.com/engine/v1/signal/0x3e6a29cec2c1e3c24e317c703418c0fbe1fa102de246db226244830e7a187173",
+   "tried": [
+    {
+     "miner": "livecert",
+     "id": "4433",
+     "bought": true,
+     "answered": true,
+     "cost_usd": 0.01,
+     "error": null
+    }
+   ],
+   "as_of": "2026-12-01T12:35:13.778Z"
+  },
+  {
+   "module": "rails",
+   "input": {
+    "amount": "5000",
+    "recipients": "20",
+    "chains": "ethereum,base,arbitrum,optimism,polygon,bsc"
+   },
+   "status": "agrees",
+   "intent": "GAS_PRICE_GENERAL",
+   "checks": "the gas price of the cheapest EVM chain",
+   "params": {
+    "chain": "optimism"
+   },
+   "measured": 0.001005,
+   "answer": 0.001,
+   "score": 0.9902,
+   "detail": "0.498% from the reference, tolerance 25%",
+   "miner": {
+    "id": "20260828",
+    "slug": "a1-preflight",
+    "name": "PREFLIGHT Infrastructure Signals",
+    "rank": 2
+   },
+   "served_by": "20260828",
+   "cost_usd": 0.01,
+   "signal_hash": "0x80de266bcb0d72956008016222e46240653f9f9ef855d79fced39697fd8fc305",
+   "signal_verified": true,
+   "receipt_url": "https://devnode.telegraphprotocol.com/engine/v1/signal/0x80de266bcb0d72956008016222e46240653f9f9ef855d79fced39697fd8fc305",
+   "tried": [
+    {
+     "miner": "gas-publicnode-rpc",
+     "id": "190172",
+     "bought": true,
+     "answered": false,
+     "cost_usd": 0.01,
+     "error": null
+    },
+    {
+     "miner": "a1-preflight",
+     "id": "20260828",
+     "bought": true,
+     "answered": true,
+     "cost_usd": 0.01,
+     "error": null
+    }
+   ],
+   "as_of": "2026-12-01T12:35:34.820Z"
+  },
+  {
+   "module": "staking",
+   "input": {
+    "kind": "ethereum",
+    "validator": "400000"
+   },
+   "status": "agrees",
+   "intent": "VALIDATOR_PERFORMANCE_VERIFY_GENERAL",
+   "checks": "the validator's effective balance",
+   "params": {
+    "validator_index": "400000"
+   },
+   "measured": 32000000000,
+   "answer": 32000000000,
+   "score": 1,
+   "detail": "0.000% from the reference, tolerance 0.1%",
+   "miner": {
+    "id": "774921",
+    "slug": "verireceipt",
+    "name": "VeriReceipt Deterministic Oracle",
+    "rank": 1
+   },
+   "served_by": "774921",
+   "cost_usd": 0.01,
+   "signal_hash": "0x92bd6487e8e316f6db08584bc6902460624606612226de068ce2d12ca0582162",
+   "signal_verified": true,
+   "receipt_url": "https://devnode.telegraphprotocol.com/engine/v1/signal/0x92bd6487e8e316f6db08584bc6902460624606612226de068ce2d12ca0582162",
+   "tried": [
+    {
+     "miner": "verireceipt",
+     "id": "774921",
+     "bought": true,
+     "answered": true,
+     "cost_usd": 0.01,
+     "error": null
+    }
+   ],
+   "as_of": "2026-12-01T12:35:40.600Z"
+  },
+  {
+   "module": "staking",
+   "input": {
+    "kind": "ethereum",
+    "validator": "1200000"
+   },
+   "status": "agrees",
+   "intent": "VALIDATOR_PERFORMANCE_VERIFY_GENERAL",
+   "checks": "the validator's effective balance",
+   "params": {
+    "validator_index": "1200000"
+   },
+   "measured": 32000000000,
+   "answer": 32000000000,
+   "score": 1,
+   "detail": "0.000% from the reference, tolerance 0.1%",
+   "miner": {
+    "id": "774921",
+    "slug": "verireceipt",
+    "name": "VeriReceipt Deterministic Oracle",
+    "rank": 1
+   },
+   "served_by": "774921",
+   "cost_usd": 0.01,
+   "signal_hash": "0xccc51dff016f66654e0f3fc28dc108cca95870f6c8bd69e7cbc54fc3cfb54ddc",
+   "signal_verified": true,
+   "receipt_url": "https://devnode.telegraphprotocol.com/engine/v1/signal/0xccc51dff016f66654e0f3fc28dc108cca95870f6c8bd69e7cbc54fc3cfb54ddc",
+   "tried": [
+    {
+     "miner": "verireceipt",
+     "id": "774921",
+     "bought": true,
+     "answered": true,
+     "cost_usd": 0.01,
+     "error": null
+    }
+   ],
+   "as_of": "2026-12-01T12:35:45.270Z"
+  },
+  {
+   "module": "infra",
+   "input": {
+    "url": "https://example.com"
+   },
+   "status": "agrees",
+   "intent": "SSL_VERIFICATION_CERT",
+   "checks": "whether the certificate is valid",
+   "params": {
+    "host": "example.com"
+   },
+   "measured": true,
+   "answer": true,
+   "score": 1,
+   "detail": "both say yes",
+   "miner": {
+    "id": "20260828",
+    "slug": "a1-preflight",
+    "name": "PREFLIGHT Infrastructure Signals",
+    "rank": 3
+   },
+   "served_by": "20260828",
+   "cost_usd": 0.01,
+   "signal_hash": "0x86433c61ea058bf33989eb664318db3f899983fb007e60fbed17161721e79407",
+   "signal_verified": true,
+   "receipt_url": "https://devnode.telegraphprotocol.com/engine/v1/signal/0x86433c61ea058bf33989eb664318db3f899983fb007e60fbed17161721e79407",
+   "tried": [
+    {
+     "miner": "a1-preflight",
+     "id": "20260828",
+     "bought": true,
+     "answered": true,
+     "cost_usd": 0.01,
+     "error": null
+    }
+   ],
+   "as_of": "2026-12-01T12:35:48.885Z"
+  },
+  {
+   "module": "infra",
+   "input": {
+    "url": "https://ethereum.org"
+   },
+   "status": "agrees",
+   "intent": "SSL_VERIFICATION_CERT",
+   "checks": "whether the certificate is valid",
+   "params": {
+    "host": "ethereum.org"
+   },
+   "measured": true,
+   "answer": true,
+   "score": 1,
+   "detail": "both say yes",
+   "miner": {
+    "id": "20260828",
+    "slug": "a1-preflight",
+    "name": "PREFLIGHT Infrastructure Signals",
+    "rank": 3
+   },
+   "served_by": "20260828",
+   "cost_usd": 0.01,
+   "signal_hash": "0xc9f58a1828e1388ba3c057f153572f765aec04508ca4bb4ffa0d8bf84af03805",
+   "signal_verified": true,
+   "receipt_url": "https://devnode.telegraphprotocol.com/engine/v1/signal/0xc9f58a1828e1388ba3c057f153572f765aec04508ca4bb4ffa0d8bf84af03805",
+   "tried": [
+    {
+     "miner": "a1-preflight",
+     "id": "20260828",
+     "bought": true,
+     "answered": true,
+     "cost_usd": 0.01,
+     "error": null
+    }
+   ],
+   "as_of": "2026-12-01T12:35:52.007Z"
+  }
+ ]
+}

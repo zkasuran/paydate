@@ -1,5 +1,5 @@
 import { h, $, clear, mountShell, boundary, kpi } from './ui.js';
-import { getIntel, usdShort, signed, num, chip, bar, loading, problem, demoRow, worthKnowing, fill, chainName } from './intel-ui.js';
+import { getIntel, usdShort, signed, num, chip, bar, loading, problem, demoRow, worthKnowing, fill, chainName, askTelegraph } from './intel-ui.js';
 
 mountShell('/stablecoins');
 const root = $('#root');
@@ -26,6 +26,7 @@ function detailView(d) {
           h('p', { class: 'small muted' }, oc.note), h('a', { class: 'small', href: oc.explorer, rel: 'noopener' }, `Token on the ${chainName(oc.chain)} explorer`))
           : h('p', { class: 'small muted mt' }, oc?.error || 'This token is not on the Paydate contract list yet, so only the index figures are shown.'))),
     worthKnowing(d.flags),
+    askTelegraph('stable', { asset: d.symbol }, `Ask Telegraph about the ${d.symbol} price`),
     h('p', { class: 'tiny muted' }, `Read ${new Date(d.as_of).toLocaleTimeString()}. ${d.source}.`));
 }
 

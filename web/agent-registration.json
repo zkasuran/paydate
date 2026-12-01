@@ -1,0 +1,26 @@
+{
+  "type": "https://eips.ethereum.org/EIPS/eip-8004#registration-v1",
+  "name": "Paydate treasury intelligence",
+  "description": "Read-only treasury intelligence for DAOs that pay contributors in USDC: pool depth, balances, transactions, supply, prices and gas on Solana and seven EVM chains, stablecoin health, staking choices, payment rail costs and endpoint health. Sixteen tools over MCP and OpenAPI. It drafts and never signs or sends. Optional second opinions are bought from independent Telegraph miners.",
+  "image": "https://paydate.vercel.app/favicon.svg",
+  "services": [
+    {
+      "name": "web",
+      "endpoint": "https://paydate.vercel.app/"
+    },
+    {
+      "name": "MCP",
+      "endpoint": "https://paydate.vercel.app/api/mcp",
+      "version": "2025-06-18"
+    },
+    {
+      "name": "OpenAPI",
+      "endpoint": "https://paydate.vercel.app/openapi.json",
+      "version": "3.1.0"
+    }
+  ],
+  "x402Support": false,
+  "active": true,
+  "registrations": [],
+  "supportedTrust": []
+}

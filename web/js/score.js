@@ -59,6 +59,8 @@ export const PROFILES = {
   GAS_PRICE_GENERAL: { field: 'gas_price_gwei', kind: 'reltol', tolBps: 2500, trust: 'measured', unit: 'gwei' },
   ONCHAIN_METRIC_VERIFY_GENERAL: { field: 'balance_gwei', kind: 'reltol', tolBps: 10, trust: 'measured', unit: 'Gwei', zeroAbs: 1e-9 },
   VALIDATOR_PERFORMANCE_VERIFY_GENERAL: { field: 'effective_balance', kind: 'reltol', tolBps: 10, trust: 'measured', unit: 'gwei', zeroAbs: 1e-9 },
+  // A yes or no fact the chain-side reading settles. Used to score a bought answer in the endpoint health second opinion.
+  SSL_VERIFICATION_CERT: { field: 'certificate_valid', kind: 'bool', trust: 'measured', unit: null },
 };
 
 const verdictOf = (score) => (score >= 7500 ? 'agrees' : score >= 2500 ? 'loose' : 'disagrees');
@@ -95,6 +97,13 @@ export function judgeIntent(intent, answer, reference) {
     const rb = asNumber(r.block_number);
     if (ab != null && rb != null && ab === rb) return { score: 10000, verdict: 'agrees', reason: 'status and slot match' };
     return { score: 5000, verdict: 'loose', reason: ab == null ? 'status matches, no slot given' : `status matches, slot ${ab} is not ${rb}` };
+  }
+  if (p.kind === 'bool') {
+    const yn = (v) => { const x = typeof v === 'object' && v ? v[p.field] : v; return x === true || /^(true|yes|valid|1)$/i.test(String(x)) ? true : x === false || /^(false|no|invalid|0)$/i.test(String(x)) ? false : null; };
+    const a = yn(answer);
+    const r = yn(reference);
+    if (a == null || r == null) return { score: 0, verdict: 'unusable', reason: 'not a yes or no' };
+    return a === r ? { score: 10000, verdict: 'agrees', reason: `both say ${r ? 'yes' : 'no'}` } : { score: 0, verdict: 'disagrees', reason: `the answer says ${a ? 'yes' : 'no'}, the reading says ${r ? 'yes' : 'no'}` };
   }
   const read = (v) => asNumber(typeof v === 'object' && v ? v[p.field] : v);
   const a = read(answer);

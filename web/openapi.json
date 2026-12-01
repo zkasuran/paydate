@@ -493,6 +493,15 @@
             "schema": {
               "type": "integer"
             }
+          },
+          {
+            "name": "second_opinion",
+            "in": "query",
+            "required": false,
+            "description": "Set to 1 to buy one independent answer from Telegraph (a miner that is not Paydate's own, $0.01 of test USDC) and score it against this answer. The reply gains a telegraph object. The MCP tools never do this.",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -594,6 +603,15 @@
             "schema": {
               "type": "integer"
             }
+          },
+          {
+            "name": "second_opinion",
+            "in": "query",
+            "required": false,
+            "description": "Set to 1 to buy one independent answer from Telegraph (a miner that is not Paydate's own, $0.01 of test USDC) and score it against this answer. The reply gains a telegraph object. The MCP tools never do this.",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -647,6 +665,15 @@
             "in": "query",
             "required": false,
             "description": "ethereum, base, arbitrum, optimism, polygon, avalanche, bsc or solana",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "second_opinion",
+            "in": "query",
+            "required": false,
+            "description": "Set to 1 to buy one independent answer from Telegraph (a miner that is not Paydate's own, $0.01 of test USDC) and score it against this answer. The reply gains a telegraph object. The MCP tools never do this.",
             "schema": {
               "type": "string"
             }
@@ -712,6 +739,15 @@
             "in": "query",
             "required": false,
             "description": "Comma list, default all eight",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "second_opinion",
+            "in": "query",
+            "required": false,
+            "description": "Set to 1 to buy one independent answer from Telegraph (a miner that is not Paydate's own, $0.01 of test USDC) and score it against this answer. The reply gains a telegraph object. The MCP tools never do this.",
             "schema": {
               "type": "string"
             }

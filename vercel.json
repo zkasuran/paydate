@@ -60,6 +60,10 @@
     {
       "source": "/mcp",
       "destination": "/api/mcp"
+    },
+    {
+      "source": "/.well-known/agent-registration.json",
+      "destination": "/agent-registration.json"
     }
   ]
 }

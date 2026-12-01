@@ -1,5 +1,5 @@
 import { h, $, clear, mountShell, boundary, kpi } from './ui.js';
-import { getIntel, num, chip, loading, problem, demoRow, worthKnowing, fill } from './intel-ui.js';
+import { getIntel, num, chip, loading, problem, demoRow, worthKnowing, fill, askTelegraph } from './intel-ui.js';
 
 mountShell('/infra');
 const root = $('#root');
@@ -22,7 +22,8 @@ function urlView(d) {
       h('div', { class: 'card' }, h('h3', {}, 'Security headers'),
         h('div', { class: 'pill-row' }, [['HSTS', sec.hsts], ['Content security policy', sec.csp], ['No sniffing', sec.x_content_type_options], ['Frame protection', sec.frame_protection]].map(([k, ok]) => chip(`${k}: ${ok ? 'yes' : 'no'}`, ok ? 'ok' : ''))),
         d.tls ? h('p', { class: 'small muted mt' }, `Certificate for ${d.tls.names.slice(0, 3).join(', ') || d.tls.subject}. Valid ${d.tls.valid_from.slice(0, 10)} to ${d.tls.valid_to.slice(0, 10)}, ${d.tls.protocol || 'TLS'}.`) : null)),
-    worthKnowing(d.flags));
+    worthKnowing(d.flags),
+    d.tls ? askTelegraph('infra', { url: d.url }, 'Ask Telegraph about the certificate') : null);
 }
 
 function rpcView(d) {
