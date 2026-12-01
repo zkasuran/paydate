@@ -15,6 +15,7 @@ import { failureBody, readQuery, refusal, serve, MODULES } from '../lib/miners/i
 import { fail } from '../lib/miners/common.js';
 import { getTx } from '../web/js/api.js';
 import { CAPABILITIES, byName } from '../web/js/catalog.js';
+import * as evm from '../lib/evm.js';
 import { summarizePairs } from '../lib/dexscreener.js';
 
 const key = (n) => { const b = Buffer.alloc(32); b.fill(n); return b; };
@@ -107,8 +108,9 @@ test('balance: native SOL, a token summed over accounts and a token account read
 });
 
 test('balance: EVM inputs, mints and huge owners are refused with codes', async () => {
-  await assert.rejects(balance.answer({ address: 'vitalik.eth', chain: 'ethereum' }), (e) => e.code === 'unsupported_chain');
-  await assert.rejects(balance.answer({ address: '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045', chain: 'ethereum' }), (e) => e.code === 'unsupported_chain');
+  await assert.rejects(balance.answer({ address: 'vitalik.eth', chain: 'ethereum' }), (e) => e.code === 'bad_input');
+  await assert.rejects(balance.answer({ address: '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045aa', chain: 'ethereum' }, { evm }), (e) => e.code === 'bad_input');
+  await assert.rejects(balance.answer({ address: '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045', chain: 'cosmos' }, { evm }), (e) => e.code === 'unsupported_chain');
   await assert.rejects(balance.answer({ address: addr(5), chain: 'base' }, { sol: solDeps(), resolveToken: resolveJup }), (e) => e.code === 'unsupported_chain');
   await assert.rejects(balance.answer({ address: addr(5), chain: 'solana' }, { resolveToken: resolveJup, sol: solDeps({ parsedAccounts: async () => [{ data: { parsed: { type: 'mint', info: {} } } }] }) }), (e) => e.code === 'bad_input');
   await assert.rejects(balance.answer({ address: addr(5), chain: 'solana', token: 'JUP' }, { resolveToken: resolveJup, sol: solDeps({ tokenBalance: async () => { throw Object.assign(new Error('response too large'), { code: 'too_large' }); } }) }), (e) => e.code === 'too_many_accounts');
@@ -141,7 +143,8 @@ test('tx: failed, unknown and EVM signatures', async () => {
   assert.equal(none.status, 'not_found');
   const pending = await tx.answer({ tx_hash: signature, chain: 'solana' }, { sol: { transaction: async () => null, signatureStatus: async () => ({ confirmationStatus: 'processed', slot: 9 }) } });
   assert.equal(pending.status, 'pending');
-  await assert.rejects(tx.answer({ tx_hash: `0x${'ab'.repeat(32)}`, chain: 'ethereum' }), (e) => e.code === 'unsupported_chain');
+  await assert.rejects(tx.answer({ tx_hash: `0x${'ab'.repeat(31)}`, chain: 'ethereum' }, { sol: {}, evm }), (e) => e.code === 'bad_input');
+  await assert.rejects(tx.answer({ tx_hash: `0x${'ab'.repeat(32)}`, chain: 'cosmos' }, { sol: {}, evm }), (e) => e.code === 'unsupported_chain');
   await assert.rejects(tx.answer({ tx_hash: 'abc', chain: 'solana' }), (e) => e.code === 'bad_input');
   assert.equal(tx.validSignature(toBase58(randomBytes(64))), true);
   assert.equal(tx.validSignature(toBase58(randomBytes(32))), false);
@@ -238,7 +241,7 @@ test('every catalog entry has a miner module, demos for its params and a unique 
   assert.equal(res.code, 404);
   await serve('tx', { method: 'DELETE', query: {} }, res, guard);
   assert.equal(res.code, 405);
-  await serve('tx', { method: 'GET', query: { tx_hash: '0x' + '1'.repeat(64), chain: 'ethereum' } }, res, guard);
+  await serve('tx', { method: 'GET', query: { tx_hash: '0x' + '1'.repeat(64), chain: 'cosmos' } }, res, guard);
   assert.equal(res.code, 200); // a refusal is an answer: see the refusal tests below
   assert.equal(res.body.http_status_original, 422);
   assert.equal(byName.tx.intent, 'ONCHAIN_TX_LOOKUP_GENERAL');

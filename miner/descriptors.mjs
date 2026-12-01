@@ -10,4 +10,8 @@ export const DESCRIPTORS = [
     template: 'treasury-solana.yaml', rendered: 'paydate-solana-treasury.yaml',
     note: 'Same slug and id, seven intents. Register with updateMiner on 6207 so the live miner gains the new intents.',
   },
+  {
+    template: 'treasury-multichain.yaml', rendered: 'paydate-treasury-multichain.yaml',
+    note: 'Same slug and id, ten intents on Solana and seven EVM chains. Register with updateMiner on 6207 so the live miner gains them.',
+  },
 ];

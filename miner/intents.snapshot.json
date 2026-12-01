@@ -1,6 +1,6 @@
 {
  "source": "https://devnode.telegraphprotocol.com/engine/v1/intents/<intent>",
- "fetched_at": "2026-11-30T17:40:00Z",
+ "fetched_at": "2026-12-01T08:28:36.276Z",
  "intents": {
   "CRYPTO_PRICE_USD": {
    "class": "deterministic",
@@ -44,7 +44,7 @@
       "type": "number",
       "unit": "US dollars",
       "range": [
-       1e-06,
+       0.000001,
        10000000
       ],
       "scored": true
@@ -134,6 +134,83 @@
     "served_by": "FINANCIAL_DATA"
    }
   },
+  "GAS_PRICE_GENERAL": {
+   "class": "judgment",
+   "family": "GAS_PRICE",
+   "lifecycle": "active",
+   "evaluation": {
+    "kind": "judgment",
+    "via": "generic",
+    "bootstrap_evaluator": false
+   },
+   "request": {
+    "params": [
+     {
+      "name": "chain",
+      "type": "string",
+      "required": true,
+      "description": "Blockchain network, e.g. ethereum"
+     }
+    ],
+    "schema_version": 3,
+    "served_by": "GAS_PRICE"
+   },
+   "response": {
+    "fields": [
+     {
+      "name": "chain",
+      "description": "The chain the gas price is for",
+      "type": "string",
+      "off_chain": true
+     },
+     {
+      "name": "gas_price_gwei",
+      "description": "Current gas price in gwei",
+      "type": "number",
+      "unit": "gwei",
+      "unit_aliases": {
+       "wei": 1e-9
+      },
+      "range": [
+       0,
+       100000
+      ],
+      "scored": true,
+      "decimals": 6,
+      "aliases": [
+       "gas",
+       "gas fee",
+       "gas fees",
+       "gwei"
+      ]
+     },
+     {
+      "name": "transfer_fee_usd",
+      "description": "Estimated US dollar cost of a standard 21,000-gas transfer",
+      "type": "number",
+      "unit": "USD",
+      "range": [
+       0,
+       10000
+      ],
+      "decimals": 6,
+      "off_chain": true,
+      "aliases": [
+       "transfer fee",
+       "transaction fee"
+      ]
+     },
+     {
+      "name": "as_of",
+      "description": "Timestamp of the reading",
+      "type": "string",
+      "off_chain": true
+     }
+    ],
+    "format_version": 3,
+    "served_by": "GAS_PRICE"
+   }
+  },
   "LIQUIDITY_DEPTH_VERIFY_GENERAL": {
    "class": "judgment",
    "family": "LIQUIDITY_DEPTH_VERIFY",
@@ -178,6 +255,111 @@
     ],
     "format_version": 3,
     "served_by": "LIQUIDITY_DEPTH_VERIFY"
+   }
+  },
+  "ONCHAIN_METRIC_VERIFY_GENERAL": {
+   "class": "judgment",
+   "family": "ONCHAIN_METRIC_VERIFY",
+   "lifecycle": "active",
+   "evaluation": {
+    "kind": "judgment",
+    "via": "generic",
+    "bootstrap_evaluator": false
+   },
+   "request": {
+    "params": [
+     {
+      "name": "address",
+      "type": "string",
+      "required": true,
+      "description": "Wallet address"
+     },
+     {
+      "name": "block",
+      "type": "integer",
+      "required": true,
+      "description": "Block number to read the balance at",
+      "min": 0,
+      "max": 1000000000000
+     },
+     {
+      "name": "chain",
+      "type": "enum",
+      "description": "Chain to read: ethereum (mainnet), polygon (PoS) or arbitrum (One)",
+      "allowed": [
+       "ethereum",
+       "polygon",
+       "arbitrum"
+      ],
+      "default": "ethereum"
+     },
+     {
+      "name": "metric",
+      "type": "enum",
+      "description": "What to read for the address at the block: balance (native-coin balance, in Gwei) or tx_count (its nonce)",
+      "allowed": [
+       "balance",
+       "tx_count"
+      ],
+      "default": "balance"
+     }
+    ],
+    "schema_version": 4,
+    "served_by": "ONCHAIN_METRIC_VERIFY"
+   },
+   "response": {
+    "fields": [
+     {
+      "name": "balance_gwei",
+      "description": "Native-coin balance of {key}, in Gwei (1 ETH or 1 POL = 1000000000 Gwei)",
+      "type": "number",
+      "unit": "Gwei",
+      "unit_aliases": {
+       "ETH": 1000000000,
+       "MATIC": 1000000000,
+       "POL": 1000000000,
+       "wei": 1e-9
+      },
+      "range": [
+       0,
+       100000000000000000000
+      ],
+      "user_description": "Native-coin balance that answers this request, in Gwei: {query}",
+      "scored": true,
+      "decimals": 6
+     },
+     {
+      "name": "address",
+      "description": "The address whose balance is reported",
+      "type": "string",
+      "off_chain": true
+     },
+     {
+      "name": "block",
+      "description": "The block the balance was read at",
+      "type": "string",
+      "off_chain": true
+     },
+     {
+      "name": "chain",
+      "description": "The chain the balance is on",
+      "type": "string",
+      "off_chain": true
+     },
+     {
+      "name": "tx_count",
+      "description": "Transactions the address has sent up to that block (its nonce)",
+      "type": "integer",
+      "range": [
+       0,
+       1000000000000
+      ],
+      "user_description": "Transactions sent by the address (its nonce) that answers this request: {query}",
+      "off_chain": true
+     }
+    ],
+    "format_version": 4,
+    "served_by": "ONCHAIN_METRIC_VERIFY"
    }
   },
   "ONCHAIN_TX_LOOKUP_GENERAL": {
@@ -383,6 +565,51 @@
     ],
     "format_version": 3,
     "served_by": "TVL_LOOKUP"
+   }
+  },
+  "VALIDATOR_PERFORMANCE_VERIFY_GENERAL": {
+   "class": "judgment",
+   "family": "VALIDATOR_PERFORMANCE_VERIFY",
+   "lifecycle": "active",
+   "evaluation": {
+    "kind": "judgment",
+    "via": "generic",
+    "bootstrap_evaluator": false
+   },
+   "request": {
+    "params": [
+     {
+      "name": "validator_index",
+      "type": "integer",
+      "required": true,
+      "description": "Ethereum beacon-chain validator index",
+      "min": 0,
+      "max": 1000000000
+     }
+    ],
+    "schema_version": 3,
+    "served_by": "VALIDATOR_PERFORMANCE_VERIFY"
+   },
+   "response": {
+    "fields": [
+     {
+      "name": "effective_balance",
+      "description": "Effective balance of Ethereum beacon-chain validator index {index}, in gwei (32 ETH = 32000000000 gwei)",
+      "type": "number",
+      "unit": "gwei",
+      "unit_aliases": {
+       "ETH": 1000000000
+      },
+      "range": [
+       0,
+       2100000000000
+      ],
+      "scored": true,
+      "decimals": 6
+     }
+    ],
+    "format_version": 3,
+    "served_by": "VALIDATOR_PERFORMANCE_VERIFY"
    }
   },
   "WALLET_BALANCE_CHECK_GENERAL": {
