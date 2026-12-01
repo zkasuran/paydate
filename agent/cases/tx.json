@@ -26,5 +26,19 @@
    "tx_hash": "5VfYmGC8bvGj6tFzqQ2WYn8v2s5fCq6dXu3Lw5L7xQyHk7gq9yZbB8nC4mJ2nV3pR7tS1uW6xY9zA2bC3dE4fG5h",
    "chain": "solana"
   }
+ },
+ {
+  "name": "A USDC transfer on Ethereum",
+  "params": {
+   "tx_hash": "0xda2b470ab103aef206b641a264f30d5b6945d4dcada66eb1800a7bacbdd7faab",
+   "chain": "ethereum"
+  }
+ },
+ {
+  "name": "The first Ethereum transfer",
+  "params": {
+   "tx_hash": "0x5c504ed432cb51138bcf09aa5e8a410dd4a1e204ef84bfed1be16dfba1b22060",
+   "chain": "ethereum"
+  }
  }
 ]

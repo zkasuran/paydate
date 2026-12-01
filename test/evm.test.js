@@ -319,3 +319,15 @@ test('the wider token list answers for symbols the verified list lacks, and a co
   assert.equal(r.confidence, 0.93);
   assert.ok(typeof loadTokenList === 'function');
 });
+
+test('the benchmark has cases for every capability it can buy, and each case carries the required parameters', async () => {
+  const { readFileSync, existsSync } = await import('node:fs');
+  const { CAPABILITIES } = await import('../web/js/catalog.js');
+  for (const c of CAPABILITIES.filter((x) => x.name !== 'liquidity')) {
+    const file = new URL(`../agent/cases/${c.name}.json`, import.meta.url);
+    assert.ok(existsSync(file), `agent/cases/${c.name}.json`);
+    const cases = JSON.parse(readFileSync(file, 'utf8'));
+    assert.ok(cases.length >= 2, c.name);
+    for (const k of cases) for (const p of c.params.filter((x) => x.required && x.name !== 'chain')) assert.ok(k.params[p.name], `${c.name} case "${k.name}" misses ${p.name}`);
+  }
+});

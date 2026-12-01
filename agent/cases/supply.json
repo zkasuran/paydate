@@ -28,5 +28,18 @@
   "params": {
    "token": "PYTH"
   }
+ },
+ {
+  "name": "USDC on Base",
+  "params": {
+   "token": "USDC on Base"
+  }
+ },
+ {
+  "name": "PYUSD on Ethereum",
+  "params": {
+   "token": "PYUSD",
+   "chain": "ethereum"
+  }
  }
 ]

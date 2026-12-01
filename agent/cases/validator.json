@@ -1,0 +1,26 @@
+[
+ {
+  "name": "Validator 400000",
+  "params": {
+   "validator_index": "400000"
+  }
+ },
+ {
+  "name": "Validator 1200000",
+  "params": {
+   "validator_index": "1200000"
+  }
+ },
+ {
+  "name": "Validator 1800000",
+  "params": {
+   "validator_index": "1800000"
+  }
+ },
+ {
+  "name": "Validator 1000000",
+  "params": {
+   "validator_index": "1000000"
+  }
+ }
+]

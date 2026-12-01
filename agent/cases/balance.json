@@ -36,5 +36,28 @@
    "address": "2WLWEuKDgkDUccTpbwYp1GToYktiSB1cXvreHUwiSUVP",
    "chain": "solana"
   }
+ },
+ {
+  "name": "ETH of vitalik.eth by ENS name",
+  "params": {
+   "address": "vitalik.eth",
+   "chain": "ethereum"
+  }
+ },
+ {
+  "name": "USDC held by Circle's Ethereum treasury",
+  "params": {
+   "address": "0x55FE002aefF02F77364de339a1292923A15844B8",
+   "chain": "ethereum",
+   "token": "USDC"
+  }
+ },
+ {
+  "name": "USDC in a Base liquidity pool",
+  "params": {
+   "address": "0xd0b53D9277642d899DF5C87A3966A349A798F224",
+   "chain": "base",
+   "token": "USDC"
+  }
  }
 ]

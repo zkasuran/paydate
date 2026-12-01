@@ -1,0 +1,44 @@
+[
+ {
+  "name": "Gas on ethereum",
+  "params": {
+   "chain": "ethereum"
+  }
+ },
+ {
+  "name": "Gas on base",
+  "params": {
+   "chain": "base"
+  }
+ },
+ {
+  "name": "Gas on arbitrum",
+  "params": {
+   "chain": "arbitrum"
+  }
+ },
+ {
+  "name": "Gas on optimism",
+  "params": {
+   "chain": "optimism"
+  }
+ },
+ {
+  "name": "Gas on polygon",
+  "params": {
+   "chain": "polygon"
+  }
+ },
+ {
+  "name": "Gas on avalanche",
+  "params": {
+   "chain": "avalanche"
+  }
+ },
+ {
+  "name": "Gas on bsc",
+  "params": {
+   "chain": "bsc"
+  }
+ }
+]
