@@ -25,6 +25,7 @@ const n = (x, d = 6) => Number(x).toLocaleString('en-US', { maximumFractionDigit
 const usd = (x) => (x >= 1e9 ? `$${(x / 1e9).toFixed(2)} billion` : x >= 1e6 ? `$${(x / 1e6).toFixed(2)} million` : x >= 1 ? `$${n(x, 2)}` : `$${Number(x).toPrecision(4)}`);
 const when = (iso) => String(iso || new Date().toISOString()).slice(0, 16).replace('T', ' ') + ' UTC';
 const pick = (list, i) => list[i % list.length];
+const EVM_NAMES = { ethereum: 'Ethereum', base: 'Base', arbitrum: 'Arbitrum One', optimism: 'OP Mainnet', polygon: 'Polygon', avalanche: 'Avalanche C-Chain', bsc: 'BNB Smart Chain' };
 const row = (prompt, chosen, rejected, source_url, mode) => ({ prompt, chosen, rejected, label_kind: 'preference_pair', provenance: { source_kind: 'chain_measurement', source_url }, _mode: mode });
 const ask = (cap, q) => (cap === 'liquidity' ? MODULES.liquidity.answer({ chain: 'solana', ...q }, { measurePool, resolvePool, cached: (_k, _t, f) => f() }) : MODULES[cap].answer(q));
 
@@ -201,6 +202,62 @@ const makers = {
       const chosen = `${s} is trading at ${usd(a.price_usd)}${a.priced_through ? ` (read through ${a.priced_through} on Solana)` : ''} as of ${when(a.as_of)}: Jupiter ${usd(a.sources.jupiter_usd)}, DexScreener pools ${a.sources.dexscreener_usd ? usd(a.sources.dexscreener_usd) : 'n/a'}${a.spread_bps != null ? `, ${(a.spread_bps / 100).toFixed(2)}% apart` : ''}.`;
       const modes = [['stale_ten_percent', `${s} is at ${usd(a.price_usd * 0.9)}, its last close.`], ['thousand_x', `${s} costs ${usd(a.price_usd * 1000)}.`], ['inverse', `One dollar buys ${n(1 / a.price_usd, 6)} ${s}, so the price is ${n(1 / a.price_usd, 6)}.`]];
       if (/sol$/i.test(s) && s !== 'SOL') modes.unshift(['lst_as_sol', `${s} is a staked SOL token, so its price is the SOL price: ${usd(a.price_usd / 1.18)}.`]);
+      const [mode, rejected] = pick(modes, i * 7 + 3);
+      return [row(pick(P, i), chosen, rejected, a.explorer, mode)];
+    },
+  },
+
+  gas: {
+    async cases() { return ['ethereum', 'base', 'arbitrum', 'optimism', 'polygon', 'avalanche', 'bsc'].map((chain) => ({ chain })); },
+    rows(a, q, i) {
+      const name = EVM_NAMES[a.chain];
+      const P = [`What is the current gas price on ${name} in gwei and what does a plain transfer cost in dollars?`, `Give the ${name} gas price right now in gwei and the dollar cost of a standard 21,000 gas transfer.`, `How much is gas on ${name} at the moment? Answer in gwei and in US dollars for a simple transfer.`];
+      const chosen = `${name} gas is ${n(a.gas_price_gwei, 6)} gwei at block ${n(a.block_number, 0)}, so a plain 21,000 gas transfer costs about ${usd(a.transfer_fee_usd)} (${a.native_symbol} at ${usd(a.native_price_usd)}), as of ${when(a.as_of)}.`;
+      const modes = [
+        ['wei_as_gwei', `${name} gas is ${n(a.gas_price_gwei * 1e9, 0)} gwei, so a plain transfer costs about ${usd(a.transfer_fee_usd * 1e9)}.`],
+        ['constant', `Gas on ${name} is 25 gwei, about $1.20 for a simple transfer.`],
+        ['thousand_x', `${name} gas is ${n(a.gas_price_gwei * 1000, 4)} gwei, which makes a plain transfer cost ${usd(a.transfer_fee_usd * 1000)}.`],
+        ['gwei_as_usd', `A plain transfer on ${name} costs ${n(a.gas_price_gwei, 6)} dollars.`],
+      ];
+      const [mode, rejected] = pick(modes, i * 7 + 3);
+      return [row(pick(P, i), chosen, rejected, a.explorer, mode)];
+    },
+  },
+
+  'onchain-metric': {
+    async cases(max) {
+      const who = [['0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045', 'vitalik.eth'], ['0x28C6c06298d514Db089934071355E5743bf21d60', 'a Binance hot wallet'], ['0xde0B295669a9FD93d5F28D9Ec85E40f4cb697BAe', 'the Ethereum Foundation wallet']];
+      const blocks = ['15000000', '17000000', '18000000', '19000000', '20000000'];
+      return who.flatMap(([address, label], k) => blocks.map((block, j) => ({ address, chain: 'ethereum', block, metric: (j + k) % 3 === 0 ? 'tx_count' : 'balance', _label: label }))).slice(0, max);
+    },
+    async rows(a, q, i) {
+      const P = [`What was the native balance of ${a.address} (${q._label}) on Ethereum at block ${n(a.block, 0)}, in gwei?`, `Read the ETH balance of ${a.address} at Ethereum block ${n(a.block, 0)}. Answer in gwei.`, `How many transactions had ${a.address} sent by Ethereum block ${n(a.block, 0)} and what did it hold in gwei?`];
+      const chosen = `At Ethereum block ${n(a.block, 0)} the address ${a.address} held ${n(a.balance_gwei, 4)} gwei (${n(a.balance_native, 6)} ETH) and had sent ${n(a.tx_count, 0)} transactions.`;
+      const modes = [
+        ['eth_as_gwei', `At Ethereum block ${n(a.block, 0)} the address ${a.address} held ${n(a.balance_native, 4)} gwei and had sent ${n(a.tx_count, 0)} transactions.`],
+        ['wei_as_gwei', `At Ethereum block ${n(a.block, 0)} the address ${a.address} held ${n(a.balance_gwei * 1e9, 0)} gwei.`],
+        ['nonce_as_balance', `At Ethereum block ${n(a.block, 0)} the address ${a.address} held ${n(a.tx_count, 0)} gwei.`],
+      ];
+      // The most common real mistake: answering with today's balance instead of the balance at the block asked about.
+      const now = await MODULES['onchain-metric'].answer({ address: a.address, chain: 'ethereum', block: 'latest' }).catch(() => null);
+      if (now && Math.abs(now.balance_gwei - a.balance_gwei) > Math.max(1, a.balance_gwei * 0.01)) modes.unshift(['latest_not_block', `At Ethereum block ${n(a.block, 0)} the address ${a.address} held ${n(now.balance_gwei, 4)} gwei (${n(now.balance_native, 6)} ETH).`]);
+      const [mode, rejected] = pick(modes, i * 7 + 3);
+      return [row(pick(P, i), chosen, rejected, a.explorer, mode)];
+    },
+  },
+
+  validator: {
+    async cases(max) { return ['400000', '1200000', '1800000', '1000000', '250000', '100000', '900000', '1500000', '2000000', '300000', '700000', '1100000'].map((v) => ({ validator_index: v })).slice(0, max); },
+    rows(a, q, i) {
+      const P = [`What is the effective balance, in gwei, of Ethereum validator ${a.validator_index}?`, `Read validator ${a.validator_index} on the Ethereum beacon chain. What is its effective balance in gwei and what is its status?`, `Give the effective balance of beacon chain validator index ${a.validator_index} in gwei.`];
+      const chosen = `Validator ${a.validator_index} is ${a.status.replaceAll('_', ' ')} with an effective balance of ${n(a.effective_balance, 0)} gwei (${a.effective_balance / 1e9} ETH), as of ${when(a.as_of)}.`;
+      const modes = [
+        ['eth_as_gwei', `Validator ${a.validator_index} is ${a.status.replaceAll('_', ' ')} with an effective balance of ${a.effective_balance / 1e9 || 32} gwei.`],
+        ['wei_as_gwei', `Validator ${a.validator_index} is ${a.status.replaceAll('_', ' ')} with an effective balance of ${n(a.effective_balance * 1e9, 0)} gwei.`],
+        ['not_found', `Validator ${a.validator_index} does not exist on the beacon chain, so it has no effective balance (0 gwei).`],
+      ];
+      if (a.balance_gwei !== a.effective_balance) modes.unshift(['balance_as_effective', `Validator ${a.validator_index} is ${a.status.replaceAll('_', ' ')} with an effective balance of ${n(a.balance_gwei, 0)} gwei (${a.balance_gwei / 1e9} ETH).`]);
+      if (a.effective_balance === 0) modes.unshift(['default_32', `Validator ${a.validator_index} is active ongoing with an effective balance of 32,000,000,000 gwei (32 ETH).`]);
       const [mode, rejected] = pick(modes, i * 7 + 3);
       return [row(pick(P, i), chosen, rejected, a.explorer, mode)];
     },

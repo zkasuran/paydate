@@ -1,6 +1,6 @@
 # Paydate for a local agent
 
-An MCP server over stdio. Sixteen read tools (pool depth, balances, transactions, supply, prices, gas, validators, stablecoins, staking, payment rails and endpoint health) are forwarded to the hosted Paydate server. Two more exist only here because they need a key: `quote_intelligence` reads what the Telegraph network asks for an answer, and `buy_intelligence` buys one.
+An MCP server over stdio. Sixteen read tools (pool depth, balances, transactions, supply, prices, gas, validators, stablecoins, staking, payment rails and endpoint health) are forwarded to the hosted Paydate server. Two more exist only here because they need a key: `quote_intelligence` reads what the Telegraph network asks for an answer. `buy_intelligence` buys one.
 
 ```json
 {

@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Payroll unwind scheduler for Solana DAO treasuries. Sell early, sell small, pay on time.",
+  "description": "Treasury intelligence for DAOs that pay contributors in USDC: a payroll unwind scheduler for Solana, ten Telegraph miners on Solana and seven EVM chains, four checks to run before payday and an MCP server for agents.",
   "license": "Apache-2.0",
   "engines": {
     "node": ">=20"
@@ -12,9 +12,12 @@
     "test": "node --test",
     "dev": "node scripts/dev.mjs",
     "agent": "node agent/daily.mjs",
-    "verify": "npm test && node scripts/check-site.mjs && node miner/check-yaml.mjs https://paydate.vercel.app",
+    "verify": "npm test && node scripts/check-site.mjs && node scripts/build-openapi.mjs --check && node miner/check-yaml.mjs https://paydate.vercel.app",
     "evals:build": "node evaluator/build.mjs --all --max 40",
-    "miner:render": "node miner/render-yaml.mjs https://paydate.vercel.app"
+    "miner:render": "node miner/render-yaml.mjs https://paydate.vercel.app",
+    "smoke": "node scripts/smoke-miners.mjs",
+    "openapi": "node scripts/build-openapi.mjs",
+    "mcp": "node mcp/server.mjs"
   },
   "dependencies": {
     "viem": "^2.57.19"

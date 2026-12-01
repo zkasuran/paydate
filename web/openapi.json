@@ -176,7 +176,7 @@
       "get": {
         "operationId": "token_supply",
         "summary": "Token supply",
-        "description": "Total supply of a Solana token from its mint, with the mint and freeze authorities, or of an ERC-20 on seven EVM chains. A symbol with no Solana token is read on Ethereum. Telegraph intent TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL. Shows what share of a token the treasury holds and whether supply can still grow.",
+        "description": "Total supply of a Solana token from its mint, with the mint and freeze authorities. For an ERC-20 it reads seven EVM chains. A symbol with no Solana token is read on Ethereum. Telegraph intent TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL. Shows what share of a token the treasury holds and whether supply can still grow.",
         "tags": [
           "Miners"
         ],
@@ -397,7 +397,7 @@
             "name": "block",
             "in": "query",
             "required": true,
-            "description": "Block number, or latest",
+            "description": "A block number or latest",
             "schema": {
               "type": "string"
             }

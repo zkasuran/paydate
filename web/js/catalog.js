@@ -27,7 +27,7 @@ export const CAPABILITIES = [
   },
   {
     name: 'supply', chains: 'multi', intent: 'TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL', path: '/supply', title: 'Token supply',
-    blurb: 'Total supply of a Solana token from its mint, with the mint and freeze authorities, or of an ERC-20 on seven EVM chains. A symbol with no Solana token is read on Ethereum.',
+    blurb: 'Total supply of a Solana token from its mint, with the mint and freeze authorities. For an ERC-20 it reads seven EVM chains. A symbol with no Solana token is read on Ethereum.',
     use: 'Shows what share of a token the treasury holds and whether supply can still grow.',
     field: 'total_supply', unit: 'whole tokens', kind: 'amount',
     params: [{ name: 'token', required: true, hint: 'Symbol, mint or 0x token address' }, { name: 'chain', required: false, hint: 'Empty for Solana. EVM: ethereum, base, arbitrum, ...' }],
@@ -70,7 +70,7 @@ export const CAPABILITIES = [
     blurb: 'The native balance in gwei and the transaction count of an EVM address at any block, from a node that keeps history.',
     use: 'Shows what a treasury held on a past date, for an audit or a pay dispute.',
     field: 'balance_gwei', unit: 'gwei', kind: 'amount',
-    params: [{ name: 'address', required: true, hint: '0x address' }, { name: 'chain', required: true, hint: 'ethereum, polygon, arbitrum, base, optimism, avalanche or bsc' }, { name: 'block', required: true, hint: 'Block number, or latest' }, { name: 'metric', required: false, hint: 'balance or tx_count' }],
+    params: [{ name: 'address', required: true, hint: '0x address' }, { name: 'chain', required: true, hint: 'ethereum, polygon, arbitrum, base, optimism, avalanche or bsc' }, { name: 'block', required: true, hint: 'A block number or latest' }, { name: 'metric', required: false, hint: 'balance or tx_count' }],
     demos: [['vitalik.eth at block 18,000,000', { chain: 'ethereum', address: '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045', block: '18000000' }], ['The same address, latest', { chain: 'ethereum', address: '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045', block: 'latest' }], ['Transaction count at block 15,000,000', { chain: 'ethereum', address: '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045', block: '15000000', metric: 'tx_count' }]],
   },
   {

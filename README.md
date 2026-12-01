@@ -10,7 +10,7 @@ Paydate runs a Solana DAO's payroll from its treasury. It keeps the team and wha
 Every sale and every payout is drafted for a Squads multisig to approve. It never signs and it never sends.
 
 [![Live app](https://img.shields.io/badge/live-paydate.vercel.app-5b3cf0?style=for-the-badge)](https://paydate.vercel.app)
-[![Tests](https://img.shields.io/badge/tests-83%20passing-2ea44f?style=for-the-badge)](#run-it)
+[![Tests](https://img.shields.io/badge/tests-125%20passing-2ea44f?style=for-the-badge)](#run-it)
 [![Telegraph Season II](https://img.shields.io/badge/Telegraph-Season%20II%20%C2%B7%203%20tracks-1f2430?style=for-the-badge)](#one-build-three-tracks)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue?style=for-the-badge)](LICENSE)
 
@@ -148,13 +148,13 @@ The full report, drafts included, goes to `private/agent/` (git-ignored). `--evi
 
 ## One build, three tracks
 
-All three Telegraph Hackathon Season II tracks, around the seven Solana intents a payroll plan depends on.
+All three Telegraph Hackathon Season II tracks, around the ten intents a payroll plan and a treasury agent depend on.
 
 | Track | What is here | Status |
 |---|---|---|
-| **Apps and Agents** | The payroll app in `web/` (team, treasury runway and risks, plan, today's sales and payout, report) and the daily agent (`agent/daily.mjs`). Both can buy pool depth from Telegraph miners and use it to cap each day's sale (`lib/depth.js`, `lib/telegraph.js`). Any other intent can be bought and scored the same way (`lib/intel.js`, `PAYDATE_BUY=liquidity,price`) | Working. 15 scored depth purchases on Ethereum Sepolia, receipts in `evidence/`. No purchases yet for the other six intents: run `agent/benchmark.mjs --intent <name>` |
-| **Miners** | Seven Solana miners behind one Vercel function (`lib/miners/`, `api/miner/[capability].js`). Depth keeps its registered path `/api/miner/liquidity` | Depth **registered and active**: registration 6207, slug `paydate-solana-pool-depth` (`evidence/chain-updateMiner.json`). The six new intents are built, tested and described in `web/miner/paydate-solana-treasury.yaml`, **not registered yet**: one `updateMiner` on 6207 adds them ([below](#registering-the-new-intents)) |
-| **Evaluators** | A scoring profile per intent (`web/js/score.js`), a builder that turns live Solana readings into evaluation pairs (`evaluator/build.mjs`) and a signed uploader (`evaluator/upload.mjs`) | Depth pairs **uploaded**: 17 accepted, 0 rejected (`evidence/evalpool-upload.json`). A trial build on 2026-11-30 produced 103 pairs for six intents, all passing the pool's row checks locally (`evaluator/summaries/`), **not uploaded yet**. No trained adapter: training needs a GPU and a bond |
+| **Apps and Agents** | The payroll app in `web/` (team, treasury runway and risks, plan, today's sales and payout, report), four checks to run before a payday (stablecoin watch, payment rails, staking desk, endpoint health in `lib/intel/`), an agent kit (a hosted MCP server, an OpenAPI file and an agent card, plus a local server that can buy with spend limits in `mcp/`) and the daily agent (`agent/daily.mjs`). Both can buy pool depth from Telegraph miners and use it to cap each day's sale (`lib/depth.js`, `lib/telegraph.js`). Any other intent can be bought and scored the same way (`lib/intel.js`, `PAYDATE_BUY=liquidity,price`) | Working. 15 scored depth purchases on Ethereum Sepolia, receipts in `evidence/`. No purchases yet for the other six intents: run `agent/benchmark.mjs --intent <name>` |
+| **Miners** | Ten miners behind one Vercel function (`lib/miners/`, `api/miner/[capability].js`): seven on Solana and three for EVM chains. Balance, transaction and supply answer for seven EVM chains too. Depth keeps its registered path `/api/miner/liquidity` | Depth **registered and active**: registration 6207, slug `paydate-solana-pool-depth` (`evidence/chain-updateMiner.json`). The nine new intents are built, tested and described in `web/miner/treasury-multichain.yaml`, **not registered yet**: one `updateMiner` on 6207 adds them ([below](#registering-the-new-intents)) |
+| **Evaluators** | A scoring profile for each of the ten intents (`web/js/score.js`), a builder that turns live Solana readings into evaluation pairs (`evaluator/build.mjs`) and a signed uploader (`evaluator/upload.mjs`) | Depth pairs **uploaded**: 17 accepted, 0 rejected (`evidence/evalpool-upload.json`). A trial build on 2026-11-30 produced 103 pairs for six intents, all passing the pool's row checks locally (`evaluator/summaries/`), **not uploaded yet**. Row builders for the three EVM intents (gas, balance at a block, validator) are covered by tests with fixed answers and have not been run against live chains. No trained adapter: training needs a GPU and a bond |
 
 <table>
 <tr>
@@ -187,9 +187,11 @@ This is five pools on one day. It is not a benchmark.
 
 Since then the depth reader also covers Raydium AMM v4 and CPMM, PumpSwap, Meteora DAMM v2 and Orca's legacy pools, each layout checked against a live pool and any pool that owns its vaults. That last rule reads BisonFi, which carried 52% of a 5,000 SOL to USDC Jupiter quote on 2026-11-30. On the sample treasury it gives the JUP and SOL routes a measured depth cap where there was none. Scorch and Sanctum keep their funds outside the pool, so they still have no depth figure and the plan says so instead of guessing.
 
-## Seven Solana miners
+## Ten miners
 
-Each one answers one canonical Telegraph intent with the intent's own request parameters, so the node maps requests in code instead of with its request builder. Every answer carries the slot or time it was read, a `source`, a `confidence` and a one-sentence `summary`. Anything outside Solana or anything it cannot verify, gets an answer that says so (`verified: false`, `confidence: 0` and the reason), never a number.
+Each one answers one canonical Telegraph intent with the intent's own request parameters, so the node maps requests in code instead of with its request builder. Every answer carries the slot, block or time it was read, a `source`, a `confidence` and a one-sentence `summary`. Anything it cannot verify gets an answer that says so (`verified: false`, `confidence: 0` and the reason), never a number.
+
+Balance, transaction and supply answer for Solana and for Ethereum, Base, Arbitrum, OP Mainnet, Polygon, Avalanche and BNB Chain. The node's questions for these intents come mostly from EVM chains, so a Solana-only miner would refuse most of them. EVM reads use public JSON-RPC nodes with no key: the two freshest nodes are asked at once and the higher block wins. A node that refuses archive state or is rate limited is skipped. Every token address in `lib/evm-tokens.js` is checked against its chain by `node scripts/verify-evm-tokens.mjs` (39 of 39 matched on 2026-12-01).
 
 | Endpoint | Intent | Read from | What Paydate uses it for |
 |---|---|---|---|
@@ -200,6 +202,9 @@ Each one answers one canonical Telegraph intent with the intent's own request pa
 | `/api/miner/market` | `FINANCIAL_DATA_GENERAL` | Jupiter's token index, checked against DexScreener | Sizes a day's sale against organic volume |
 | `/api/miner/token-liquidity` | `TVL_LOOKUP_GENERAL` | DexScreener's pools for the token, deepest ones re-read from chain. Protocols through DefiLlama | How much of a token the market can absorb beyond one route |
 | `/api/miner/price` | `CRYPTO_PRICE_USD` | Jupiter, checked against DexScreener pools. Refused above a 5% gap | The price every plan and draft is built on |
+| `/api/miner/gas` | `GAS_PRICE_GENERAL` | `eth_gasPrice`, the median of three public nodes with DefiLlama's coin price. OP Stack chains add the data fee from the gas price oracle | Picks the chain and the hour to pay on |
+| `/api/miner/onchain-metric` | `ONCHAIN_METRIC_VERIFY_GENERAL` | `eth_getBalance` and `eth_getTransactionCount` at one block, from a node that keeps history | What a treasury held on a past date |
+| `/api/miner/validator` | `VALIDATOR_PERFORMANCE_VERIFY_GENERAL` | The Ethereum beacon API: effective balance, status and last-epoch attestation rewards against the ideal | Checks a staking provider's validator |
 
 Choices worth knowing:
 
@@ -210,17 +215,40 @@ Choices worth knowing:
 
 ### Registering the new intents
 
-The six new intents go on the **live** miner rather than a new one. The node runs miner validation on every new registration and its questions for these intents come from evaluation pools that are mostly about EVM chains. A Solana-only miner registered fresh is likely to fail it, as Tacitum's Solana depth miner did on 2026-11-28 (3 of 5 questions unanswered). An `updateMiner` from the same wallet that keeps the slug goes live at once and validation only records its result.
+The nine new intents go on the **live** miner rather than a new one. The node runs miner validation on every new registration and its questions for these intents come from evaluation pools that are mostly about EVM chains. A Solana-only miner registered fresh is likely to fail it, as Tacitum's Solana depth miner did on 2026-11-28 (3 of 5 questions unanswered). An `updateMiner` from the same wallet that keeps the slug goes live at once and validation only records its result.
 
 ```bash
-npm run miner:render                                          # renders web/miner/paydate-solana-treasury.yaml for paydate.vercel.app
+npm run miner:render                                          # renders web/miner/paydate-treasury-multichain.yaml for paydate.vercel.app
 node miner/check-yaml.mjs https://paydate.vercel.app --live   # checks the mapping against the node's live intent schemas
 # deploy, so the hosted file matches the local one, then:
-node scripts/chain-register.mjs --yaml paydate-solana-treasury.yaml --update 6207          # dry run: bond quote and simulation
-node scripts/chain-register.mjs --yaml paydate-solana-treasury.yaml --update 6207 --send   # from the miner wallet
+node scripts/chain-register.mjs --yaml paydate-treasury-multichain.yaml --update 6207          # dry run: bond quote and simulation
+node scripts/chain-register.mjs --yaml paydate-treasury-multichain.yaml --update 6207 --send   # from the miner wallet
 ```
 
-The registered file `web/miner/paydate-solana-pool-depth.yaml` is never edited: the node re-reads it and compares its SHA-256 with the hash on chain and a test fails if it changes. The new descriptor lives at a new address. The bond for six more intents is about 0.42 test USDC on top of what the wallet's bond already covers (read from the Diamond on 2026-11-30).
+The registered file `web/miner/paydate-solana-pool-depth.yaml` is never edited: the node re-reads it and compares its SHA-256 with the hash on chain and a test fails if it changes. The new descriptors live at new addresses: `paydate-solana-treasury.yaml` has seven intents and `paydate-treasury-multichain.yaml` has all ten. The bond for the extra intents is about 0.42 test USDC for six and a little more for nine on top of what the wallet's bond already covers (read from the Diamond on 2026-11-30).
+
+## Check before you pay
+
+Four checks that sit around a payroll and are not Telegraph intents. Each has a page and an endpoint under `/api/intel/`, all read live with no key.
+
+| Page | Endpoint | What it answers |
+|---|---|---|
+| [Stablecoin watch](https://paydate.vercel.app/stablecoins) | `/api/intel/stable?asset=USDC` | Price against the peg (on peg inside 30 bps, watch to 100), supply and the chains it sits on from DefiLlama plus a direct read of the contract: total supply and the issuer's `paused()` switch. No asset gives the board of the largest |
+| [Payment rails](https://paydate.vercel.app/rails) | `/api/intel/rails?amount=5000&recipients=20` | What a USDC transfer costs on Ethereum, Base, Arbitrum, OP Mainnet, Polygon, Avalanche, BNB Chain and Solana, cheapest first, with the batch total. It uses a fixed 65,000 gas for a transfer to a recipient who already holds USDC and says so |
+| [Staking desk](https://paydate.vercel.app/staking) | `/api/intel/staking?kind=solana` | Solana validators from Stakewiz filtered by commission, skip rate and share of all stake and ranked by its public score, the concentration of stake, JitoSOL and stETH rates and any Ethereum validator by index |
+| [Endpoint health](https://paydate.vercel.app/infra) | `/api/intel/infra?url=https://example.com` | Up or down, timings, certificate expiry and security headers for a URL. With `rpc=ethereum` it lists the public nodes Paydate reads with their block and lag |
+
+The URL check connects only to addresses it has just verified are public. Private, loopback, link-local and reserved ranges are refused at connection time, so a DNS answer that changes between the check and the connection cannot reach them. Only ports 80, 443, 8080 and 8443 are used, at most four redirects are followed and at most 64 KB are read.
+
+## For agents
+
+The same answers are sixteen read-only tools.
+
+- A hosted MCP server at `/api/mcp` (Streamable HTTP, no sign-in). Any client that takes a server URL can use it.
+- An OpenAPI 3.1 file at `/openapi.json` and an agent card at `/agent-card.json`, both generated from the tool list by `node scripts/build-openapi.mjs` so they cannot drift (`--check` runs in `npm run verify`).
+- A local stdio server in `mcp/` that forwards every read tool to the hosted one and adds two that need a key: `quote_intelligence` (what the Telegraph network asks for an answer, nothing signed) and `buy_intelligence`. Buying is off until `PAYDATE_ALLOW_BUY=1` and `EVM_PRIVATE_KEY` are set. The kit (`lib/buyer-kit.js`) allows only the ten intents Paydate serves, refuses a price above $0.05 or a run above $0.25, takes the price you saw and refuses if it changed, appends a receipt for every attempt and checks each bought answer against the node's own record of it.
+
+The hosted server never spends anything. The agent card is a draft: nothing is registered on chain as an ERC-8004 agent.
 
 ## Evaluators
 
@@ -242,10 +270,11 @@ The rows stay private: half of every pool is a hidden test set. Only counts and 
 ```bash
 git clone https://github.com/zkasuran/paydate && cd paydate
 npm install
-npm test          # 83 tests: planner, pool layouts, the seven miners, scoring profiles, evaluation rows, signing, descriptors,
+npm test          # 125 tests: planner, pool layouts, the ten miners and their EVM reads, the four checks, the MCP server, the buyer kit, scoring profiles, evaluation rows, signing, descriptors,
                   # payout drafts and transaction encoding, team and schedules, runway, risks, exports, share links, the store, the agent
 npm run dev       # http://127.0.0.1:8793
-npm run verify    # tests, the site check (strict CSP, no inline code, every page script parses) and the descriptor checks
+npm run verify    # tests, the site check (strict CSP, no inline code, every page script parses), the OpenAPI check and the descriptor checks
+npm run smoke     # every miner on every demo against the real chains
 npm run agent -- --backup paydate-backup.json --drafts --payout   # the daily agent, on a backup downloaded from the Team page
 ```
 
@@ -276,12 +305,17 @@ Every endpoint returns JSON. All are `GET` except the payout.
 | `/api/draft?vault=<address>&mint=<mint>&amount=<raw>` | The unsigned swap as a base58 message for Squads. About 20 a minute per client |
 | `POST /api/payout` with `{vault, recipients: [{wallet, amount, name}], memo}` | The payout drafts: for each, the base58 message for Squads, the base64 transaction, who it pays, the accounts it creates and the simulation result. Also the checks and warnings. HTTP 400 for bad input, 422 when a check fails (a wallet that is a token account or a mint, not enough USDC or SOL), 502 when Solana cannot be read. At most 60 people. About 10 a minute per client |
 | `/api/miner/liquidity?pool=<address or pair>&chain=solana` | The miner answer: liquidity in USD, both sides, venue, slot, confidence. A refusal (`http_status_original` 422) when it cannot read the pool |
-| `/api/miner/balance?address=&chain=solana&token=` | SOL or one SPL token held by an address, in whole units |
-| `/api/miner/tx?tx_hash=&chain=solana` | Status, slot, fee payer, SOL moved, token and SOL balance changes |
-| `/api/miner/supply?token=` | Total supply from the mint, mint and freeze authorities |
+| `/api/miner/balance?address=&chain=&token=` | The native coin or one token held by a Solana or EVM address, in whole units |
+| `/api/miner/tx?tx_hash=&chain=` | Status, block or slot, sender, native value, fee and token changes of a Solana signature or an EVM hash |
+| `/api/miner/supply?token=&chain=` | Total supply from the mint with its authorities. For an ERC-20 it reads `totalSupply` |
 | `/api/miner/market?asset=` | Market cap, 24-hour and organic volume, FDV, liquidity, holders |
 | `/api/miner/token-liquidity?protocol=` | A token's DEX liquidity, a pool's reserves or a protocol's TVL |
 | `/api/miner/price?symbol=` | USD price from Jupiter checked against DexScreener. A refusal (`http_status_original` 409) when they differ by more than 5% |
+| `/api/miner/gas?chain=` | Gas price in gwei and the dollar cost of a plain transfer on one of seven EVM chains |
+| `/api/miner/onchain-metric?address=&chain=&block=` | An EVM address's native balance in gwei and transaction count at one block |
+| `/api/miner/validator?validator_index=` | An Ethereum validator's effective balance, status and last-epoch attestation efficiency |
+| `/api/intel/stable`, `/staking`, `/infra`, `/rails` | The four checks above |
+| `POST /api/mcp` | The MCP server: `initialize`, `tools/list`, `tools/call` |
 | `/api/example` | The landing-page example: one-day against five-day cost for three tokens |
 | `/api/health` | Service status and whether paid purchases are on |
 
@@ -290,16 +324,20 @@ Supported venues for the depth miner: Orca Whirlpool and legacy pools, Raydium A
 ## Project layout
 
 ```
-api/        Vercel functions: treasury, draft, payout, example, health, miner/liquidity, miner/[capability] (the six new miners)
+api/        Vercel functions: treasury, draft, payout, example, health, miner/liquidity, miner/[capability] (the nine other miners), intel/[module] (the four checks), mcp
 lib/        pool decoders, Solana, Jupiter, DexScreener and DefiLlama clients, depth, intel (buy and score any intent),
             treasury loader, Telegraph escrow client, payout.js (checks and drafts), solana-tx.js (addresses and
             messages), agent.js (the agent's decisions)
   miners/   one module per intent and the HTTP front that maps failures to status codes
+  intel/    stablecoin watch, staking desk, endpoint health and payment rails plus their HTTP front
+  evm.js    public JSON-RPC pool for seven EVM chains (pinned reads, archive fallback, gas, ERC-20 and OP Stack fee helpers), evm-tokens.js, beacon.js
+  tools.js  the sixteen tools shared by the MCP servers and the OpenAPI file, buyer-kit.js (spend limits and receipts)
 web/        the app: landing, team, treasury, plan, today, report, evidence, miner, evaluator, docs, method
             (no framework, strict CSP)
   js/       planner.js, runway.js, risk.js, payroll.js (team and schedules), store.js (browser storage and backups),
             share.js, exporters.js (CSV, calendar, memo), score.js (a profile per intent), catalog.js, confirm.js, page scripts
   miner/    descriptor templates with __BASE_URL__ and the rendered files registrations point at
+mcp/        the local stdio MCP server and its README
 agent/      daily.mjs (the morning check), benchmark.mjs (buy any intent for a list of cases and score every answer)
 evaluator/  build.mjs (evaluation pairs from live readings), quality.js (the pool's row checks), upload.mjs (signed upload)
 miner/      render-yaml.mjs, check-yaml.mjs, descriptors.mjs and the intent schema snapshot they check against

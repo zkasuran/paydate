@@ -238,3 +238,24 @@ test('scoring profiles: gas tolerates a quarter, a balance at a block and an eff
   assert.equal(judgeIntent('VALIDATOR_PERFORMANCE_VERIFY_GENERAL', 32_000_000_000, 32_000_000_000).score, 10000);
   assert.equal(judgeIntent('VALIDATOR_PERFORMANCE_VERIFY_GENERAL', 0, 0).verdict, 'agrees');
 });
+
+test('evaluator rows for the three EVM intents pass the pool checks and never put the right answer on both sides', async () => {
+  const { makers } = await import('../evaluator/build.mjs');
+  const { rowProblems } = await import('../evaluator/quality.js');
+  const gasA = { chain: 'base', native_symbol: 'ETH', gas_price_gwei: 0.006, transfer_fee_usd: 0.000214, native_price_usd: 1698.2, block_number: 64620248, as_of: '2026-12-01T09:00:00Z', explorer: 'https://basescan.org' };
+  const metricA = { address: VITALIK, chain: 'ethereum', block: 18000000, balance_gwei: 3933801546759.39, balance_native: 3933.80154, tx_count: 1038, as_of: '2026-12-01T09:00:00Z', explorer: `https://etherscan.io/address/${VITALIK}` };
+  const valA = { validator_index: 400000, status: 'active_ongoing', effective_balance: 32_000_000_000, balance_gwei: 32_000_203_420, as_of: '2026-12-01T09:00:00Z', explorer: 'https://beaconcha.in/validator/400000' };
+  const exited = { ...valA, validator_index: 1000000, status: 'withdrawal_done', effective_balance: 0, balance_gwei: 0 };
+  for (const [cap, a, q, intent] of [['gas', gasA, { chain: 'base' }, 'GAS_PRICE_GENERAL'], ['onchain-metric', metricA, { _label: 'vitalik.eth' }, 'ONCHAIN_METRIC_VERIFY_GENERAL'], ['validator', valA, {}, 'VALIDATOR_PERFORMANCE_VERIFY_GENERAL'], ['validator', exited, {}, 'VALIDATOR_PERFORMANCE_VERIFY_GENERAL']]) {
+    for (let i = 0; i < 8; i++) {
+      for (const r of await makers[cap].rows(a, q, i)) {
+        const { _mode, ...rest } = r;
+        assert.ok(_mode, `${cap} names the kind of wrong answer`);
+        assert.deepEqual(rowProblems({ ...rest, intent_id: intent }, intent), [], `${cap} ${_mode}: ${r.rejected}`);
+        assert.notEqual(r.chosen, r.rejected);
+      }
+    }
+  }
+  assert.equal((await makers.gas.cases()).length, 7);
+  assert.ok((await makers['onchain-metric'].cases(40)).every((c) => /^\d+$/.test(c.block)));
+});
