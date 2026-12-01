@@ -286,3 +286,19 @@ textarea.field.csv { min-height: 120px; padding: 10px 12px; font: 13px/1.5 ui-mo
 .cards.five .card a { display: inline-block; margin-top: 10px; }
 @media (max-width: 1100px) { .cards.five { grid-template-columns: repeat(3, 1fr); } }
 @media (max-width: 700px) { .cards.five { grid-template-columns: 1fr; } }
+/* Narrow screens: nothing may push the page wider than the screen. Grid items may shrink, wide tables scroll
+   inside themselves with columns kept readable, and long values (addresses, links) wrap. Desktop is unchanged. */
+.steps li > * { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 960px) {
+  .summary4 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .summary4 > *, .grid2 > *, .cards > *, .grid-gap > * { min-width: 0; }
+}
+@media (max-width: 600px) {
+  .kpi { font-size: 30px; overflow-wrap: anywhere; }
+  .tbl, .rtable { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .tbl th, .tbl td, .rtable th, .rtable td { min-width: 11em; }
+  .tbl .num, .rtable .num { min-width: 5em; }
+  .tablewrap .rtable { display: table; }
+  .tablewrap .rtable th, .tablewrap .rtable td { min-width: 0; }
+  .card p, .card li { overflow-wrap: anywhere; }
+}
