@@ -54,6 +54,11 @@ export const PROFILES = {
   TVL_LOOKUP_GENERAL: { field: 'tvl_usd', kind: 'reltol', tolBps: 2000, trust: 'lower', unit: 'USD' },
   CRYPTO_PRICE_USD: { field: 'price_usd', kind: 'reltol', tolBps: 100, trust: 'measured', unit: 'US dollars' },
   ONCHAIN_TX_LOOKUP_GENERAL: { field: 'status', kind: 'tx', trust: 'measured', unit: null },
+  // Gas moves block to block, so two reads a few seconds apart can differ by a fifth: 25%. A balance read at a named block and a
+  // validator's effective balance are recorded facts, so they follow the balance rule.
+  GAS_PRICE_GENERAL: { field: 'gas_price_gwei', kind: 'reltol', tolBps: 2500, trust: 'measured', unit: 'gwei' },
+  ONCHAIN_METRIC_VERIFY_GENERAL: { field: 'balance_gwei', kind: 'reltol', tolBps: 10, trust: 'measured', unit: 'Gwei', zeroAbs: 1e-9 },
+  VALIDATOR_PERFORMANCE_VERIFY_GENERAL: { field: 'effective_balance', kind: 'reltol', tolBps: 10, trust: 'measured', unit: 'gwei', zeroAbs: 1e-9 },
 };
 
 const verdictOf = (score) => (score >= 7500 ? 'agrees' : score >= 2500 ? 'loose' : 'disagrees');

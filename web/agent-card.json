@@ -1,0 +1,446 @@
+{
+  "schemaVersion": "1.0",
+  "name": "Paydate treasury intelligence",
+  "description": "Read-only treasury intelligence for DAOs that pay contributors in USDC: pool depth, balances, transactions, supply, prices and gas across Solana and seven EVM chains, stablecoin health, staking choices, payment rail costs and endpoint health. It drafts, it never signs or sends.",
+  "url": "https://paydate.vercel.app",
+  "version": "1.0.0",
+  "provider": {
+    "organization": "zkasuran",
+    "url": "https://github.com/zkasuran/paydate"
+  },
+  "documentationUrl": "https://paydate.vercel.app/agents",
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false,
+    "readOnly": true
+  },
+  "interfaces": [
+    {
+      "type": "mcp",
+      "transport": "streamable-http",
+      "url": "https://paydate.vercel.app/api/mcp"
+    },
+    {
+      "type": "openapi",
+      "url": "https://paydate.vercel.app/openapi.json"
+    }
+  ],
+  "authentication": {
+    "schemes": [],
+    "note": "None. Every endpoint is public and rate limited per address."
+  },
+  "defaultInputModes": [
+    "application/json"
+  ],
+  "defaultOutputModes": [
+    "application/json"
+  ],
+  "skills": [
+    {
+      "id": "pool_liquidity",
+      "name": "Pool depth",
+      "description": "Total liquidity of one Solana DEX pool, read from its two vaults and priced by Jupiter. Telegraph intent LIQUIDITY_DEPTH_VERIFY_GENERAL. Caps each day's sale at 10% of the pools it goes through.",
+      "tags": [
+        "telegraph-miner",
+        "LIQUIDITY_DEPTH_VERIFY_GENERAL"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "pool": {
+            "type": "string",
+            "description": "Pool address or a pair like SOL/USDC"
+          }
+        },
+        "required": [
+          "pool"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "wallet_balance",
+      "name": "Wallet balance",
+      "description": "The native coin or one token held by a Solana or EVM address. On Solana it sums every token account of the mint. On seven EVM chains it reads the fresher of two public nodes. Telegraph intent WALLET_BALANCE_CHECK_GENERAL. Confirms the vault still holds what a day's sale or payout needs before you draft it.",
+      "tags": [
+        "telegraph-miner",
+        "WALLET_BALANCE_CHECK_GENERAL"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "address": {
+            "type": "string",
+            "description": "Solana address, 0x address or ENS name"
+          },
+          "chain": {
+            "type": "string",
+            "description": "solana, ethereum, base, arbitrum, optimism, polygon, avalanche or bsc"
+          },
+          "token": {
+            "type": "string",
+            "description": "Symbol or mint or 0x token, empty for the native coin"
+          },
+          "block": {
+            "type": "string",
+            "description": "EVM only: block number, empty for latest"
+          }
+        },
+        "required": [
+          "address"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "transaction_lookup",
+      "name": "Transaction lookup",
+      "description": "Status, block, sender, native value, fee and token transfers of one Solana signature or EVM transaction hash. With no chain named, the seven EVM chains are searched. Telegraph intent ONCHAIN_TX_LOOKUP_GENERAL. Confirms that a sale or a payout your multisig executed landed and how much USDC moved.",
+      "tags": [
+        "telegraph-miner",
+        "ONCHAIN_TX_LOOKUP_GENERAL"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "tx_hash": {
+            "type": "string",
+            "description": "Solana signature or 0x hash"
+          },
+          "chain": {
+            "type": "string",
+            "description": "solana, ethereum, base, arbitrum, optimism, polygon, avalanche or bsc"
+          }
+        },
+        "required": [
+          "tx_hash"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "token_supply",
+      "name": "Token supply",
+      "description": "Total supply of a Solana token from its mint, with the mint and freeze authorities. For an ERC-20 it reads seven EVM chains. A symbol with no Solana token is read on Ethereum. Telegraph intent TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL. Shows what share of a token the treasury holds and whether supply can still grow.",
+      "tags": [
+        "telegraph-miner",
+        "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "Symbol, mint or 0x token address. The chain may follow: USDC on Base"
+          },
+          "chain": {
+            "type": "string",
+            "description": "Empty for Solana. EVM: ethereum, base, arbitrum, ..."
+          }
+        },
+        "required": [
+          "token"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "market_data",
+      "name": "Market data",
+      "description": "Market cap and 24-hour volume of a Solana token, with the organic share of that volume. Telegraph intent FINANCIAL_DATA_GENERAL. Sizes each day's sale against the volume the token really trades.",
+      "tags": [
+        "telegraph-miner",
+        "FINANCIAL_DATA_GENERAL"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "asset": {
+            "type": "string",
+            "description": "Symbol or mint"
+          }
+        },
+        "required": [
+          "asset"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "token_liquidity",
+      "name": "Token liquidity and TVL",
+      "description": "A token's own DEX liquidity across its Solana pools, deepest pools re-read from chain. Protocols by name through DefiLlama. Telegraph intent TVL_LOOKUP_GENERAL. Tells you how much of a token the market can absorb, beyond the pools one route touches.",
+      "tags": [
+        "telegraph-miner",
+        "TVL_LOOKUP_GENERAL"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "protocol": {
+            "type": "string",
+            "description": "Token, pool address or protocol"
+          }
+        },
+        "required": [
+          "protocol"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "token_price",
+      "name": "Token price",
+      "description": "USD price from Solana markets: Jupiter, checked against DexScreener pools. Refuses when they disagree by over 5%. Telegraph intent CRYPTO_PRICE_USD. Checks the price every plan and draft is built on.",
+      "tags": [
+        "telegraph-miner",
+        "CRYPTO_PRICE_USD"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "symbol": {
+            "type": "string",
+            "description": "Symbol or mint"
+          }
+        },
+        "required": [
+          "symbol"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "gas_price",
+      "name": "Gas price",
+      "description": "The gas price in gwei and what a plain transfer costs in dollars, on seven EVM chains. The median of three public nodes. Telegraph intent GAS_PRICE_GENERAL. Picks the chain and the hour that pay a contributor for the least.",
+      "tags": [
+        "telegraph-miner",
+        "GAS_PRICE_GENERAL"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "chain": {
+            "type": "string",
+            "description": "ethereum, base, arbitrum, optimism, polygon, avalanche or bsc"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "balance_at_block",
+      "name": "Balance at a block",
+      "description": "The native balance in gwei and the transaction count of an EVM address at any block, from a node that keeps history. Telegraph intent ONCHAIN_METRIC_VERIFY_GENERAL. Shows what a treasury held on a past date, for an audit or a pay dispute.",
+      "tags": [
+        "telegraph-miner",
+        "ONCHAIN_METRIC_VERIFY_GENERAL"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "address": {
+            "type": "string",
+            "description": "0x address or ENS name"
+          },
+          "chain": {
+            "type": "string",
+            "description": "ethereum, polygon, arbitrum, base, optimism, avalanche or bsc"
+          },
+          "block": {
+            "type": "string",
+            "description": "A block number or latest"
+          },
+          "metric": {
+            "type": "string",
+            "description": "balance or tx_count"
+          }
+        },
+        "required": [
+          "address",
+          "block"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "ethereum_validator",
+      "name": "Ethereum validator",
+      "description": "Effective balance, status, slashing and last-epoch attestation efficiency of one Ethereum validator, from the beacon chain. Telegraph intent VALIDATOR_PERFORMANCE_VERIFY_GENERAL. Checks a staking provider's validator before a treasury delegates to it.",
+      "tags": [
+        "telegraph-miner",
+        "VALIDATOR_PERFORMANCE_VERIFY_GENERAL"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "validator_index": {
+            "type": "integer",
+            "description": "Validator index, for example 100000"
+          }
+        },
+        "required": [
+          "validator_index"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "stablecoin_watch",
+      "name": "Stablecoin watch",
+      "description": "Price against the peg, supply, where it sits and what the contract says, for the dollar tokens a treasury pays in. Pass an asset for one token, nothing for the board.",
+      "tags": [
+        "intelligence"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "asset": {
+            "type": "string",
+            "description": "USDC, USDT, DAI, PYUSD, USDe. Empty for the board of the largest."
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Board rows, 1 to 50"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "solana_validators",
+      "name": "Solana validators",
+      "description": "Solana validators ranked for a delegation by Stakewiz score, filtered by commission, skip rate and share of all stake. Pass validator to look one up by name, vote account or identity.",
+      "tags": [
+        "intelligence"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "validator": {
+            "type": "string",
+            "description": "Solana: name, vote or identity. Ethereum: index"
+          },
+          "max_commission": {
+            "type": "number",
+            "description": "Solana, percent, default 10"
+          },
+          "max_skip_rate": {
+            "type": "number",
+            "description": "Solana, percent, default 5"
+          },
+          "max_stake_share": {
+            "type": "number",
+            "description": "Solana, percent of all stake, default 1.5"
+          },
+          "jito": {
+            "type": "boolean",
+            "description": "true for Jito MEV validators only"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Rows, 1 to 50"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "liquid_staking_rates",
+      "name": "Liquid staking rates",
+      "description": "JitoSOL APY on Solana and Lido stETH APR on Ethereum.",
+      "tags": [
+        "intelligence"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "url_health",
+      "name": "URL health",
+      "description": "Is a public URL up, how fast is the first byte, when does its certificate expire and which security headers it sends. One GET from the Paydate server. Private addresses are refused.",
+      "tags": [
+        "intelligence"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "https://example.com"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "rpc_health",
+      "name": "RPC node health",
+      "description": "Which public RPC nodes Paydate reads are reachable, on the right chain and level with the head, for one chain.",
+      "tags": [
+        "intelligence"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "rpc": {
+            "type": "string",
+            "description": "ethereum, base, arbitrum, optimism, polygon, avalanche, bsc or solana"
+          }
+        },
+        "required": [
+          "rpc"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "payment_rails",
+      "name": "Payment rails",
+      "description": "What it costs right now to pay a team in USDC on each chain, cheapest first.",
+      "tags": [
+        "intelligence"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "number",
+            "description": "Payment size in dollars"
+          },
+          "recipients": {
+            "type": "integer",
+            "description": "How many people are paid"
+          },
+          "chains": {
+            "type": "string",
+            "description": "Comma list, default all eight"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "registrations": {
+    "erc8004": {
+      "status": "draft",
+      "note": "Not registered on chain. This card is the document an ERC-8004 registration would point at."
+    },
+    "telegraph": {
+      "miner_registration": 6207,
+      "network": "Telegraph devnode on Sepolia"
+    }
+  }
+}

@@ -48,6 +48,18 @@
     {
       "source": "/miner/liquidity",
       "destination": "/api/miner/liquidity"
+    },
+    {
+      "source": "/.well-known/agent.json",
+      "destination": "/agent-card.json"
+    },
+    {
+      "source": "/.well-known/agent-card.json",
+      "destination": "/agent-card.json"
+    },
+    {
+      "source": "/mcp",
+      "destination": "/api/mcp"
     }
   ]
 }
