@@ -11,6 +11,7 @@
   "scripts": {
     "test": "node --test",
     "dev": "node scripts/dev.mjs",
+    "agent": "node agent/daily.mjs",
     "verify": "npm test && node scripts/check-site.mjs && node miner/check-yaml.mjs https://paydate.vercel.app",
     "evals:build": "node evaluator/build.mjs --all --max 40",
     "miner:render": "node miner/render-yaml.mjs https://paydate.vercel.app"

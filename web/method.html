@@ -43,6 +43,20 @@
     <li>After your multisig executes a day's sale, paste its signature on the Today page. Paydate reads the transaction from chain, checks that it succeeded, that the vault's token went down and its USDC went up, and records the USDC received.</li>
   </ul>
 
+  <h2>How long a holding takes to sell</h2>
+  <p>For each token the Treasury page finds the largest sale that stays at or under your cost limit, at normal depth and with depth three times thinner, capped at 10% of the pools it goes through. One such sale a day sells the whole position in a number of days. A grade sums it up: A sells within a day even when depth is thin, B within a week, C within a month, D within three months, E takes longer or cannot be sold inside the limit at all. No sale is assumed larger than the biggest quote measured, so the answer errs long.</p>
+
+  <h2>Payroll runway</h2>
+  <p>The runway repeats a payday until the treasury cannot pay one. Each payday spends the USDC on hand first, then sells the rest with the same planner as the Plan page over the week before payday, and takes what was sold and its cost out of the holdings. Depth refills between days and between paydays. You choose how prices move (flat, or tokens falling 30% or 60% a year), how much of each token to keep in reserve and whether depth is thinner. It stops when the sellable holdings run out or when the market cannot absorb a payday inside your cost limit, and says which.</p>
+
+  <h2>What the payout checks</h2>
+  <ul>
+    <li>The vault's USDC account covers the whole payout, and the vault holds the SOL to create token accounts for wallets that lack one.</li>
+    <li>Every recipient address is read from chain. A token account, a mint or a program is refused: paying it would lose the money. A wallet never used on chain is allowed and flagged.</li>
+    <li>An existing token account at the recipient's USDC address must belong to that recipient and hold USDC.</li>
+    <li>Each draft uses SPL TransferChecked, so a wrong mint or wrong decimals fails on chain instead of paying the wrong amount, and each draft is simulated against the chain before you see it.</li>
+  </ul>
+
   <h2>What it assumes</h2>
   <ul>
     <li>Depth refills between days. In a real crisis it may not.</li>

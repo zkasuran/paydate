@@ -31,6 +31,14 @@ http.createServer(async (req, res) => {
     if (url.pathname.startsWith('/api/')) {
       const name = url.pathname.slice(5).replace(/[^a-z0-9_/-]/gi, '');
       req.query = Object.fromEntries(url.searchParams);
+      // Vercel parses a JSON body into req.body. Do the same, with a size cap.
+      if (req.method === 'POST') {
+        const chunks = [];
+        let size = 0;
+        for await (const c of req) { size += c.length; if (size > 256_000) { res.statusCode = 413; return res.end('Too large'); } chunks.push(c); }
+        const text = Buffer.concat(chunks).toString('utf8');
+        try { req.body = /json/.test(req.headers['content-type'] || '') && text ? JSON.parse(text) : text; } catch { req.body = text; }
+      }
       const mod = await import(pathToFileURL(await apiFile(name, req.query)).href);
       res.status = (c) => { res.statusCode = c; return res; };
       res.json = (o) => { res.setHeader('content-type', 'application/json'); res.end(JSON.stringify(o)); };

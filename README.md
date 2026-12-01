@@ -6,15 +6,15 @@
 
 **Pay your team without dumping the treasury.**
 
-Paydate tells a Solana DAO the day to start selling tokens for next payday, how much to sell each day and what it will cost.
-Each day's sale is drafted for a Squads multisig to approve. It never signs and it never sends.
+Paydate runs a Solana DAO's payroll from its treasury. It keeps the team and what each person is paid, tells you the day to start selling tokens for next payday, how much to sell each day and what it will cost, then pays everyone in USDC.
+Every sale and every payout is drafted for a Squads multisig to approve. It never signs and it never sends.
 
 [![Live app](https://img.shields.io/badge/live-paydate.vercel.app-5b3cf0?style=for-the-badge)](https://paydate.vercel.app)
-[![Tests](https://img.shields.io/badge/tests-54%20passing-2ea44f?style=for-the-badge)](#run-it)
+[![Tests](https://img.shields.io/badge/tests-83%20passing-2ea44f?style=for-the-badge)](#run-it)
 [![Telegraph Season II](https://img.shields.io/badge/Telegraph-Season%20II%20%C2%B7%203%20tracks-1f2430?style=for-the-badge)](#one-build-three-tracks)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue?style=for-the-badge)](LICENSE)
 
-[Watch the 2-minute demo](https://x.com/zkasuran/status/2126202212326207981) &nbsp;·&nbsp; [Try it](https://paydate.vercel.app) &nbsp;·&nbsp; [How it works](#how-it-works) &nbsp;·&nbsp; [Three tracks](#one-build-three-tracks) &nbsp;·&nbsp; [Seven miners](#seven-solana-miners) &nbsp;·&nbsp; [Evaluators](#evaluators) &nbsp;·&nbsp; [Run it](#run-it) &nbsp;·&nbsp; [API](#api)
+[Watch the 2-minute demo](https://x.com/zkasuran/status/2126202212326207981) &nbsp;·&nbsp; [Try it](https://paydate.vercel.app) &nbsp;·&nbsp; [The payroll loop](#the-payroll-loop) &nbsp;·&nbsp; [Payouts](#payouts) &nbsp;·&nbsp; [Daily agent](#the-daily-agent) &nbsp;·&nbsp; [Three tracks](#one-build-three-tracks) &nbsp;·&nbsp; [Seven miners](#seven-solana-miners) &nbsp;·&nbsp; [Evaluators](#evaluators) &nbsp;·&nbsp; [Run it](#run-it) &nbsp;·&nbsp; [API](#api)
 
 </div>
 
@@ -24,17 +24,30 @@ Each day's sale is drafted for a Squads multisig to approve. It never signs and 
 
 A DAO pays contributors in USDC but holds its own tokens. Payday arrives. The treasury sells. One large sale the day before moves the price against you. The same dollars sold over a week cost a fraction of that, because pool depth refills between days.
 
-Nobody schedules this. Treasurers either sell everything at once or guess.
+Nobody schedules this. Treasurers either sell everything at once or guess. Then the payout is typed into the multisig by hand, one wallet at a time.
 
-## What Paydate does
+## The payroll loop
 
-1. **Reads the treasury.** Balances come from Solana. Each token is priced and quoted through Jupiter at several sizes, so Paydate has a measured cost curve for it.
-2. **Checks how deep the pools really are.** Depth is measured from chain (nine pool layouts, plus pools that own their vaults such as BisonFi) and bought from Telegraph miners. Every bought answer is scored against the measurement. Disagreeing answers are dropped.
-3. **Plans the payroll.** It finds the cheapest schedule: how many days, which token each day, how much. A sale never exceeds 10% of the pools it goes through.
-4. **Drafts each day's sale.** One click builds the unsigned swap. You paste it into Squads and your members approve it as usual.
-5. **Tells you when scheduling is pointless.** For deep tokens the saving is small. Paydate says "skip it".
-6. **Checks the market around each sale.** Market cap, 24-hour and organic volume, the treasury's share of supply and a second price from DexScreener sit beside the plan. An optional cap keeps each day under 5%, 10% or 25% of organic volume.
-7. **Confirms each sale on chain.** Paste the signature of the transaction your multisig executed. Paydate reads it, checks that it succeeded, that the vault's token went down and its USDC went up, and records the USDC received.
+```mermaid
+flowchart LR
+    T["Team<br/>wallets, pay, schedule"] --> P["Plan<br/>days, tokens, cost"]
+    TR["Treasury<br/>runway and risks"] -.-> P
+    P --> S["Today: sell<br/>a swap draft per sale"]
+    S --> C["Confirm on chain<br/>USDC received"]
+    C --> Y["Payday: pay<br/>USDC transfer drafts"]
+    Y --> R["Report<br/>cost, slippage, who was paid"]
+    A(["Daily agent"]) -.->|re-quotes due sales| S
+    A -.->|drafts on payday| Y
+```
+
+1. **Team.** Contributors, their wallets and USDC per payday, and the pay schedule: monthly on a day, or every 1, 2 or 4 weeks. Add people one at a time or paste a CSV. A bad address or a wallet listed twice is reported by line.
+2. **Treasury.** What the vault holds and how many days each token takes to sell inside your cost limit, graded A (a day, even when depth is 3× thinner) to E (more than three months, or never). The risks before next payday: one token dominating, thin organic volume, two price sources that disagree, sales that go through venues nobody can read the depth of. And the **payroll runway**: how many paydays the treasury funds if it sells with Paydate each time, with prices flat or falling 30% or 60% a year, a reserve kept back and thinner depth.
+3. **Plan.** Each token is quoted through Jupiter at several sizes, so Paydate has a measured cost curve for it. Pool depth is measured from chain (nine pool layouts, plus pools that own their vaults such as BisonFi) and bought from Telegraph miners, and every bought answer is scored against the measurement. The planner finds the cheapest schedule: how many days, which token each day, how much. A sale never exceeds 10% of the pools it goes through. For deep tokens the saving is small and Paydate says "skip it". Market cap, organic volume, the treasury's share of supply and a second price from DexScreener sit beside the plan, and an optional cap keeps each day under 5%, 10% or 25% of organic volume.
+4. **Today: sell.** One click builds each due sale as an unsigned swap for Squads. Paste the signature of the executed transaction and Paydate reads it, checks that it succeeded, that the vault's token went down and its USDC went up, and records the USDC received. When sales run late, re-plan the rest from the vault as it is now.
+5. **Today: pay.** From three days before payday, the team's payout is drafted as USDC transfers from the vault, checked and simulated against mainnet ([how](#payouts)). Confirm each draft from its signature and Paydate marks who was paid.
+6. **Report.** USDC raised, the expected cost against selling in one day, slippage of each confirmed sale against its draft's quote, and who was paid. Sales and payouts download as CSV, and the page prints.
+7. **Share it with co-signers.** A link carries the whole plan after the `#`, so no server sees it. A governance memo in Markdown, the sale days as a calendar file, the schedule as CSV.
+8. **The daily agent.** Each morning it re-quotes the sales due, decides go, shrink or hold, drafts them and, on payday, drafts the payout ([below](#the-daily-agent)).
 
 <table>
 <tr>
@@ -45,9 +58,19 @@ Nobody schedules this. Treasurers either sell everything at once or guess.
 <td align="center"><sub><b>Plan.</b> Start date, expected cost against selling in one day and a depth check per token.</sub></td>
 <td align="center"><sub><b>Today.</b> What is due this morning, with a draft for Squads on every sale.</sub></td>
 </tr>
+<tr>
+<td width="50%"><img src="docs/img/treasury.png" alt="The Treasury page: value, stablecoins, payroll runway, holdings graded by days to sell, and the risks before next payday"></td>
+<td width="50%"><img src="docs/img/payout.png" alt="The payout: seven contributors, the checks on their wallets and the first of two USDC transfer drafts for Squads"></td>
+</tr>
+<tr>
+<td align="center"><sub><b>Treasury.</b> Days to sell each token, a grade, and what to watch before payday.</sub></td>
+<td align="center"><sub><b>Payout.</b> The team's USDC in drafts of up to six people, each ready to import into Squads.</sub></td>
+</tr>
 </table>
 
-> The pages open on a **sample treasury** with made-up balances so they are never empty. Prices, sale quotes and pool depth are live. The page says so.
+> The pages open on a **sample treasury** with made-up balances and a **sample team** with random wallets nobody holds, so they are never empty. Prices, sale quotes and pool depth are live. The pages say so. Add your first contributor or save your vault and the samples go away.
+
+Team, plans and payouts are kept in your browser. There is no account and nothing is stored on a server. A backup file moves everything to another browser, and the daily agent reads the same file.
 
 ## How it works
 
@@ -77,13 +100,59 @@ flowchart LR
 
 **The payment rail** (`lib/telegraph.js`): Paydate pays Telegraph miners from an escrow on Ethereum Sepolia. Each call carries a signed authorization for at most 0.05 test USDC. The client refuses to sign above that and stops at its budget.
 
+**The runway** (`web/js/runway.js`) runs the same planner once per payday: USDC on hand pays first, the rest is sold over the week before (or the days between paydays when they are closer), holdings shrink by what was sold plus its cost, and non-stable prices drift down at the chosen yearly rate. It stops when the holdings run out or when the market cannot absorb a payday inside the cost limit, and says which.
+
+<p align="center"><img src="docs/img/runway.png" alt="The payroll runway on the sample treasury with tokens falling 30% a year: two paydays funded, SOL sold out first, and the treasury value after each payday" width="640"></p>
+
+## Payouts
+
+`POST /api/payout` (`lib/payout.js`) turns the team into unsigned USDC transfers from the vault.
+
+- **What a draft holds.** A transfer (`transferChecked`, 6 decimals) from the vault's USDC account to each person's USDC account, an instruction that creates that account only for people who do not have one yet, and a memo such as `Paydate payroll 2026-12-04 1/2`. The vault is the fee payer. A draft holds at most six people and 900 bytes, because Squads wraps each imported transaction in one of its own and the whole thing has to fit Solana's 1,232-byte limit.
+- **What it checks first.** The vault's USDC covers the payout, and its SOL covers the rent of any new accounts (in Squads the member who executes pays the network fee). Every wallet is read on chain: a token account, a mint or a program given as a wallet is refused, because USDC sent there is lost. An account of another program gets a warning. Wallets never used on chain are named in one line, since a mistyped address still decodes. An existing USDC account must belong to that wallet and must not be frozen.
+- **Simulation.** Each draft is run against mainnet with `simulateTransaction` (no signatures, fresh blockhash). Nothing is sent. A failure comes back in words, for example "the vault's USDC account does not hold enough for this draft".
+- **Confirmation.** Paste the executed transaction's signature. Paydate checks that it succeeded and that every person on the draft received their USDC from the vault, then marks them paid.
+- **No new dependency.** Addresses, the associated-account derivation and the message encoding are written out in `lib/solana-tx.js`. They were checked against `@solana/web3.js` and `@solana/spl-token` outside this repository, then by simulation on mainnet.
+
+Checked on mainnet on 2026-11-30 from a stand-in vault: nine people became two drafts of 863 and 632 bytes and both simulated ok. A token account and a mint given as wallets were refused.
+
+## The daily agent
+
+`agent/daily.mjs` is the morning check a treasurer would do by hand. It runs from your own cron, reads a backup file or a share link, and never signs.
+
+```bash
+npm run agent -- --backup paydate-backup.json --drafts --payout          # every saved plan and the team
+npm run agent -- --link 'https://paydate.vercel.app/today#share=z…'       # one shared plan
+node --env-file=.env.buyer agent/daily.mjs --backup b.json --drafts --net  # also buy pool depth from Telegraph
+```
+
+For each sale due today it reads the price, the cost of the sale right now from two Jupiter quotes taken together (a tiny one and one at full size, so price moves cancel out), the vault's holding, the depth of each pool on today's route and a second price. Then it decides:
+
+| Decision | When |
+|---|---|
+| **GO** | The quoted cost is inside your limit, the pools can take the planned size and the vault holds it |
+| **SHRINK** | The cost is over the limit by up to half again, a pool on the route is shallower than planned, or the vault holds less: the sale is cut to fit |
+| **HOLD** | The two price sources disagree by more than 5%, there is no quote, the cost is more than half again over the limit, the vault holds none of the token, what fits is under $50, or a read failed |
+
+With `--drafts` each GO and SHRINK gets its unsigned swap. With `--payout`, on payday or the day before, it drafts and simulates the team's payout. A run from 2026-11-30 on the stand-in vault:
+
+```
+Paydate daily agent, 2026-11-30: 1 plan(s) checked.
+Payday 2026-11-30 (FHpc…7wCT):
+  GO SOL $400: Quoted cost 0.00% is inside your 0.50% limit.
+  Payout: 1 draft(s) for $1.50, all simulate ok
+Nothing was signed. Drafts are in the run report for the multisig to import.
+```
+
+The full report, drafts included, goes to `private/agent/` (git-ignored). `--evidence` also writes a copy without drafts to `evidence/`. Set `PAYDATE_WEBHOOK_URL` to post the summary to Discord, or to Slack with `PAYDATE_WEBHOOK_KIND=slack`. There is no hosted schedule on purpose: Paydate keeps no plans on a server, and a scheduled job here would have to.
+
 ## One build, three tracks
 
 All three Telegraph Hackathon Season II tracks, around the seven Solana intents a payroll plan depends on.
 
 | Track | What is here | Status |
 |---|---|---|
-| **Apps and Agents** | The planner, drafts and Today page in `web/`. It buys pool depth from Telegraph miners and uses it to cap each day's sale (`lib/depth.js`, `lib/telegraph.js`). Any other intent can be bought and scored the same way (`lib/intel.js`, `PAYDATE_BUY=liquidity,price`) | Working. 15 scored depth purchases on Ethereum Sepolia, receipts in `evidence/`. No purchases yet for the other six intents: run `agent/benchmark.mjs --intent <name>` |
+| **Apps and Agents** | The payroll app in `web/` (team, treasury runway and risks, plan, today's sales and payout, report) and the daily agent (`agent/daily.mjs`). Both can buy pool depth from Telegraph miners and use it to cap each day's sale (`lib/depth.js`, `lib/telegraph.js`). Any other intent can be bought and scored the same way (`lib/intel.js`, `PAYDATE_BUY=liquidity,price`) | Working. 15 scored depth purchases on Ethereum Sepolia, receipts in `evidence/`. No purchases yet for the other six intents: run `agent/benchmark.mjs --intent <name>` |
 | **Miners** | Seven Solana miners behind one Vercel function (`lib/miners/`, `api/miner/[capability].js`). Depth keeps its registered path `/api/miner/liquidity` | Depth **registered and active**: registration 6207, slug `paydate-solana-pool-depth` (`evidence/chain-updateMiner.json`). The six new intents are built, tested and described in `web/miner/paydate-solana-treasury.yaml`, **not registered yet**: one `updateMiner` on 6207 adds them ([below](#registering-the-new-intents)) |
 | **Evaluators** | A scoring profile per intent (`web/js/score.js`), a builder that turns live Solana readings into evaluation pairs (`evaluator/build.mjs`) and a signed uploader (`evaluator/upload.mjs`) | Depth pairs **uploaded**: 17 accepted, 0 rejected (`evidence/evalpool-upload.json`). A trial build on 2026-11-30 produced 103 pairs for six intents, all passing the pool's row checks locally (`evaluator/summaries/`), **not uploaded yet**. No trained adapter: training needs a GPU and a bond |
 
@@ -172,9 +241,11 @@ The rows stay private: half of every pool is a hidden test set. Only counts and 
 ```bash
 git clone https://github.com/zkasuran/paydate && cd paydate
 npm install
-npm test          # 54 tests: planner, pool layouts, the seven miners, scoring profiles, evaluation rows, signing, descriptors
+npm test          # 83 tests: planner, pool layouts, the seven miners, scoring profiles, evaluation rows, signing, descriptors,
+                  # payout drafts and transaction encoding, team and schedules, runway, risks, exports, share links, the store, the agent
 npm run dev       # http://127.0.0.1:8793
 npm run verify    # tests, the site check (strict CSP, no inline code, every page script parses) and the descriptor checks
+npm run agent -- --backup paydate-backup.json --drafts --payout   # the daily agent, on a backup downloaded from the Team page
 ```
 
 Set `SOLANA_RPC_URL` for steady use. The public endpoint rate-limits.
@@ -196,12 +267,13 @@ Deploying to Vercel? Set `EVM_PRIVATE_KEY` as a sensitive variable and the app b
 
 ## API
 
-All endpoints are `GET` and return JSON.
+Every endpoint returns JSON. All are `GET` except the payout.
 
 | Endpoint | What it returns |
 |---|---|
 | `/api/treasury?vault=<address>&need=<usd>` | Balances, cost curves, the pools each sale goes through and their depth. `network=0` skips paid answers. About 10 requests a minute per client |
 | `/api/draft?vault=<address>&mint=<mint>&amount=<raw>` | The unsigned swap as a base58 message for Squads. About 20 a minute per client |
+| `POST /api/payout` with `{vault, recipients: [{wallet, amount, name}], memo}` | The payout drafts: for each, the base58 message for Squads, the base64 transaction, who it pays, the accounts it creates and the simulation result. Also the checks and warnings. HTTP 400 for bad input, 422 when a check fails (a wallet that is a token account or a mint, not enough USDC or SOL), 502 when Solana cannot be read. At most 60 people. About 10 a minute per client |
 | `/api/miner/liquidity?pool=<address or pair>&chain=solana` | The miner answer: liquidity in USD, both sides, venue, slot, confidence. HTTP 422 when it cannot read the pool |
 | `/api/miner/balance?address=&chain=solana&token=` | SOL or one SPL token held by an address, in whole units |
 | `/api/miner/tx?tx_hash=&chain=solana` | Status, slot, fee payer, SOL moved, token and SOL balance changes |
@@ -217,27 +289,32 @@ Supported venues for the depth miner: Orca Whirlpool and legacy pools, Raydium A
 ## Project layout
 
 ```
-api/        Vercel functions: treasury, draft, example, health, miner/liquidity, miner/[capability] (the six new miners)
+api/        Vercel functions: treasury, draft, payout, example, health, miner/liquidity, miner/[capability] (the six new miners)
 lib/        pool decoders, Solana, Jupiter, DexScreener and DefiLlama clients, depth, intel (buy and score any intent),
-            treasury loader, Telegraph escrow client
+            treasury loader, Telegraph escrow client, payout.js (checks and drafts), solana-tx.js (addresses and
+            messages), agent.js (the agent's decisions)
   miners/   one module per intent, and the HTTP front that maps failures to status codes
-web/        the app: landing, plan, today, evidence, miner, evaluator, docs, method (no framework, strict CSP)
-  js/       planner.js, model.js, score.js (a profile per intent), catalog.js (the seven miners), confirm.js, page scripts
+web/        the app: landing, team, treasury, plan, today, report, evidence, miner, evaluator, docs, method
+            (no framework, strict CSP)
+  js/       planner.js, runway.js, risk.js, payroll.js (team and schedules), store.js (browser storage and backups),
+            share.js, exporters.js (CSV, calendar, memo), score.js (a profile per intent), catalog.js, confirm.js, page scripts
   miner/    descriptor templates with __BASE_URL__, and the rendered files registrations point at
-agent/      benchmark.mjs: buy any intent for a list of cases and score every answer (cases/ per capability)
+agent/      daily.mjs (the morning check), benchmark.mjs (buy any intent for a list of cases and score every answer)
 evaluator/  build.mjs (evaluation pairs from live readings), quality.js (the pool's row checks), upload.mjs (signed upload)
 miner/      render-yaml.mjs, check-yaml.mjs, descriptors.mjs and the intent schema snapshot they check against
 scripts/    funding, registration, evidence build, dev server, browser driver, site checks
 evidence/   receipts: purchases, escrow deposit, miner registration, evaluation upload
-test/       planner, core, miners and evaluators tests
+test/       planner, core, miners, evaluators, payout and product tests
 ```
 
 ## Safety and honesty
 
-- **It never signs.** Paydate builds an unsigned message. Your members sign in Squads.
+- **It never signs.** Paydate builds an unsigned message for every sale and every payout. Your members sign in Squads. The daily agent decides and drafts, and never signs either.
+- **Payouts.** Every wallet is read on chain before drafting and every draft is simulated. A wallet that is really a token account, a mint or a program is refused. Payouts are in USDC only.
+- **Your data.** The team, plans and payouts live in your browser's storage. Share links carry the plan after the `#`, which browsers do not send to servers. The API sees a vault address and, for a payout, the wallets and amounts in that request. Paydate's server code stores none of it, though the host's request logs can record a treasury read's URL, which holds the vault address.
 - **Keys.** The buyer key lives in the environment only. It is never logged, returned or written to disk by the app. The deployed key belongs to a dedicated wallet that holds test funds: 1 test USDC in the escrow is the hard spend cap. Each answer costs 0.01 and each server instance stops at 0.5.
 - **Testnet.** Telegraph payments are test USDC on Ethereum Sepolia. There are no paying customers.
-- **Sample data.** The sample treasury's balances are made up. Prices, quotes and depth are live.
+- **Sample data.** The sample treasury's balances are made up. Prices, quotes and depth are live. The sample team's wallets are random keys nobody holds, and the sample vault does not exist, so a sample payout cannot move money. Sample drafts are not simulated, and they say so.
 - **Limits.** Vault shares, lending and LP positions are not planned. Selling goes through Jupiter. Savings depend on the token: for deep ones such as JitoSOL the plan says to skip the schedule. Plans use market depth at one moment and are not financial advice.
 - **A payment rail that changed.** The first rail in the Telegraph docs (x402 `exact` on Ethereum Sepolia) no longer works on the live node. This build uses the escrow rail the node offers.
 - **What is and is not live.** The six new miners answer on any deployment of this code, but the network routes to them only after the `updateMiner` above. Their evaluation material is built locally and not uploaded. Nothing has been bought from the network for them yet.
