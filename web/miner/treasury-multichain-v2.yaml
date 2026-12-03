@@ -1,0 +1,423 @@
+version: "1"
+kind: miner
+id: 7310742
+slug: paydate-solana-pool-depth
+protocol: generic
+name: Paydate Treasury Intelligence
+description: >
+  Ten answers a DAO treasury needs before it sells tokens or pays a team, each read from chain or from independent
+  indexes, never guessed, each given as one plain sentence first. Solana: pool liquidity from the pool's own vaults (Orca,
+  Raydium, Meteora, PumpSwap, Manifest and others), a token's DEX liquidity. Any protocol, chain or category DefiLlama lists:
+  total value locked, with the protocol's category, main chain and change, a protocol family summed over its versions and a
+  protocol on one chain. Large coins: the USD price as the median of public exchange prices, and market cap, volume and rank
+  from two market indexes. Solana and seven EVM chains (Ethereum, Base, Arbitrum, OP Mainnet, Polygon, Avalanche, BNB Chain):
+  wallet balances of the native coin or any ERC-20, transaction status with fee and token transfers, token total supply.
+  EVM only: gas price in gwei on eighteen chains with the cost of a transfer, a token transfer and a swap, and the base fee,
+  gas limit and burn of a named block; the balance and transaction count of an address at any block; an Ethereum
+  validator's effective balance and attestation efficiency. Anything a miner cannot read gets an answer that says so
+  (verified false, confidence 0 and the reason) instead of a number. No API key and nothing cached for more than a minute.
+base_url: __BASE_URL__
+
+auth:
+  type: none
+
+docs:
+  documentation: __BASE_URL__/miner
+  repository: https://github.com/zkasuran/paydate
+
+errors:
+  message_path: message
+  code_path: error
+
+limitations:
+  - code: MAX_PARAM_VALUE
+    message: pool is a Solana pool address (32 to 44 characters) or a pair such as SOL/USDC. chain must be solana for pools.
+    param: pool
+    property: length
+    value_num: 64
+    operator: lte
+  - code: MAX_PARAM_LENGTH
+    message: tx_hash is a Solana signature, at most 90 characters.
+    param: tx_hash
+    property: length
+    value_num: 90
+    operator: lte
+  - code: CHAINS_SUPPORTED
+    message: Solana mainnet, plus ethereum, base, arbitrum, optimism, polygon, avalanche and bsc for balance, tx, supply, gas and onchain-metric. Gas also reads gnosis, linea, scroll, zksync, mantle, celo, sonic, unichain, mode, taiko and metis. Pools and Solana token liquidity are Solana only. Other chains get an unsupported_chain answer that names the chains this miner reads.
+  - code: HISTORY
+    message: A balance at a past block needs a node that keeps history. Where no public node does, the answer says so (status unavailable) instead of guessing.
+
+rate_limit_per_sec: 5
+cache_ttl_sec: 10
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+
+input_schema:
+  type: object
+  properties:
+    pool:
+      type: string
+      description: A Solana DEX pool address or a pair such as SOL/USDC (liquidity endpoint).
+    address:
+      type: string
+      description: A Solana wallet or token account address (base58), an EVM address (0x, 40 hex characters) or an ENS name, for the balance and onchain-metric endpoints.
+    token:
+      type: string
+      description: A token symbol, a Solana mint or an ERC-20 0x address (balance and supply endpoints). Empty for the native coin. For supply the chain may follow, as in USDC on Base.
+    tx_hash:
+      type: string
+      description: A Solana transaction signature (base58) or an EVM transaction hash (0x, 64 hex characters), for the tx endpoint.
+    block:
+      type: integer
+      description: EVM block number to read at, or latest (onchain-metric endpoint).
+    metric:
+      type: string
+      description: balance or tx_count (onchain-metric endpoint). Both are always returned.
+    validator_index:
+      type: integer
+      description: Ethereum beacon-chain validator index (validator endpoint).
+    asset:
+      type: string
+      description: A coin or token such as ETH, DOGE, USDT or JUP, or a Solana mint address (market endpoint).
+    protocol:
+      type: string
+      description: A DeFi protocol such as aave or morpho blue, a protocol on a chain such as uniswap v3 on arbitrum, a chain, a category such as lending, or a Solana token or pool (token-liquidity endpoint). A whole question works too.
+    symbol:
+      type: string
+      description: A coin symbol such as BTC, ETH, SOL, BNB or XRP, or a Solana token or mint address (price endpoint).
+    chain:
+      type: string
+      description: solana, ethereum, base, arbitrum, optimism, polygon, avalanche or bsc (gas also gnosis, linea, scroll, zksync, mantle, celo, sonic, unichain, mode, taiko, metis). Pools are solana only.
+
+output_schema:
+  type: object
+  properties:
+    liquidity_usd: { type: number, description: Total value of both vaults of the pool in US dollars. }
+    balance: { type: number, description: Balance in whole token units, decimals applied. }
+    status: { type: string, description: "Transaction status: confirmed, reverted, pending or not_found." }
+    block_number: { type: integer, description: Solana slot or EVM block number the transaction landed in. }
+    total_supply: { type: number, description: Total supply of the mint in whole tokens. }
+    market_cap_usd: { type: number, description: Market capitalisation in US dollars. }
+    volume_24h_usd: { type: number, description: Trading volume over the last 24 hours in US dollars. }
+    tvl_usd: { type: number, description: Total value locked or a token's DEX liquidity, in US dollars. }
+    price_usd: { type: number, description: Current price in US dollars. }
+    value_native: { type: number, description: Native coin moved by a transaction, in whole units (SOL, ETH, POL, AVAX or BNB). }
+    gas_price_gwei: { type: number, description: Gas price in gwei, the median of up to three public nodes. }
+    transfer_fee_usd: { type: number, description: Cost in US dollars of a plain 21,000-gas transfer at that gas price. }
+    balance_gwei: { type: number, description: Native balance of an EVM address at a block, in gwei. }
+    tx_count: { type: integer, description: Transactions sent by an EVM address at a block (its nonce). }
+    effective_balance: { type: number, description: Effective balance of an Ethereum validator in gwei (32 ETH = 32000000000). }
+    confidence: { type: number, description: 0 to 1. }
+    summary: { type: string, description: One sentence with the answer and how it was read. }
+    answer: { type: string, description: The same sentence, for readers that look for an answer field. }
+    fee_level: { type: string, description: Gas fee level by the dollar cost of a plain transfer (very low, low, moderate, high, very high). }
+    category: { type: string, description: The category DefiLlama lists a protocol under. }
+    change_1d_pct: { type: number, description: Change of the value locked over one day, in percent. }
+    as_of: { type: string, description: ISO 8601 time of the reading. }
+
+endpoints:
+  - path: /liquidity
+    external_path: /api/miner/liquidity
+    method: GET
+    description: >
+      Total liquidity in US dollars of one Solana DEX pool, given its address or a token pair. Reads the pool vaults from
+      chain. Use for LIQUIDITY_DEPTH_VERIFY_GENERAL questions about Solana pools.
+    intents: [LIQUIDITY_DEPTH_VERIFY_GENERAL]
+    params:
+      query:
+        required:
+          - name: pool
+            type: string
+            intents: ["*"]
+            description: "Solana pool address (base58, 32 to 44 characters) or a pair such as SOL/USDC."
+          - name: chain
+            type: string
+            intents: ["*"]
+            description: "Chain of the pool. Always solana (lower case)."
+
+  - path: /balance
+    external_path: /api/miner/balance
+    method: GET
+    description: >
+      WALLET_BALANCE_CHECK. How much of the native coin or of one token an address holds right now, in whole units. On
+      Solana it counts every token account the address owns for that mint, Token and Token-2022, and a token account
+      address is answered from itself. On ethereum, base, arbitrum, optimism, polygon, avalanche and bsc it reads the
+      fresher of two public nodes at one block, the native coin or an ERC-20 by symbol or 0x address. Returns balance,
+      token_symbol, the token mint or address, the block and as_of.
+    intents: [WALLET_BALANCE_CHECK_GENERAL]
+    params:
+      query:
+        required:
+          - name: address
+            type: string
+            intents: ["*"]
+            description: "Solana address (base58, 32 to 44 characters), EVM address (0x, 40 hex characters) or an ENS name, which is resolved on Ethereum."
+          - name: chain
+            type: string
+            intents: ["*"]
+            description: "solana, ethereum, base, arbitrum, optimism, polygon, avalanche or bsc."
+        optional:
+          - name: token
+            type: string
+            intents: ["*"]
+            description: "Token symbol (USDC, JUP), Solana mint or ERC-20 0x address. Empty or the chain's own coin for the native coin."
+
+  - path: /tx
+    external_path: /api/miner/tx
+    method: GET
+    description: >
+      ONCHAIN_TX_LOOKUP. Looks up one Solana signature or one EVM transaction hash. Returns status (confirmed, reverted,
+      pending or not_found), block_number (the Solana slot or the EVM block), block_time, from, to, value_native, the fee
+      and the token transfers and net token changes per owner. With no chain named, the seven EVM chains are searched.
+      not_found only when no node has a record of it.
+    intents: [ONCHAIN_TX_LOOKUP_GENERAL]
+    params:
+      query:
+        required:
+          - name: tx_hash
+            type: string
+            intents: ["*"]
+            description: "Solana transaction signature (base58, about 88 characters) or EVM transaction hash (0x, 64 hex characters)."
+          - name: chain
+            type: string
+            intents: ["*"]
+            description: "solana, ethereum, base, arbitrum, optimism, polygon, avalanche or bsc."
+
+  - path: /supply
+    external_path: /api/miner/supply
+    method: GET
+    description: >
+      TOKEN_TOTAL_SUPPLY_VERIFY. Total supply of a token in whole tokens. A Solana token is read from its mint account,
+      with the circulating supply, the mint authority (set means supply can still grow) and the freeze authority. An
+      ERC-20 is read with totalSupply on its chain (a 0x address or a symbol, with the chain named in chain or after the token as in USDC on Base). A symbol with no
+      verified Solana token and a listed Ethereum token, such as UNI or LINK, is read on Ethereum. Coins native to other
+      chains (BTC, ETH) are refused, because their Solana copies are bridged.
+    intents: [TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL]
+    params:
+      query:
+        required:
+          - name: token
+            type: string
+            intents: ["*"]
+            description: "Token symbol such as JUP or UNI, a Solana mint or an ERC-20 0x address."
+        optional:
+          - name: chain
+            type: string
+            intents: ["*"]
+            description: "Empty for Solana. ethereum, base, arbitrum, optimism, polygon, avalanche or bsc for an ERC-20 symbol."
+
+  - path: /market
+    external_path: /api/miner/market
+    method: GET
+    description: >
+      FINANCIAL_DATA. Market cap, 24-hour trading volume, price and rank in US dollars of one coin or token (ETH, DOGE, USDT,
+      USDS, JUP), from CoinGecko cross-read on CoinPaprika. A Solana mint address is read from Jupiter's token index checked
+      against DexScreener, with FDV, DEX liquidity, holders and the organic share of volume in metrics.
+    intents: [FINANCIAL_DATA_GENERAL]
+    params:
+      query:
+        required:
+          - name: asset
+            type: string
+            intents: ["*"]
+            description: "Coin or token such as ETH, DOGE, USDT or JUP, or a Solana mint address."
+
+  - path: /token-liquidity
+    external_path: /api/miner/token-liquidity
+    method: GET
+    description: >
+      TVL_LOOKUP. DefiLlama's total value locked of a protocol or a protocol family (aave, morpho blue, pendle v2, balancer),
+      of a protocol on one chain (uniswap v3 on arbitrum), of a chain (ethereum, solana, base) or of a category (lending,
+      dexs), with the category, the main chain and the one-day and seven-day change. A name is matched against every protocol
+      DefiLlama lists, so the name as the question writes it is enough. For a Solana token, its own trading liquidity summed
+      over its DEX pools, with the deepest pools re-read from chain. For a Solana pool address, the pool's reserves.
+    intents: [TVL_LOOKUP_GENERAL]
+    params:
+      query:
+        required:
+          - name: protocol
+            type: string
+            intents: ["*"]
+            description: "A DeFi protocol or family as DefiLlama names it (aave, morpho blue), a protocol on a chain (uniswap v3 on arbitrum), a chain, a category, or a Solana token (symbol or mint) or pool address."
+        optional:
+          - name: question
+            type: string
+            intents: ["*"]
+            description: "The question as the user wrote it, word for word. A chain named after the protocol, as in on Arbitrum, is read from it."
+
+  - path: /price
+    external_path: /api/miner/price
+    method: GET
+    description: >
+      CRYPTO_PRICE. Current USD price of a coin. BTC, ETH, SOL, BNB, XRP and about thirty more large coins: the median of
+      public exchange spot prices (Coinbase, Kraken, Bitstamp, OKX, KuCoin, Gate) and DefiLlama, with a feed more than 2%
+      away from the median left out and named. Any other Solana token: Jupiter's price checked against DexScreener pools,
+      verified false when the two differ by more than 5%.
+    intents: [CRYPTO_PRICE_USD]
+    params:
+      query:
+        required:
+          - name: symbol
+            type: string
+            intents: ["*"]
+            description: "Asset symbol such as BTC, ETH, SOL, BNB or XRP, or another Solana token or mint address."
+
+  - path: /gas
+    external_path: /api/miner/gas
+    method: GET
+    description: >
+      GAS_PRICE. The gas price in gwei of ethereum, base, arbitrum, optimism, polygon, avalanche, bsc, gnosis, linea, scroll,
+      zksync, mantle, celo, sonic, unichain, mode, taiko or metis, the median of up to three public nodes, with the base fee,
+      the priority tip, how full the block is, what a plain transfer, an ERC-20 transfer and a swap cost in the native coin
+      and in dollars, and the block it was read at. An OP Stack chain also reports the data fee it pays to post to Ethereum.
+      A chain this miner does not read is named in the refusal, never answered with Ethereum.
+    intents: [GAS_PRICE_GENERAL]
+    params:
+      query:
+        required:
+          - name: chain
+            type: string
+            intents: ["*"]
+            description: "ethereum, base, arbitrum, optimism, polygon, avalanche, bsc, gnosis, linea, scroll, zksync, mantle, celo, sonic, unichain, mode, taiko or metis."
+        optional:
+          - name: block
+            type: integer
+            intents: ["*"]
+            description: "A block number, when the question names one (for example the base fee of block 26451769). The answer is that block's base fee, gas limit, fullness and burn. Empty for the newest block."
+          - name: question
+            type: string
+            intents: ["*"]
+            description: "The question as the user wrote it, word for word. The chain, a block or an operation named inside the sentence is read from it."
+
+  - path: /onchain-metric
+    external_path: /api/miner/onchain-metric
+    method: GET
+    description: >
+      ONCHAIN_METRIC_VERIFY. The native balance in gwei and the transaction count of an EVM address at one block, read
+      from a node that keeps history. A block no public node holds is answered as unavailable, never guessed.
+    intents: [ONCHAIN_METRIC_VERIFY_GENERAL]
+    params:
+      query:
+        required:
+          - name: address
+            type: string
+            intents: ["*"]
+            description: "EVM address (0x, 40 hex characters) or an ENS name, which is resolved on Ethereum."
+          - name: block
+            type: integer
+            intents: ["*"]
+            description: "Block number to read at, or latest."
+          - name: chain
+            type: string
+            intents: ["*"]
+            description: "ethereum, polygon, arbitrum, base, optimism, avalanche or bsc. Ethereum when empty."
+        optional:
+          - name: metric
+            type: string
+            intents: ["*"]
+            description: "balance or tx_count. Both are returned either way."
+
+  - path: /validator
+    external_path: /api/miner/validator
+    method: GET
+    description: >
+      VALIDATOR_PERFORMANCE_VERIFY. One Ethereum validator by index: effective balance in gwei, status, slashing, the
+      withdrawal credential type and how much of the ideal attestation reward it earned in the last finalized epoch.
+    intents: [VALIDATOR_PERFORMANCE_VERIFY_GENERAL]
+    params:
+      query:
+        required:
+          - name: validator_index
+            type: integer
+            intents: ["*"]
+            description: "Ethereum beacon-chain validator index."
+
+semantics:
+  signal_mapping:
+    confidence_field: confidence
+    reason_field: summary
+  supported_intents:
+    - LIQUIDITY_DEPTH_VERIFY_GENERAL
+    - WALLET_BALANCE_CHECK_GENERAL
+    - ONCHAIN_TX_LOOKUP_GENERAL
+    - TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL
+    - FINANCIAL_DATA_GENERAL
+    - TVL_LOOKUP_GENERAL
+    - CRYPTO_PRICE_USD
+    - GAS_PRICE_GENERAL
+    - ONCHAIN_METRIC_VERIFY_GENERAL
+    - VALIDATOR_PERFORMANCE_VERIFY_GENERAL
+
+intent_mapping:
+  LIQUIDITY_DEPTH_VERIFY_GENERAL:
+    endpoint: /liquidity
+    input:
+      pool: { from: pool, how: "The pool address exactly as given or the pair written like SOL/USDC." }
+      chain: { from: chain, how: "solana" }
+    output:
+      liquidity_usd: { path: liquidity_usd, unit: USD }
+  WALLET_BALANCE_CHECK_GENERAL:
+    endpoint: /balance
+    input:
+      address: { from: address }
+      chain: { from: chain }
+      token: { from: token }
+    output:
+      address: { path: address }
+      chain: { path: chain }
+      balance: { path: balance, unit: whole token units }
+      token_symbol: { path: token_symbol }
+      as_of: { path: as_of }
+  ONCHAIN_TX_LOOKUP_GENERAL:
+    endpoint: /tx
+    input:
+      tx_hash: { from: tx_hash }
+      chain: { from: chain }
+    output:
+      tx_hash: { path: tx_hash }
+      status: { path: status }
+      from: { path: from }
+      to: { path: to }
+      block_number: { path: block_number, unit: block height }
+      value_eth: { path: value_native, unit: whole native units }
+  TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL:
+    endpoint: /supply
+    input:
+      token: { from: token }
+    output:
+      total_supply: { path: total_supply, unit: whole tokens }
+  FINANCIAL_DATA_GENERAL:
+    endpoint: /market
+    input:
+      asset: { from: asset }
+    output:
+      asset: { path: asset }
+      market_cap_usd: { path: market_cap_usd, unit: USD }
+      volume_24h_usd: { path: volume_24h_usd, unit: USD }
+      metrics: { path: metrics }
+      as_of: { path: as_of }
+  CRYPTO_PRICE_USD:
+    endpoint: /price
+    input:
+      symbol: { from: symbol }
+    output:
+      price_usd: { path: price_usd, unit: US dollars }
+  ONCHAIN_METRIC_VERIFY_GENERAL:
+    endpoint: /onchain-metric
+    input:
+      address: { from: address }
+      block: { from: block }
+      chain: { from: chain }
+      metric: { from: metric }
+    output:
+      balance_gwei: { path: balance_gwei, unit: Gwei }
+      address: { path: address }
+      block: { path: block }
+      chain: { path: chain }
+      tx_count: { path: tx_count }
+  VALIDATOR_PERFORMANCE_VERIFY_GENERAL:
+    endpoint: /validator
+    input:
+      validator_index: { from: validator_index }
+    output:
+      effective_balance: { path: effective_balance, unit: gwei }

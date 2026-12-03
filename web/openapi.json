@@ -222,7 +222,7 @@
       "get": {
         "operationId": "market_data",
         "summary": "Market data",
-        "description": "Market cap and 24-hour volume of a Solana token, with the organic share of that volume. Telegraph intent FINANCIAL_DATA_GENERAL. Sizes each day's sale against the volume the token really trades.",
+        "description": "Market cap, 24-hour volume and rank of a coin or token from CoinGecko and CoinPaprika, or of a Solana mint from Jupiter with the organic share of its volume. Telegraph intent FINANCIAL_DATA_GENERAL. Sizes each day's sale against the volume the token really trades.",
         "tags": [
           "Miners"
         ],
@@ -231,7 +231,7 @@
             "name": "asset",
             "in": "query",
             "required": true,
-            "description": "Symbol or mint",
+            "description": "Coin, token symbol or Solana mint",
             "schema": {
               "type": "string"
             }
@@ -259,7 +259,7 @@
       "get": {
         "operationId": "token_liquidity",
         "summary": "Token liquidity and TVL",
-        "description": "A token's own DEX liquidity across its Solana pools, deepest pools re-read from chain. Protocols by name through DefiLlama. Telegraph intent TVL_LOOKUP_GENERAL. Tells you how much of a token the market can absorb, beyond the pools one route touches.",
+        "description": "Total value locked of any protocol, chain or category DefiLlama lists, with category, main chain and change. A Solana token's own DEX liquidity, deepest pools re-read from chain. Telegraph intent TVL_LOOKUP_GENERAL. Tells you how much of a token the market can absorb, beyond the pools one route touches.",
         "tags": [
           "Miners"
         ],
@@ -268,7 +268,16 @@
             "name": "protocol",
             "in": "query",
             "required": true,
-            "description": "Token, pool address or protocol",
+            "description": "Protocol, chain, category, token or pool address",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "question",
+            "in": "query",
+            "required": false,
+            "description": "The question as written, to read a chain named after the protocol",
             "schema": {
               "type": "string"
             }
@@ -296,7 +305,7 @@
       "get": {
         "operationId": "token_price",
         "summary": "Token price",
-        "description": "USD price from Solana markets: Jupiter, checked against DexScreener pools. Refuses when they disagree by over 5%. Telegraph intent CRYPTO_PRICE_USD. Checks the price every plan and draft is built on.",
+        "description": "USD price of BTC, ETH, SOL, BNB, XRP and about thirty more coins as the median of public exchange prices. Other Solana tokens from Jupiter, checked against DexScreener pools. Telegraph intent CRYPTO_PRICE_USD. Checks the price every plan and draft is built on.",
         "tags": [
           "Miners"
         ],
@@ -333,7 +342,7 @@
       "get": {
         "operationId": "gas_price",
         "summary": "Gas price",
-        "description": "The gas price in gwei and what a plain transfer costs in dollars, on seven EVM chains. The median of three public nodes. Telegraph intent GAS_PRICE_GENERAL. Picks the chain and the hour that pay a contributor for the least.",
+        "description": "The gas price in gwei on eighteen EVM chains, with the base fee, the tip, what a transfer, a token transfer and a swap cost, and any one block's base fee. The median of three public nodes. Telegraph intent GAS_PRICE_GENERAL. Picks the chain and the hour that pay a contributor for the least.",
         "tags": [
           "Miners"
         ],
@@ -342,7 +351,25 @@
             "name": "chain",
             "in": "query",
             "required": false,
-            "description": "ethereum, base, arbitrum, optimism, polygon, avalanche or bsc",
+            "description": "ethereum, base, arbitrum, optimism, polygon, avalanche, bsc, gnosis, linea, scroll, zksync, mantle, celo, sonic, unichain, mode, taiko or metis",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "block",
+            "in": "query",
+            "required": false,
+            "description": "A block number, for that block's base fee and gas limit",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "question",
+            "in": "query",
+            "required": false,
+            "description": "The question as written",
             "schema": {
               "type": "string"
             }

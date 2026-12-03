@@ -14,4 +14,8 @@ export const DESCRIPTORS = [
     template: 'treasury-multichain.yaml', rendered: 'paydate-treasury-multichain.yaml',
     note: 'Same slug and id, ten intents on Solana and seven EVM chains. Register with updateMiner on 6207 so the live miner gains them.',
   },
+  {
+    template: 'treasury-multichain-v2.yaml', rendered: 'paydate-treasury-multichain-v2.yaml',
+    note: 'Registration 6301, 2026-12-03: eighteen chains for gas and named blocks, DefiLlama protocol directory for TVL, exchange prices for large coins, CoinGecko and CoinPaprika for market data. Register with updateMiner on 6301. The v1 file stays as registered.',
+  },
 ];

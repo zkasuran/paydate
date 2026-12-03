@@ -331,3 +331,86 @@ test('the benchmark has cases for every capability it can buy, and each case car
     for (const k of cases) for (const p of c.params.filter((x) => x.required && x.name !== 'chain')) assert.ok(k.params[p.name], `${c.name} case "${k.name}" misses ${p.name}`);
   }
 });
+
+test('chains: seven everywhere, eighteen for gas; a sentence names its chain only where the word clearly means one', () => {
+  assert.equal(evm.CHAIN_NAMES.length, 7);
+  assert.equal(evm.GAS_CHAIN_NAMES.length, 18);
+  assert.equal(evm.chainOf('mantle'), null, 'the other miners never see the extra chains');
+  assert.equal(evm.chainOf('Mantle L2', { extras: true }), 'mantle');
+  assert.equal(evm.chainOf('zkSync Era', { extras: true }), 'zksync');
+  assert.equal(evm.chainOf('59144', { extras: true }), 'linea');
+  assert.throws(() => evm.resolveChain('gnosis'), (e) => e.code === 'unsupported_chain');
+  assert.equal(evm.resolveChain('gnosis', { extras: true }), 'gnosis');
+  const at = (t) => evm.chainFromText(t);
+  assert.equal(at('What is the gas price on Base right now?'), 'base');
+  assert.equal(at('Price out a Uniswap swap on Base at the current gas price'), 'base');
+  assert.equal(at('what is the base fee'), null, 'base fee is not the chain');
+  assert.equal(at('base fee of mainnet block 26451769'), null);
+  assert.equal(at('Fee estimate for an ERC-20 transfer on Polygon PoS'), 'polygon');
+  assert.equal(at('Mantle L2 standard MNT transfer'), 'mantle');
+  assert.equal(at('Audit Linea zkEVM dynamic fee manager'), 'linea');
+  assert.equal(at('gas on op mainnet'), 'optimism');
+  assert.equal(at('a sonic boom'), null);
+  assert.equal(at('Sui native transfer'), null);
+  assert.equal(at('BNB Smart Chain'), 'bsc');
+});
+
+test('gas: a chain comes from a name, a sentence or a chain id; one this miner does not read is refused by name, never answered as Ethereum', async () => {
+  const e = fakeEvm({ gasPrice: async () => ({ wei: 6_000_000n, nodes: 2, baseFeeWei: 5_000_000n, tipWei: 1_000_000n, block: 65_000_000, gasUsedPct: 17.7, txCount: 33, gasLimit: 40_000_000, gasUsed: 7_080_000 }), nativePrice: async () => 2000, l1DataFee: async () => null });
+  const via = async (q) => (await gas.answer(q, { evm: e })).chain;
+  assert.equal(await via({ chain: 'Base' }), 'base');
+  assert.equal(await via({ chain: 'Mantle L2' }), 'mantle');
+  assert.equal(await via({ chain: 'gnosis' }), 'gnosis');
+  assert.equal(await via({ chain: '324' }), 'zksync');
+  assert.equal(await via({ query: 'What is the gas price on Polygon PoS right now?' }), 'polygon');
+  assert.equal(await via({ question: 'Price out a Uniswap swap on Base' }), 'base');
+  assert.equal(await via({ network: 'arbitrum' }), 'arbitrum');
+  assert.equal(await via({ chain: 'mainnet' }), 'ethereum');
+  assert.equal(await via({}), 'ethereum', 'no chain named means Ethereum mainnet');
+  assert.equal(await via({ query: 'how does eth_estimateGas fail' }), 'ethereum');
+  for (const bad of ['sui', 'solana', 'cosmos']) await assert.rejects(gas.answer({ chain: bad }, { evm: e }), (x) => x.code === 'unsupported_chain' && x.supported_chains.includes('gnosis'));
+});
+
+test('gas: one plain sentence leads with the price, base fee, tip, fullness, three costs and a fee level, and the old fields stay', async () => {
+  const e = fakeEvm({ gasPrice: async () => ({ wei: 6_004_177n, nodes: 3, baseFeeWei: 5_004_177n, tipWei: 1_000_000n, block: 65_371_753, gasUsedPct: 17.7, txCount: 33, gasLimit: 40_000_000, gasUsed: 7_080_000 }), nativePrice: async () => 1661.39, l1DataFee: async () => 600_000_000n });
+  const a = await gas.answer({ chain: 'base' }, { evm: e });
+  assert.match(a.answer, /^Base gas price is 0\.00600418 gwei \(6004177 wei\) at block 65,371,753, with a base fee of 0\.00500418 gwei and a priority tip of about 0\.001 gwei\./);
+  assert.match(a.answer, /17\.7% full with 33 transactions/);
+  assert.match(a.answer, /A plain native transfer \(about 21,000 gas\) costs about 0\.000000126 ETH \(\$0\.00021\), an ERC-20 transfer \(about 65,000 gas\) about/);
+  assert.match(a.answer, /Fee level: very low/);
+  assert.match(a.answer, /data fee/);
+  assert.equal(a.answer, a.summary);
+  assert.equal(a.chain, 'base');
+  assert.equal(a.chain_name, 'Base');
+  assert.equal(a.gas_price_gwei, 0.006004177);
+  assert.equal(a.operations.length, 3);
+  assert.equal(a.operations[2].gas, 150_000);
+  assert.equal(a.fee_level, 'very low');
+  assert.equal(gas.feeLevel(0.5), 'moderate');
+  assert.equal(gas.feeLevel(12), 'very high');
+  assert.equal(gas.feeLevel(null), null);
+  const noTip = await gas.answer({ chain: 'bsc' }, { evm: fakeEvm({ gasPrice: async () => ({ wei: 50_000_000n, nodes: 1, baseFeeWei: null, block: 9, gasUsedPct: null }), nativePrice: async () => { throw new Error('x'); }, l1DataFee: async () => null }) });
+  assert.doesNotMatch(noTip.answer, /priority tip|base fee/);
+  assert.equal(noTip.transfer_fee_usd, null);
+  assert.equal(noTip.fee_level, null);
+  assert.equal(gas.plain(0.000000126), '0.000000126');
+  assert.equal(gas.plain(277.426924), '277.427');
+  assert.equal(gas.plain(15823), '15,823');
+});
+
+test('gas: a named block answers with its base fee, gas limit, fullness and burn, and refuses a block that does not exist', async () => {
+  const blockDetail = async (c, n) => (n === 26451769 ? { number: n, timestamp: 1795123043, baseFeeWei: 357_239_551n, gasUsed: 21_576_389, gasLimit: 60_000_000, txCount: 198 } : null);
+  const e = fakeEvm({ blockDetail, nativePrice: async () => 2000 });
+  const a = await gas.answer({ chain: 'ethereum', block: '26451769' }, { evm: e });
+  assert.equal(a.mode, 'block');
+  assert.equal(a.gas_price_gwei, 0.357239551, 'for a named block the scored price is that block base fee');
+  assert.equal(a.gas_limit, 60_000_000);
+  assert.match(a.answer, /^The base fee per gas in Ethereum block 26,451,769 was 0\.35724 gwei \(357239551 wei\)/);
+  assert.match(a.answer, /36% full\), held 198 transactions and burned about 0\.007708 ETH/);
+  const viaText = await gas.answer({ query: 'Gas price check: base fee of Ethereum mainnet block 26,451,769 (gwei).' }, { evm: e });
+  assert.equal(viaText.block_number, 26451769);
+  assert.equal(gas.blockOf({ chain: 'ethereum mainnet block 26451769' }), 26451769);
+  assert.equal(gas.blockOf({ block: 'latest' }), null);
+  assert.throws(() => gas.blockOf({ block: 'soon' }), (x) => x.code === 'bad_input');
+  await assert.rejects(gas.answer({ chain: 'ethereum', block: '99999999999' }, { evm: e }), (x) => x.code === 'not_found');
+});

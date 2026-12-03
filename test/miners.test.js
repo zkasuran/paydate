@@ -9,6 +9,9 @@ import * as tx from '../lib/miners/tx.js';
 import * as supply from '../lib/miners/supply.js';
 import * as market from '../lib/miners/market.js';
 import * as tvl from '../lib/miners/tvl.js';
+import * as llama from '../lib/llama.js';
+import * as cex from '../lib/cex.js';
+import * as coins from '../lib/coins.js';
 import * as price from '../lib/miners/price.js';
 import * as liquidity from '../lib/miners/liquidity.js';
 import { failureBody, readQuery, refusal, serve, MODULES } from '../lib/miners/index.js';
@@ -170,38 +173,110 @@ test('market: market cap and volume from Jupiter, checked against DexScreener', 
   assert.match(a.metrics, /organic share of 24h volume 13\.6%/);
 });
 
-test('token liquidity: a token sums its pools and re-reads the deepest ones; protocols go to DefiLlama', async () => {
+// A small DefiLlama directory: Aave is a family of two versions, Kamino one protocol, "THORChain DEX" a protocol whose name holds a cue word.
+const llamaRows = [
+  { name: 'Aave V3', slug: 'aave-v3', tvl: 15e9, category: 'Lending', chainTvls: { Ethereum: 9e9, Base: 3e9, Arbitrum: 3e9, 'Ethereum-borrowed': 5e9 }, change_1d: -0.4, change_7d: 2, parentProtocol: 'parent#aave', chains: ['Ethereum', 'Base', 'Arbitrum'] },
+  { name: 'Aave V2', slug: 'aave-v2', tvl: 1e9, category: 'Lending', chainTvls: { Ethereum: 1e9 }, change_1d: 1, change_7d: 1, parentProtocol: 'parent#aave', chains: ['Ethereum'] },
+  { name: 'Kamino Lend', slug: 'kamino-lend', tvl: 1.17e9, category: 'Lending', chainTvls: { Solana: 1.17e9 }, change_1d: 0.5, change_7d: -1, chains: ['Solana'] },
+  { name: 'Defi Saver Asset Management', slug: 'defi-saver-asset-management', tvl: 233e6, category: 'CDP Manager', chainTvls: { Ethereum: 233e6 }, change_1d: -0.7, change_7d: 0, chains: ['Ethereum'] },
+  { name: 'THORChain DEX', slug: 'thorchain-dex', tvl: 55e6, category: 'Dexs', chainTvls: { Thorchain: 29e6, Bitcoin: 15e6, Ethereum: 11e6 }, change_1d: 0, change_7d: 3, chains: ['Thorchain', 'Bitcoin', 'Ethereum'] },
+  { name: 'Curve DEX', slug: 'curve-dex', tvl: 999e6, category: 'Dexs', chainTvls: { Ethereum: 900e6, Arbitrum: 99e6 }, change_1d: -0.5, change_7d: 1, parentProtocol: 'parent#curve-finance', chains: ['Ethereum', 'Arbitrum'] },
+  { name: 'Fluid Lending', slug: 'fluid-lending', tvl: 673e6, category: 'Lending', chainTvls: { Ethereum: 600e6, Base: 73e6 }, change_1d: 1, change_7d: 2, parentProtocol: 'parent#fluid', chains: ['Ethereum', 'Base'] },
+];
+const llamaLite = { parentProtocols: [{ id: 'parent#aave', name: 'Aave' }, { id: 'parent#curve-finance', name: 'Curve Finance' }, { id: 'parent#fluid', name: 'Fluid', description: 'A DeFi protocol by Instadapp' }] };
+const llamaDeps = () => ({
+  ...llama, directory: async () => llama.buildDirectory(llamaRows, llamaLite),
+  chainTvl: async (n) => ({ solana: { name: 'Solana', tvlUsd: 9e9 }, ethereum: { name: 'Ethereum', tvlUsd: 37e9 } })[String(n).toLowerCase()] ?? null,
+  totalTvl: async () => ({ tvlUsd: 120e9, change1d: 0.5, date: '2026-12-03' }),
+});
+
+test('token liquidity: a token sums its pools and re-reads the deepest ones', async () => {
   const pairs = [
     { pool: addr(41), base: JUP, quote: USDC, priceUsd: 0.24, liquidityUsd: 1_000_000, venue: 'Meteora DLMM', baseSymbol: 'JUP', quoteSymbol: 'USDC' },
     { pool: addr(42), base: 'So11111111111111111111111111111111111111112', quote: JUP, priceUsd: 70, liquidityUsd: 500_000, venue: 'Orca Whirlpool', baseSymbol: 'SOL', quoteSymbol: 'JUP' },
   ];
   const deps = {
-    sol: { parsedAccounts: async () => [{ data: { parsed: { type: 'mint' } } }] }, resolveToken: async () => ({ mint: JUP, symbol: 'JUP', liquidityUsd: 1_400_000 }),
-    dex: { tokenPairs: async () => pairs }, llama: {
-      protocolTvl: async (s) => ({ kamino: 1_172_516_325.98, 'curve-finance': 1_072_000_000 })[s] ?? null,
-      chainTvl: async (n) => ({ solana: { name: 'Solana', tvlUsd: 9e9 }, ethereum: { name: 'Ethereum', tvlUsd: 37e9 } })[String(n).toLowerCase()] ?? null,
-      findProtocol: async (n) => (n === 'Curve' ? ['curve-dex-missing', 'curve-finance'] : []),
-    },
+    sol: { ADDRESS: /^[1-9A-HJ-NP-Za-km-z]{32,44}$/, parsedAccounts: async () => [{ data: { parsed: { type: 'mint' } } }] }, resolveToken: async () => ({ mint: JUP, symbol: 'JUP', liquidityUsd: 1_400_000 }),
+    dex: { tokenPairs: async () => pairs }, llama: llamaDeps(),
     measurePool: async (p) => ({ liquidity_usd: p === addr(41) ? 1_010_000 : 498_000, venue: 'x', method: 'layout', sides: [], slot: 1 }),
   };
   const t = await tvl.answer({ protocol: 'JUP token' }, deps);
   assert.equal(t.kind, 'token');
   assert.equal(t.tvl_usd, 1_500_000);
   assert.equal(t.chain_checks.filter((c) => c.difference_bps <= 500).length, 2);
-  const p = await tvl.answer({ protocol: 'kamino' }, deps);
-  assert.equal(p.kind, 'protocol');
-  assert.equal(p.tvl_usd, 1_172_516_325.98);
-  const c = await tvl.answer({ protocol: 'solana' }, deps);
-  assert.equal(c.kind, 'chain');
-  const eth = await tvl.answer({ protocol: 'Ethereum chain' }, deps);
-  assert.equal(eth.kind, 'chain');
-  assert.equal(eth.protocol_or_chain, 'Ethereum');
-  assert.equal(eth.tvl_usd, 37e9);
-  const curve = await tvl.answer({ protocol: 'Curve' }, deps);
-  assert.equal(curve.kind, 'protocol', 'a name that is not a DefiLlama slug is looked up and the first slug DefiLlama cannot price is passed over');
-  assert.equal(curve.protocol, 'curve-finance');
+  assert.match(t.answer, /JUP has about \$1\.5/);
   const byMint = await tvl.answer({ protocol: JUP }, deps);
   assert.equal(byMint.kind, 'token');
+  const cued = await tvl.answer({ protocol: '$JUP' }, deps);
+  assert.equal(cued.kind, 'token', 'a $ sign means the token even when a protocol could carry the name');
+});
+
+test('tvl: a protocol, a family, a chain, a category and all of DeFi are answered from DefiLlama with a plain sentence first', async () => {
+  const deps = { sol: { ADDRESS: /^[1-9A-HJ-NP-Za-km-z]{32,44}$/ }, llama: llamaDeps(), resolveToken: async () => { throw Object.assign(new Error('x'), { code: 'unknown_token' }); } };
+  const kamino = await tvl.answer({ protocol: 'kamino' }, deps);
+  assert.equal(kamino.kind, 'protocol');
+  assert.equal(kamino.protocol_or_chain, 'Kamino Lend');
+  assert.equal(kamino.tvl_usd, 1.17e9);
+  assert.match(kamino.answer, /^Kamino Lend has about \$1\.17 billion locked/);
+  assert.match(kamino.answer, /listed under Lending/);
+  assert.equal(kamino.answer, kamino.summary);
+  const aave = await tvl.answer({ protocol: 'Aave' }, deps);
+  assert.equal(aave.listing, 'family');
+  assert.equal(aave.tvl_usd, 16e9, 'the family is summed over its versions');
+  assert.equal(aave.main_chain, 'Ethereum');
+  assert.equal(aave.largest_chains[0].tvl_usd, 10e9, 'borrowed and staking entries are not chains');
+  const curve = await tvl.answer({ protocol: 'Curve' }, deps);
+  assert.equal(curve.protocol_or_chain, 'Curve Finance', 'a name that is only the start of a parent name finds the parent');
+  const saver = await tvl.answer({ protocol: 'Defi Saver Asset Management' }, deps);
+  assert.equal(saver.matched_by, 'exact', 'the word Defi is part of the name and stays');
+  const thor = await tvl.answer({ protocol: 'THORChain DEX' }, deps);
+  assert.equal(thor.protocol_or_chain, 'THORChain DEX', 'a word that could be a token cue does not turn a listed name into a token');
+  const renamed = await tvl.answer({ protocol: 'What is the Total Value Locked (TVL) of Instadapp on Ethereum?' }, deps);
+  assert.equal(renamed.protocol_or_chain, 'Fluid');
+  assert.equal(renamed.chain_tvl_usd, 600e6, 'the chain named in the question picks the figure');
+  assert.equal(renamed.protocol_total_tvl_usd, 673e6);
+  assert.match(renamed.answer, /DefiLlama now lists this protocol as Fluid/);
+  const multi = await tvl.answer({ protocol: 'Aave on Multi-chain' }, deps);
+  assert.equal(multi.tvl_usd, 16e9);
+  const none = await tvl.answer({ protocol: 'Uniswap on Polygon' }, { ...deps, llama: { ...deps.llama, directory: async () => llama.buildDirectory([{ ...llamaRows[0], name: 'Uniswap V3', slug: 'uniswap-v3', parentProtocol: null, chainTvls: { Ethereum: 1e9 }, chains: ['Ethereum', 'Polygon'] }], llamaLite) } });
+  assert.match(none.answer, /lists no value locked for Uniswap V3 on Polygon/);
+  const chain = await tvl.answer({ protocol: 'What is the TVL of Ethereum?' }, deps);
+  assert.equal(chain.kind, 'chain');
+  assert.equal(chain.tvl_usd, 37e9);
+  const eth = await tvl.answer({ protocol: 'Ethereum chain' }, deps);
+  assert.equal(eth.protocol_or_chain, 'Ethereum');
+  const cat = await tvl.answer({ protocol: 'Lending' }, deps);
+  assert.equal(cat.kind, 'category');
+  assert.equal(cat.protocols_counted, 4);
+  const all = await tvl.answer({ protocol: 'total DeFi' }, deps);
+  assert.equal(all.kind, 'total');
+  await assert.rejects(tvl.answer({ protocol: 'Zzyzx Finance Nonexistent' }, deps), (e) => e.code === 'not_found' && /DefiLlama lists no protocol/.test(e.message));
+});
+
+test('tvl: when the directory cannot be read the slug route still answers, and a hard failure is not hidden', async () => {
+  const deps = { sol: { ADDRESS: /^[1-9A-HJ-NP-Za-km-z]{32,44}$/ }, resolveToken: async () => { throw Object.assign(new Error('x'), { code: 'unknown_token' }); },
+    llama: { ...llamaDeps(), directory: async () => { throw new Error('down'); }, protocolTvl: async (s) => (s === 'kamino' ? 1.1e9 : null) } };
+  const k = await tvl.answer({ protocol: 'kamino' }, deps);
+  assert.equal(k.tvl_usd, 1.1e9);
+  assert.equal(k.confidence, 0.85);
+  await assert.rejects(tvl.answer({ protocol: 'nothing-here' }, deps), (e) => e.message === 'down');
+});
+
+test('tvl: a question is read down to the name, and a chain after on or in is split off', () => {
+  const chains = new Set(['ethereum', 'arbitrum', 'solana']);
+  const ent = (q) => tvl.parseSubject(q, chains);
+  assert.equal(ent('What is the total value locked in SUNSwap V2 right now?').entity, 'SUNSwap V2');
+  assert.equal(ent('Give me the current TVL for the protocol Pendle V2.').entity, 'Pendle V2');
+  assert.equal(ent('Morpho Blue: how much value is locked, and in which category is it listed?').entity, 'Morpho Blue');
+  assert.equal(ent('What chain is FAssets mainly on and what is its TVL?').entity, 'FAssets');
+  assert.equal(ent('How much TVL does Kraken Bitcoin have today, according to DeFiLlama?').entity, 'Kraken Bitcoin');
+  assert.equal(ent('Need this for an audit. How big is Armitage by Wintermute in deposits right now? Mention when you read it.').entity, 'Armitage by Wintermute');
+  assert.equal(ent('For the weekly report, how much capital sits in THORChain DEX contracts at the moment? Round sensibly.').entity, 'THORChain DEX');
+  assert.equal(ent('Our dashboard looks wrong. Is Lido still a large protocol by TVL? Give the number.').entity, 'Lido');
+  assert.deepEqual(ent('Uniswap V3 on Arbitrum'), { entity: 'Uniswap V3', chain: 'Arbitrum', multi: false });
+  assert.deepEqual(ent('Balancer on Multi-chain'), { entity: 'Balancer', chain: null, multi: true });
+  assert.equal(ent('kamino').entity, 'kamino');
+  assert.equal(ent('$JUP').entity, 'JUP');
 });
 
 test('price: answers when Jupiter and DexScreener agree, refuses when they do not', async () => {
@@ -350,4 +425,76 @@ test('the browser reads a refusal as an error, not as a transaction', async () =
     globalThis.fetch = answer({ status: 'confirmed', block_number: 5 });
     assert.equal((await getTx(sig)).status, 'confirmed');
   } finally { globalThis.fetch = real; }
+});
+
+test('price: a large coin is the median of exchange quotes, a feed far off is dropped and named, one source is enough, none falls back to Solana', async () => {
+  const feed = (list) => async () => list.map(([source, label, p]) => ({ source, label, price: p }));
+  const noToken = async () => { throw Object.assign(new Error('x'), { code: 'unknown_token' }); };
+  const deps = (list) => ({ resolveToken: noToken, jup: {}, dex: {}, cex: { ...cex, quotes: feed(list) } });
+  const a = await price.answer({ symbol: 'BTC' }, deps([['coinbase', 'Coinbase', 59000], ['kraken', 'Kraken', 59020], ['okx', 'OKX', 59100], ['gate', 'Gate', 59050]]));
+  assert.equal(a.price_usd, 59035);
+  assert.equal(a.source_count, 4);
+  assert.equal(a.spread_bps, 17);
+  assert.equal(a.confidence, 0.98);
+  assert.equal(a.token_mint, null);
+  assert.match(a.answer, /^Bitcoin \(BTC\) is trading at about \$59,035\.00, the median of 4 public spot prices \(Coinbase \$59,000\.00, Kraken \$59,020\.00, OKX \$59,100\.00, Gate \$59,050\.00\); they agree within 0\.17%\./);
+  assert.equal(a.answer, a.summary);
+  const off = await price.answer({ symbol: 'ETH' }, deps([['coinbase', 'Coinbase', 1660], ['kraken', 'Kraken', 1661], ['bitstamp', 'Bitstamp', 1659], ['llama', 'DefiLlama', 1800]]));
+  assert.equal(off.price_usd, 1660);
+  assert.deepEqual(off.dropped_sources, ['llama']);
+  assert.match(off.answer, /DefiLlama was left out for being more than 2% from the median/);
+  const one = await price.answer({ symbol: 'bitcoin' }, deps([['coinbase', 'Coinbase', 59000]]));
+  assert.equal(one.confidence, 0.75);
+  assert.match(one.answer, /only one source answered/);
+  for (const [input, sym] of [['Ethereum (ETH)', 'ETH'], ['$SOL', 'SOL'], ['price of XRP', 'XRP'], ['BNB Chain', 'BNB']]) assert.equal(cex.majorOf(input), sym, input);
+  assert.equal(cex.majorOf('JUP'), null);
+  // No exchange answers (and no recent answer to repeat): the Solana route prices XRP through its bridged token and says so.
+  const wxrp = { mint: '6UpQcMAb5xMzxc7ZfPaVMgx3KqsvKZdT5U718BzD5We2', symbol: 'wXRP', via: 'Wrapped XRP' };
+  const fb = await price.answer({ symbol: 'XRP' }, { resolveToken: async () => wxrp, jup: { prices: async () => new Map([[wxrp.mint, { usd: 0.93 }]]) }, dex: { tokenPairs: async () => [{ base: wxrp.mint, quote: USDC, priceUsd: 0.9305, liquidityUsd: 1e6 }] }, cex: { ...cex, quotes: async () => { throw new Error('all down'); } } });
+  assert.equal(fb.priced_through, 'Wrapped XRP');
+  assert.match(fb.answer, /XRP \(through Wrapped XRP\) is \$0\.93 on Solana markets/);
+  // A recent answer is repeated for a short while when the exchanges go quiet, with lower confidence.
+  const stale = await price.answer({ symbol: 'BTC' }, { resolveToken: noToken, jup: {}, dex: {}, cex: { ...cex, quotes: async () => [] } });
+  assert.equal(stale.price_usd, 59000);
+  assert.ok(stale.confidence <= 0.7 && stale.stale_seconds >= 0);
+  await assert.rejects(price.answer({ symbol: 'NOPE' }, deps([])), (e) => e.code === 'unknown_token');
+  const c = cex.consensus([{ price: 100 }, { price: 100.5 }, { price: 99.8 }, { price: 130 }]);
+  assert.equal(c.kept.length, 3);
+  assert.equal(c.dropped.length, 1);
+  assert.equal(cex.consensus([]), null);
+});
+
+test('market: a coin the indexes list is answered from them with both views, a busy index is never replaced by a Solana look-alike', async () => {
+  coins._reset();
+  const geckoRow = (over = {}) => ({ id: 'dogecoin', symbol: 'doge', current_price: 0.058, market_cap: 9.1e9, total_volume: 3.2e8, market_cap_rank: 12, price_change_percentage_24h: -1.5, fully_diluted_valuation: 9.1e9, circulating_supply: 1.5e11, ...over });
+  const paprika = { rank: 12, circulating_supply: 1.7e11, quotes: { USD: { price: 0.0579, market_cap: 9.93e9, volume_24h: 2.4e8, percent_change_24h: -1.29 } } };
+  const fetchJson = (fail) => async (url) => {
+    if (url.includes('/search')) return { coins: [{ id: 'usds', symbol: 'USDS', name: 'USDS', market_cap_rank: 16 }, { id: 'fake-usds', symbol: 'USDS', name: 'Fake', market_cap_rank: null }] };
+    if (fail === 'both') throw new Error('429');
+    if (url.includes('coingecko') || url.includes('/coins/markets')) { if (fail === 'gecko') throw new Error('429'); return [geckoRow({ id: url.includes('usds') ? 'usds' : 'dogecoin' })]; }
+    if (fail === 'paprika') throw new Error('down');
+    return paprika;
+  };
+  const dep = (fail) => ({ coins: { find: (i) => coins.find(i, { fetchJson: fetchJson(fail) }), market: (c) => coins.market(c, { fetchJson: fetchJson(fail) }) }, resolveToken: async () => { throw new Error('the Solana route must not be used'); }, dex: {} });
+  const both = await market.answer({ asset: 'Dogecoin' }, dep());
+  assert.equal(both.symbol, 'DOGE');
+  assert.equal(both.market_cap_usd, 9.1e9);
+  assert.equal(both.volume_24h_usd, 3.2e8);
+  assert.equal(both.rank, 12);
+  assert.equal(both.sources.length, 2);
+  assert.equal(both.cross_check.market_cap_difference_bps, 912);
+  assert.match(both.answer, /^Dogecoin \(DOGE\) has a market cap of about \$9\.10 billion and traded about \$320\.00 million in the last 24 hours, according to CoinGecko \(rank 12, price \$0\.058, -1\.50% over 24 hours\)\. CoinPaprika reports a market cap of \$9\.93 billion, 9% higher/);
+  assert.equal(both.answer, both.summary);
+  coins._reset();
+  const onlyPaprika = await market.answer({ asset: 'DOGE' }, dep('gecko'));
+  assert.equal(onlyPaprika.market_cap_usd, 9.93e9);
+  assert.match(onlyPaprika.source, /^CoinPaprika market data/);
+  coins._reset();
+  const found = await coins.find('USDS', { fetchJson: fetchJson() });
+  assert.equal(found.geckoId, 'usds', 'a look-alike with no market cap rank is never picked');
+  assert.equal(found.paprikaId, 'usds-usds');
+  coins._reset();
+  await assert.rejects(market.answer({ asset: 'Dogecoin' }, dep('both')), (e) => e.code === 'upstream_busy');
+  const mint = { resolveToken: async () => ({ ...(await import('../lib/jupiter.js')).profile(jupRecord()), listed: true }), dex: { tokenPairs: async () => [] }, coins: { find: async () => { throw new Error('a mint must not be searched'); } } };
+  assert.equal((await market.answer({ asset: JUP }, mint)).chain, 'solana');
 });
