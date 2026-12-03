@@ -199,10 +199,10 @@ Balance, transaction and supply answer for Solana and for Ethereum, Base, Arbitr
 | `/api/miner/balance` | `WALLET_BALANCE_CHECK_GENERAL` | `getTokenAccountsByOwner`: every account of the mint, Token and Token-2022 | Checks the vault holds what a day's sale needs |
 | `/api/miner/tx` | `ONCHAIN_TX_LOOKUP_GENERAL` | `getTransaction` (version 1 transactions included) and `getSignatureStatuses` | Confirms an executed sale and the USDC it brought in |
 | `/api/miner/supply` | `TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL` | The mint account, with its mint and freeze authorities | The treasury's share of supply and whether supply can grow |
-| `/api/miner/market` | `FINANCIAL_DATA_GENERAL` | Jupiter's token index, checked against DexScreener | Sizes a day's sale against organic volume |
-| `/api/miner/token-liquidity` | `TVL_LOOKUP_GENERAL` | DexScreener's pools for the token, deepest ones re-read from chain. Protocols and chains through DefiLlama (names such as Curve or BNB Chain are resolved to DefiLlama's own entries) | How much of a token the market can absorb beyond one route |
-| `/api/miner/price` | `CRYPTO_PRICE_USD` | Jupiter, checked against DexScreener pools. Refused above a 5% gap | The price every plan and draft is built on |
-| `/api/miner/gas` | `GAS_PRICE_GENERAL` | `eth_gasPrice`, the median of three public nodes with DefiLlama's coin price. OP Stack chains add the data fee from the gas price oracle | Picks the chain and the hour to pay on |
+| `/api/miner/market` | `FINANCIAL_DATA_GENERAL` | A coin or token CoinGecko lists: market cap, volume, price and rank from CoinGecko, cross-read on CoinPaprika. A Solana mint: Jupiter's token index, checked against DexScreener | Sizes a day's sale against organic volume |
+| `/api/miner/token-liquidity` | `TVL_LOOKUP_GENERAL` | DefiLlama's protocol directory: a protocol, a family summed over its versions, a protocol on one chain, a chain or a category, with category, main chain and change (the name or a whole question is matched against every protocol DefiLlama lists). A Solana token: DexScreener's pools, deepest ones re-read from chain | How much of a token the market can absorb beyond one route |
+| `/api/miner/price` | `CRYPTO_PRICE_USD` | BTC, ETH, SOL, BNB, XRP and about thirty more coins: the median of public exchange prices (Coinbase, Kraken, Bitstamp, OKX, KuCoin, Gate) and DefiLlama, a feed more than 2% off dropped and named. Any other Solana token: Jupiter, checked against DexScreener pools, refused above a 5% gap | The price every plan and draft is built on |
+| `/api/miner/gas` | `GAS_PRICE_GENERAL` | `eth_gasPrice`, the median of three public nodes on eighteen chains, with the base fee, the tip, the cost of a transfer, a token transfer and a swap, and DefiLlama's coin price. A named block answers with its base fee, gas limit and burn. OP Stack chains add the data fee from the gas price oracle | Picks the chain and the hour to pay on |
 | `/api/miner/onchain-metric` | `ONCHAIN_METRIC_VERIFY_GENERAL` | `eth_getBalance` and `eth_getTransactionCount` at one block, from a node that keeps history | What a treasury held on a past date |
 | `/api/miner/validator` | `VALIDATOR_PERFORMANCE_VERIFY_GENERAL` | The Ethereum beacon API: effective balance, status and last-epoch attestation rewards against the ideal | Checks a staking provider's validator |
 
@@ -226,6 +226,8 @@ node miner/check-yaml.mjs https://paydate.vercel.app --live   # checks the mappi
 node scripts/chain-register.mjs --yaml paydate-treasury-multichain.yaml --update 6207          # dry run: bond quote and simulation
 node scripts/chain-register.mjs --yaml paydate-treasury-multichain.yaml --update 6207 --send   # from the miner wallet
 ```
+
+**Version 2 of the descriptor (2026-12-03).** The node's validation of registration 6301 rejected three intents on 2026-12-02 and 2026-12-03 (`TVL_LOOKUP_GENERAL` 2 of 5, `GAS_PRICE_GENERAL` 2 of 5, `CRYPTO_PRICE_USD` 0 of 3, `/api/miners/6301/validation`). The causes found were in the miners, not in the registration: a protocol name was cut short or taken for a token ("THORChain DEX", "Defi Saver"), a question in the `query` parameter was ignored and answered with Ethereum, chains outside the seven were refused, and prices depended on two Solana indexes that rate-limit. They are fixed in `lib/miners/` and described in `web/miner/treasury-multichain-v2.yaml` (rendered as `paydate-treasury-multichain-v2.yaml`, SHA-256 in `evidence/`). That file reads the TVL and gas answers as a whole (no `intent_mapping` for those two intents) and adds optional `block` and `question` params. The v1 file stays as registered.
 
 The registered file `web/miner/paydate-solana-pool-depth.yaml` is never edited: the node re-reads it and compares its SHA-256 with the hash on chain and a test fails if it changes. The new descriptors live at new addresses: `paydate-solana-treasury.yaml` has seven intents and `paydate-treasury-multichain.yaml` has all ten. The bond for the extra intents is about 0.42 test USDC for six and a little more for nine on top of what the wallet's bond already covers (read from the Diamond on 2026-11-30).
 
@@ -299,7 +301,7 @@ The rows stay private: half of every pool is a hidden test set. Only counts and 
 ```bash
 git clone https://github.com/zkasuran/paydate && cd paydate
 npm install
-npm test          # 150 tests: planner, pool layouts, the ten miners and their EVM reads, the four checks, second opinions, the ERC-8004 file, the MCP server, the buyer kit, scoring profiles, evaluation rows, signing, descriptors,
+npm test          # 163 tests: planner, pool layouts, the ten miners and their EVM reads, the four checks, second opinions, the ERC-8004 file, the MCP server, the buyer kit, scoring profiles, evaluation rows, signing, descriptors,
                   # payout drafts and transaction encoding, team and schedules, runway, risks, exports, share links, the store, the agent
 npm run dev       # http://127.0.0.1:8793
 npm run verify    # tests, the site check (strict CSP, no inline code, every page script parses), the OpenAPI check and the descriptor checks
@@ -338,9 +340,9 @@ Every endpoint returns JSON. All are `GET` except the payout.
 | `/api/miner/tx?tx_hash=&chain=` | Status, block or slot, sender, native value, fee and token changes of a Solana signature or an EVM hash |
 | `/api/miner/supply?token=&chain=` | Total supply from the mint with its authorities. For an ERC-20 it reads `totalSupply` |
 | `/api/miner/market?asset=` | Market cap, 24-hour and organic volume, FDV, liquidity, holders |
-| `/api/miner/token-liquidity?protocol=` | A token's DEX liquidity, a pool's reserves, a protocol's TVL or a chain's TVL (Ethereum, Base, BNB Chain and the other chains DefiLlama lists) |
-| `/api/miner/price?symbol=` | USD price from Jupiter checked against DexScreener. A refusal (`http_status_original` 409) when they differ by more than 5% |
-| `/api/miner/gas?chain=` | Gas price in gwei and the dollar cost of a plain transfer on one of seven EVM chains |
+| `/api/miner/token-liquidity?protocol=` | A protocol's, a family's, a chain's or a category's TVL from DefiLlama (a whole question works), a Solana token's DEX liquidity or a pool's reserves |
+| `/api/miner/price?symbol=` | USD price of a large coin as the median of public exchange prices. Another Solana token: Jupiter checked against DexScreener, a refusal (`http_status_original` 409) when they differ by more than 5% |
+| `/api/miner/gas?chain=` | Gas price in gwei and the cost of a plain transfer, a token transfer and a swap on one of eighteen EVM chains. `block=` answers for one block |
 | `/api/miner/onchain-metric?address=&chain=&block=` | An EVM address's native balance in gwei and transaction count at one block |
 | `/api/miner/validator?validator_index=` | An Ethereum validator's effective balance, status and last-epoch attestation efficiency |
 | `/api/intel/stable`, `/staking`, `/infra`, `/rails` | The four checks above. Add `second_opinion=1` to buy a second opinion from Telegraph |
@@ -361,7 +363,7 @@ lib/        pool decoders, Solana, Jupiter, DexScreener and DefiLlama clients, d
   intel/    stablecoin watch, staking desk, endpoint health and payment rails plus their HTTP front,
             second-opinion.js (buys a second opinion from the panel in panels.json)
   erc8004.js the registration file and what the repository recorded of the registration
-  evm.js    public JSON-RPC pool for seven EVM chains (pinned reads, archive fallback, gas, ERC-20 and OP Stack fee helpers), evm-tokens.js, beacon.js
+  evm.js    public JSON-RPC pool for seven EVM chains and eleven more for gas (pinned reads, archive fallback, gas, block detail, ERC-20 and OP Stack fee helpers), evm-tokens.js, beacon.js; cex.js exchange spot prices; coins.js CoinGecko and CoinPaprika market data
   tools.js  the sixteen tools shared by the MCP servers and the OpenAPI file, buyer-kit.js (spend limits and receipts)
 web/        the app: landing, team, treasury, plan, today, report, evidence, miner, evaluator, docs, method
             (no framework, strict CSP)
@@ -389,7 +391,7 @@ test/       planner, core, miners, evaluators, payout and product tests
 - **A payment rail that changed.** The first rail in the Telegraph docs (x402 `exact` on Ethereum Sepolia) no longer works on the live node. This build uses the escrow rail the node offers.
 - **What is and is not live.** The six new miners answer on any deployment of this code, but the network routes to them only after the `updateMiner` above. Their evaluation material is built locally and not uploaded. Nothing has been bought from the network for them yet.
 - **Manifest depth.** Manifest is an order book. Its vaults can also hold traders' idle balances, so its figure can be higher than the resting depth. The plan still trusts the lower of the bought and the measured figure.
-- **Indexes.** Market cap, volume and token liquidity come from Jupiter's and DexScreener's indexes, not from chain. DexScreener lists at most 30 pools per token, so a token's liquidity total is a floor.
+- **Indexes.** Market cap and volume come from CoinGecko and CoinPaprika (coins) or Jupiter's token index (Solana mints), and token liquidity from DexScreener's index, not from chain. DexScreener lists at most 30 pools per token, so a token's liquidity total is a floor. Two market indexes can count circulating supply differently, so their market caps can differ by several percent: the answer names the source and shows the other.
 
 ## Licence
 
