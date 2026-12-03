@@ -69,7 +69,10 @@ input_schema:
       description: A Solana transaction signature (base58) or an EVM transaction hash (0x, 64 hex characters), for the tx endpoint.
     block:
       type: integer
-      description: EVM block number to read at, or latest (onchain-metric endpoint).
+      description: EVM block number to read at, or latest (onchain-metric endpoint). For the gas endpoint, the block whose base fee and gas limit are wanted.
+    question:
+      type: string
+      description: The question as the user wrote it, word for word (gas and token-liquidity endpoints). A chain, a block or an operation named inside the sentence is read from it.
     metric:
       type: string
       description: balance or tx_count (onchain-metric endpoint). Both are always returned.
