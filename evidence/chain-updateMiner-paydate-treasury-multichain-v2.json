@@ -1,0 +1,37 @@
+{
+ "at": "2026-12-03T02:59:07.667Z",
+ "network": "Ethereum Sepolia (testnet)",
+ "diamond": "0x72a70e949362670Bf8bceAd24eFC5b8f950aa08b",
+ "wallet": "0x8b224783FE5b3c52B7DB0cb9B1754f8812b75287",
+ "yamlUrl": "https://paydate.vercel.app/miner/paydate-treasury-multichain-v2.yaml",
+ "yamlHash": "0x04cf2f9ddd786dde9ee77ef4739842d95b983c7279d9ee7d2965b0ece31fcc76",
+ "slug": "paydate-solana-pool-depth",
+ "intents": [
+  "LIQUIDITY_DEPTH_VERIFY_GENERAL",
+  "WALLET_BALANCE_CHECK_GENERAL",
+  "ONCHAIN_TX_LOOKUP_GENERAL",
+  "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL",
+  "FINANCIAL_DATA_GENERAL",
+  "TVL_LOOKUP_GENERAL",
+  "CRYPTO_PRICE_USD",
+  "GAS_PRICE_GENERAL",
+  "ONCHAIN_METRIC_VERIFY_GENERAL",
+  "VALIDATOR_PERFORMANCE_VERIFY_GENERAL"
+ ],
+ "steps": [
+  {
+   "name": "approve bond",
+   "hash": "0x27adb2dd299bf586a4e017624f95b4e466960041e794d56a97e927a8bd628c83",
+   "status": "success",
+   "block": 12260569
+  },
+  {
+   "name": "updateMiner",
+   "hash": "0xeb9bff9bdc373219ee0711455d69e1252d039e3c10bd0c62194fcf2c68eb7093",
+   "status": "success",
+   "block": 12260570
+  }
+ ],
+ "registrationId": "6301",
+ "replaced": "6301"
+}
